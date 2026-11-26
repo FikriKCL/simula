@@ -256,7 +256,7 @@ export default function ModulePage() {
                 </div>
                 <div className="mt-2 h-4 overflow-hidden rounded-full bg-line">
                   <div
-                    className="h-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
+                    className="h-full w-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
                     style={{ transform: `scaleX(${Math.max(pct, 2) / 100})` }}
                   />
                 </div>
@@ -407,7 +407,7 @@ export default function ModulePage() {
                       hint={
                         lessonsDone
                           ? "Lulus tes ini untuk membuka level berikutnya."
-                          : "Selesaikan semua pelajaran dahulu."
+                          : "Buka dan tandai selesai semua materi di atas. Tes akhir terbuka otomatis."
                       }
                     />
                   </Step>

@@ -1,7 +1,7 @@
 "use client";
 /* Page images come from the content API, so native <img> avoids Next image host configuration. */
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api, type Material } from "@/lib/api";
@@ -60,7 +60,7 @@ const navBtn =
   "grid size-11 shrink-0 place-items-center rounded-full border-[3px] border-navy-2 bg-white font-heading text-lg font-black text-navy-2 shadow-[0_3px_0_var(--navy-2)] transition active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:active:translate-y-0 disabled:active:shadow-[0_3px_0_var(--navy-2)]";
 
 /** Pembaca halaman demi halaman untuk buku materi & komik. */
-function PageReader({ material }: { material: Material }) {
+function PageReader({ material, onFinish }: { material: Material; onFinish?: () => void }) {
   const pages = material.pages;
   const [index, setIndex] = useState(0);
   const [scroll, setScroll] = useState(material.kind === "COMIC");
@@ -80,6 +80,23 @@ function PageReader({ material }: { material: Material }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [go, index, scroll]);
+
+  // Halaman terakhir terlihat = selesai dibaca (per halaman: sampai halaman terakhir; gulir: gambar terakhir tampil)
+  const lastRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!onFinish || !pages.length) return;
+    if (!scroll) {
+      if (index === last) onFinish();
+      return;
+    }
+    const el = lastRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) onFinish();
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [index, last, onFinish, pages.length, scroll]);
 
   // Preload the next page so flipping feels instant.
   useEffect(() => {
@@ -139,6 +156,7 @@ function PageReader({ material }: { material: Material }) {
           {pages.map((page, i) => (
             <figure key={page.image_url} className={`${card} overflow-hidden`}>
               <img
+                ref={i === last ? lastRef : undefined}
                 className="h-auto w-full"
                 src={page.image_url}
                 alt={page.alt}
@@ -178,7 +196,7 @@ function PageReader({ material }: { material: Material }) {
             <div className="flex-1">
               <div className="h-3 overflow-hidden rounded-full bg-lock">
                 <div
-                  className="h-full origin-left rounded-full bg-gold transition-transform"
+                  className="h-full w-full origin-left rounded-full bg-gold transition-transform"
                   style={{ transform: `scaleX(${(index + 1) / pages.length})` }}
                 />
               </div>
@@ -226,12 +244,18 @@ export default function MaterialPage() {
     };
   }, [id]);
   const m = source.data;
+  const autoDone = useRef(false);
   async function complete() {
+    if (busy) return;
     setBusy(true);
     setMessage("");
     try {
-      await api(`/materials/${id}/complete`, { method: "POST" });
-      setMessage("Materi ditandai selesai. Kembali ke modul untuk lanjut ke langkah berikutnya.");
+      const r = await api<{ lesson_completed?: boolean }>(`/materials/${id}/complete`, { method: "POST" });
+      setMessage(
+        r.lesson_completed
+          ? "Materi selesai dan pelajaran tuntas. Tes akhir di halaman modul sudah terbuka."
+          : "Materi ditandai selesai. Kembali ke modul untuk lanjut ke langkah berikutnya.",
+      );
       source.reload();
     } catch (e) {
       setMessage((e as Error).message);
@@ -293,7 +317,15 @@ export default function MaterialPage() {
               )}
 
               {paged ? (
-                <PageReader material={m} />
+                <PageReader
+                  material={m}
+                  onFinish={() => {
+                    // Sekali saja per kunjungan, dan hanya bila belum selesai
+                    if (autoDone.current || m.completed || m.locked) return;
+                    autoDone.current = true;
+                    void complete();
+                  }}
+                />
               ) : (
                 m.kind === "PDF" &&
                 m.url &&

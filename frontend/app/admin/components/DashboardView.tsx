@@ -168,7 +168,7 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
                     <div className="flex items-center gap-2.5">
                       <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
+                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
                           style={{ transform: `scaleX(${member.pp / 100})` }}
                         />
                       </div>
@@ -183,7 +183,7 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
                     <div className="flex items-center gap-2.5">
                       <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
+                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
                           style={{ transform: `scaleX(${member.asb / 100})` }}
                         />
                       </div>
@@ -198,7 +198,7 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
                     <div className="flex items-center gap-2.5">
                       <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
+                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
                           style={{ transform: `scaleX(${member.prs / 100})` }}
                         />
                       </div>

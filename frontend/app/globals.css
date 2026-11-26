@@ -28,6 +28,65 @@
 
   --shadow-pop: 0 4px 0 var(--border);
   --shadow-float: var(--shadow);
+
+  /* Warna admin & aksen tetap (lihat token di :root bawah) */
+  --color-navy: var(--navy);
+  --color-red-strong: var(--red-strong);
+  --color-edge: var(--edge);
+  --color-red-tint: var(--red-tint);
+  --color-slate-muted: var(--slate-muted);
+  --color-slate-faint: var(--slate-faint);
+  --color-edge-soft: var(--edge-soft);
+  --color-slate-ink: var(--slate-ink);
+  --color-admin-sky: var(--admin-sky);
+  --color-edge-2: var(--edge-2);
+  --color-navy-2: var(--navy-2);
+  --color-admin-blue: var(--admin-blue);
+  --color-admin-sky-edge: var(--admin-sky-edge);
+  --color-red-deep: var(--red-deep);
+  --color-slate-mid: var(--slate-mid);
+  --color-amber-tint: var(--amber-tint);
+  --color-pink-mark: var(--pink-mark);
+  --color-star: var(--star);
+  --color-warn-tint: var(--warn-tint);
+  --color-sky-tint: var(--sky-tint);
+  --color-amber-ink: var(--amber-ink);
+  --color-red-tint-2: var(--red-tint-2);
+  --color-violet-tint: var(--violet-tint);
+  --color-sky-tint-2: var(--sky-tint-2);
+  --color-sky-tint-3: var(--sky-tint-3);
+  --color-warn-ink: var(--warn-ink);
+  --color-gold-ink: var(--gold-ink);
+  --color-violet-ink: var(--violet-ink);
+  --color-ok: var(--ok);
+  --color-ok-deep: var(--ok-deep);
+  --color-ok-deeper: var(--ok-deeper);
+  --color-sky-ink: var(--sky-ink);
+  --color-gold-tint: var(--gold-tint);
+  --color-gold-strong: var(--gold-strong);
+  --color-pink-tint: var(--pink-tint);
+  --color-warn-edge: var(--warn-edge);
+  --color-rose-tint: var(--rose-tint);
+  --color-red-edge: var(--red-edge);
+  --color-paper-admin: var(--paper-admin);
+  --color-amber: var(--amber);
+  --color-sky-wash: var(--sky-wash);
+  --color-ok-tint: var(--ok-tint);
+  --color-gray-tint: var(--gray-tint);
+  --color-blue-tint: var(--blue-tint);
+  --color-sky-hover: var(--sky-hover);
+  --color-blue-tint-2: var(--blue-tint-2);
+  --color-red-hover: var(--red-hover);
+  --color-rose-ink: var(--rose-ink);
+  --color-ok-edge: var(--ok-edge);
+  --color-placeholder: var(--placeholder);
+  --color-gold-night: var(--gold-night);
+  --color-pink-night: var(--pink-night);
+  --color-selection: var(--selection);
+  --color-gray-night: var(--gray-night);
+  --color-blue-ink: var(--blue-ink);
+  --color-blue-night: var(--blue-night);
+  --color-ok-ink: var(--ok-ink);
 }
 
 /* Animasi pop in / pop out untuk chat */
@@ -145,65 +204,6 @@
   --gold-shadow: #c68a00;
 }
 
-@theme inline {
-  --color-navy: var(--navy);
-  --color-red-strong: var(--red-strong);
-  --color-edge: var(--edge);
-  --color-red-tint: var(--red-tint);
-  --color-slate-muted: var(--slate-muted);
-  --color-slate-faint: var(--slate-faint);
-  --color-edge-soft: var(--edge-soft);
-  --color-slate-ink: var(--slate-ink);
-  --color-admin-sky: var(--admin-sky);
-  --color-edge-2: var(--edge-2);
-  --color-navy-2: var(--navy-2);
-  --color-admin-blue: var(--admin-blue);
-  --color-admin-sky-edge: var(--admin-sky-edge);
-  --color-red-deep: var(--red-deep);
-  --color-slate-mid: var(--slate-mid);
-  --color-amber-tint: var(--amber-tint);
-  --color-pink-mark: var(--pink-mark);
-  --color-star: var(--star);
-  --color-warn-tint: var(--warn-tint);
-  --color-sky-tint: var(--sky-tint);
-  --color-amber-ink: var(--amber-ink);
-  --color-red-tint-2: var(--red-tint-2);
-  --color-violet-tint: var(--violet-tint);
-  --color-sky-tint-2: var(--sky-tint-2);
-  --color-sky-tint-3: var(--sky-tint-3);
-  --color-warn-ink: var(--warn-ink);
-  --color-gold-ink: var(--gold-ink);
-  --color-violet-ink: var(--violet-ink);
-  --color-ok: var(--ok);
-  --color-ok-deep: var(--ok-deep);
-  --color-ok-deeper: var(--ok-deeper);
-  --color-sky-ink: var(--sky-ink);
-  --color-gold-tint: var(--gold-tint);
-  --color-gold-strong: var(--gold-strong);
-  --color-pink-tint: var(--pink-tint);
-  --color-warn-edge: var(--warn-edge);
-  --color-rose-tint: var(--rose-tint);
-  --color-red-edge: var(--red-edge);
-  --color-paper-admin: var(--paper-admin);
-  --color-amber: var(--amber);
-  --color-sky-wash: var(--sky-wash);
-  --color-ok-tint: var(--ok-tint);
-  --color-gray-tint: var(--gray-tint);
-  --color-blue-tint: var(--blue-tint);
-  --color-sky-hover: var(--sky-hover);
-  --color-blue-tint-2: var(--blue-tint-2);
-  --color-red-hover: var(--red-hover);
-  --color-rose-ink: var(--rose-ink);
-  --color-ok-edge: var(--ok-edge);
-  --color-placeholder: var(--placeholder);
-  --color-gold-night: var(--gold-night);
-  --color-pink-night: var(--pink-night);
-  --color-selection: var(--selection);
-  --color-gray-night: var(--gray-night);
-  --color-blue-ink: var(--blue-ink);
-  --color-blue-night: var(--blue-night);
-  --color-ok-ink: var(--ok-ink);
-}
 
 [data-theme="dark"] {
   --bg: #0f1722;

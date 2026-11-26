@@ -60,9 +60,11 @@ def test_learning_flow(demo):
     post(f"/lessons/{lid}/complete",expected=403)
     quiz=next(q for q in module["quizzes"] if q["kind"]=="POST")
     post(f'/quizzes/{quiz["id"]}/runs',expected=403)
+    done=[]
     for material in items:
-        post(f'/materials/{material["id"]}/open');post(f'/materials/{material["id"]}/complete')
-    assert post(f"/lessons/{lid}/complete")["xp_awarded"]==10
+        post(f'/materials/{material["id"]}/open');done.append(post(f'/materials/{material["id"]}/complete'))
+    # Materi wajib terakhir menyelesaikan pelajaran (XP 10 sekali); tombol pelajaran tidak memberi XP lagi
+    assert sum(d["lesson_completed"] for d in done)==1
     assert post(f"/lessons/{lid}/complete")["xp_awarded"]==0
     run=post(f'/quizzes/{quiz["id"]}/runs',expected=201)
     assert all("correct_index" not in q for q in run["questions"])

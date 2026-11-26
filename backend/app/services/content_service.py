@@ -179,7 +179,27 @@ def track(aid, completed, user, db):
     if completed and not progress.completed_at:
         progress.completed_at = datetime.now(timezone.utc)
     db.flush()
-    return {"id": aid, "opened": True, "completed": bool(progress.completed_at)}
+    lesson_completed = False
+    if completed and not unfinished_materials(db, lesson.id, user["id"]):
+        # Materi wajib terakhir selesai: pelajaran ikut selesai, jadi tes akhir langsung terbuka
+        from app.models import Progress
+        from .badge_service import award_badge
+
+        if not db.scalar(
+            select(Progress.id).where(Progress.user_id == user["id"], Progress.lesson_id == lesson.id)
+        ):
+            add(db, Progress(user_id=user["id"], lesson_id=lesson.id))
+            learner = lock_learner(db, user["id"])
+            learner.xp += 10
+            db.flush()
+            award_badge(db, user["id"], lesson.module_id)
+            lesson_completed = True
+    return {
+        "id": aid,
+        "opened": True,
+        "completed": bool(progress.completed_at),
+        "lesson_completed": lesson_completed,
+    }
 
 
 def unfinished_materials(db, lid, uid):

@@ -87,7 +87,7 @@ export default function LevelPath({
               aria-valuenow={topic.done}
             >
               <div
-                className="h-full origin-left rounded-full bg-sky-dark transition-transform duration-500 motion-reduce:transition-none"
+                className="h-full w-full origin-left rounded-full bg-sky-dark transition-transform duration-500 motion-reduce:transition-none"
                 style={{ transform: `scaleX(${topic.levels.length ? topic.done / topic.levels.length : 0})` }}
               />
             </div>

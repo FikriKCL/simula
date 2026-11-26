@@ -359,7 +359,7 @@ export default function ProfilPage() {
                           aria-valuenow={p.done}
                         >
                           <div
-                            className="h-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
+                            className="h-full w-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
                             style={{
                               transform: `scaleX(${p.total ? p.done / p.total : 0})`,
                             }}

@@ -165,7 +165,7 @@ function TopBar({
         className="h-4 flex-1 overflow-hidden rounded-full bg-line"
       >
         <div
-          className="h-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
+          className="h-full w-full origin-left rounded-full bg-sky-dark transition-transform duration-500"
           style={{ transform: `scaleX(${progress})` }}
         />
       </div>
@@ -532,6 +532,23 @@ export default function QuizPage() {
   const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Setelah lulus tes akhir: level berikutnya di topik yang sama (null = topik selesai)
+  const [nextLevel, setNextLevel] = useState<{ id: number; title: string } | null | undefined>(undefined);
+  useEffect(() => {
+    if (!result?.passed || quiz?.kind !== "POST") return;
+    let active = true;
+    api<{ levels: { id: number; title: string; status: string }[] }[]>("/learning/path")
+      .then((topics) => {
+        const levels = topics.find((t) => t.levels.some((l) => l.id === quiz.module_id))?.levels || [];
+        const at = levels.findIndex((l) => l.id === quiz.module_id);
+        const next = at >= 0 ? levels[at + 1] : undefined;
+        if (active) setNextLevel(next && next.status !== "LOCKED" ? { id: next.id, title: next.title } : null);
+      })
+      .catch(() => active && setNextLevel(null));
+    return () => {
+      active = false;
+    };
+  }, [result, quiz]);
 
   // Keluar kembali ke halaman modul (level) tempat kuis ini berada
   const moduleHref = quiz ? `/belajar/${quiz.module_id}` : "/dashboard";
@@ -675,7 +692,11 @@ export default function QuizPage() {
           )}
           {result.passed && quiz?.kind === "POST" && (
             <p className="mt-4 font-bold text-sky-dark">
-              Level berikutnya sudah terbuka di jalur belajar.
+              {nextLevel
+                ? `Level berikutnya terbuka: ${nextLevel.title}`
+                : nextLevel === null
+                  ? "Semua level di topik ini selesai. Lanjutkan topik lain di jalur belajar."
+                  : "Membuka level berikutnya…"}
             </p>
           )}
           {!result.passed && (
@@ -691,8 +712,8 @@ export default function QuizPage() {
               Kembali ke modul
             </Link>
             {result.passed && quiz?.kind === "POST" && (
-              <Link href="/dashboard" className={btnRed}>
-                Lanjut level berikutnya
+              <Link href={nextLevel ? `/belajar/${nextLevel.id}` : "/dashboard"} className={btnRed}>
+                {nextLevel ? "Lanjut level berikutnya" : "Ke jalur belajar"}
               </Link>
             )}
           </div>
