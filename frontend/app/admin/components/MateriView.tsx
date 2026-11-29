@@ -13,6 +13,7 @@ import {
   SearchIcon,
 } from "./AdminIcons";
 import { PaginationFooter, SortDropdown, sortItems, type SortOption } from "./Shared";
+import { errorMessage } from "@/lib/api";
 
 const CATEGORIES: { key: "SEMUA" | TopicCode; label: string; full: string }[] = [
   { key: "SEMUA", label: "Semua", full: "Semua kategori" },
@@ -143,7 +144,7 @@ export default function MateriView({
       else await onAddMaterial(payload);
       setIsEditorOpen(false);
     } catch (error) {
-      const m = (error as Error).message;
+      const m = errorMessage(error);
       if (m !== "Penyimpanan dibatalkan.") setSaveError(m);
     } finally {
       setSaving(false);
@@ -377,7 +378,7 @@ export default function MateriView({
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="flex items-center gap-1.5 md:gap-2 border-b border-edge-2 dark:border-slate-800 mb-5 overflow-x-auto">
+        <div className="flex items-center gap-1.5 md:gap-2 border-b border-edge-2 dark:border-slate-800 mb-5 overflow-x-auto overflow-y-hidden no-scrollbar">
           {(
             [
               { key: "SEMUA", label: "SEMUA" },

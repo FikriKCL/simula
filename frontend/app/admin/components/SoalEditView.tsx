@@ -10,7 +10,7 @@ import {
   TopicCode,
   QuestionOption,
 } from "../types";
-import { api, assetUrl } from "@/lib/api";
+import { api, assetUrl, errorMessage } from "@/lib/api";
 import { PlusIcon, TrashIcon } from "./AdminIcons";
 import {
   FieldError,
@@ -170,7 +170,7 @@ export default function SoalEditView({
         setUploadedFileName(file.name);
       }
     } catch (e) {
-      setSaveError((e as Error).message);
+      setSaveError(errorMessage(e));
     } finally {
       setUploading(false);
     }
@@ -226,7 +226,7 @@ export default function SoalEditView({
         explanation,
       });
     } catch (error) {
-      setSaveError((error as Error).message);
+      setSaveError(errorMessage(error));
     } finally {
       setSaving(false);
     }

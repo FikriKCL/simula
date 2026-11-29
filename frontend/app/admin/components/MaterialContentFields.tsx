@@ -1,6 +1,6 @@
 "use client";
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import type { LearningMaterial, ContentTree, TopicCode, MaterialType } from "../types";
 import { FieldError, errorRing, fieldProps, isHttpUrl, type FieldErrors } from "./FormErrors";
 
@@ -89,7 +89,7 @@ export default function MaterialContentFields({
       const r = await api<{ path: string }>("/admin/uploads/images", { method: "POST", body: form });
       pageChange(i, "image_url", r.path);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setUploading(false);
       onUploadingChange(false);

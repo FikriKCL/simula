@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 
 const MAX_MESSAGE_CHARS = 2000;
 
+// Detail teknis hanya dicatat di log server, tidak dikirim ke browser
 function errorReply(reply: string, mode: string, status: number, error?: string) {
-  return NextResponse.json({ reply, sources: [], mode, error }, { status });
+  if (error) console.error(`[chat] ${mode} (${status}):`, error);
+  return NextResponse.json({ reply, sources: [], mode }, { status });
 }
 
 export async function POST(req: Request) {
@@ -69,7 +71,7 @@ export async function POST(req: Request) {
         );
       }
       return errorReply(
-        `Server asisten sedang bermasalah (status ${res.status}). Coba lagi beberapa saat lagi.`,
+        "Dokter Piko sedang mengalami gangguan. Coba lagi beberapa saat lagi.",
         "backend_offline",
         502,
         errText
@@ -93,7 +95,7 @@ export async function POST(req: Request) {
     if (req.signal.aborted) return new Response(null, { status: 499 });
     const errorMessage = error instanceof Error ? error.message : "Terjadi kesalahan koneksi";
     return errorReply(
-      "Server asisten belum bisa dihubungi. Pastikan backend sudah berjalan, lalu coba lagi.",
+      "Dokter Piko belum bisa dihubungi. Coba lagi beberapa saat lagi.",
       "connection_error",
       503,
       errorMessage

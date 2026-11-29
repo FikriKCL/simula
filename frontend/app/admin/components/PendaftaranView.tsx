@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { AccountRegistration, RegistrationStatus } from "../types";
 import { SearchIcon, CheckIcon } from "./AdminIcons";
 import { SortDropdown, sortItems, type SortOption } from "./Shared";
@@ -54,7 +54,7 @@ export default function PendaftaranView({
       {/* Main Content Card */}
       <div className="bg-white dark:bg-slate-900 rounded-[20px] border-[1.5px] border-edge border-b-[3px] dark:border-slate-800 p-4 md:p-6">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 border-b border-edge-2 dark:border-slate-800 mb-4 overflow-x-auto">
+        <div className="flex items-center gap-1.5 border-b border-edge-2 dark:border-slate-800 mb-4 overflow-x-auto overflow-y-hidden no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("menunggu")}

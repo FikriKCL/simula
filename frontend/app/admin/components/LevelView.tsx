@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import type { ContentTree, LearningMaterial, Module, QuizQuestion } from "../types";
 import { PlusIcon, TrashIcon } from "./AdminIcons";
 import { AlertIcon } from "@/components/Icons";
@@ -126,7 +126,7 @@ export default function LevelView({ tree, materials, questions, run, onGoto }: P
       }
       setForm(null);
     } catch (e) {
-      setSaveError((e as Error).message);
+      setSaveError(errorMessage(e));
     } finally {
       setBusy(false);
     }

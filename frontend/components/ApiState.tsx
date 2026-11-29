@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 export function useApiData<T>(path: string) {
   const [version, setVersion] = useState(0);
   const key = `${version}:${path}`;
@@ -16,7 +16,7 @@ export function useApiData<T>(path: string) {
         if (active) setResult({ key, data, error: "" });
       })
       .catch((e) => {
-        if (active) setResult({ key, data: null, error: e.message });
+        if (active) setResult({ key, data: null, error: errorMessage(e) });
       });
     return () => {
       active = false;

@@ -65,10 +65,10 @@ Kemudian restart API. Jangan reset database. Migrasi menambahkan profil/email, t
 - Bank soal admin: tambah, edit, arsipkan/aktifkan; maksimal 50 soal aktif. Snapshot sesi yang sudah dimulai tidak berubah.
 - Sertifikat PDF privat otomatis untuk kelulusan POST; satu per akun/kuis, menyimpan nama dan nilai saat penerbitan pertama.
 - Ringkasan profil, level, lencana terkunci/diperoleh, progres per format; preferensi bahasa/tema/avatar.
-- Endpoint chatbot lama tetap ada tanpa peningkatan; integrasi UI chatbot ditunda.
+- Chatbot Dokter Piko berbasis RAG (`app/services/rag_service.py`): pencarian hybrid BM25 + vektor embedding Gemini atas `chatbot/processed/knowledge_base.json`, lalu jawaban Gemini yang dibatasi pada materi. Butuh `GEMINI_API_KEY`; tanpa kunci, chatbot nonaktif.
 - CORS untuk `http://localhost:3000`, health check, Swagger, OpenAPI JSON.
 
-**Batas implementasi:** chatbot lama ini pencarian teks PostgreSQL dan kutipan, bukan LLM atau RAG berbasis embedding. Media memakai URL; tidak ada unggah berkas, transcoding atau bukti siswa menonton video. Tombol selesai adalah pengakuan pengguna. Belum ada refresh token, reset password, logout server-side, manajemen kelas, kuesioner, ekspor laporan, atau pengiriman email. Token yang disimpan browser harus dihapus saat logout dan kedaluwarsa setelah 30 menit. Menonaktifkan akun langsung menolak token yang masih berlaku. Sebelum membuka akses publik, pasang HTTPS dan pembatasan permintaan/login di reverse proxy serta tentukan kebijakan akun siswa, backup, dan retensi histori.
+**Batas implementasi:** endpoint chat sesi (`/chat/sessions/{sid}/messages`) memakai RAG lebih dulu dan baru jatuh ke pencarian teks PostgreSQL (`search_materials`, `to_tsvector`/`ts_rank`) bila RAG tidak tersedia atau tidak menemukan materi. UI saat ini memakai `/chat/test` dan `/chat/test/stream` (RAG saja, wajib login, dibatasi per alamat IP) dan tidak menyimpan riwayat percakapan ke database. Media memakai URL; tidak ada unggah berkas, transcoding atau bukti siswa menonton video. Tombol selesai adalah pengakuan pengguna. Tidak ada refresh token terpisah: `/auth/refresh` menerbitkan token baru dari token yang masih berlaku, dan frontend memperpanjangnya saat sisa umurnya kurang dari 10 menit. Reset password lewat admin: `/admin/users/{uid}/password` membuat password sementara, lalu pengguna menggantinya lewat `/users/me/password`. Belum ada reset password mandiri lewat email, logout server-side, manajemen kelas, kuesioner, ekspor laporan, atau pengiriman email. Token yang disimpan browser harus dihapus saat logout dan kedaluwarsa setelah 30 menit tanpa diperpanjang. Menonaktifkan akun langsung menolak token yang masih berlaku. Sebelum membuka akses publik, pasang HTTPS dan pembatasan permintaan/login di reverse proxy serta tentukan kebijakan akun siswa, backup, dan retensi histori.
 
 Materi edukasi final tidak diisi otomatis dan tidak dianggap telah disetujui PMI. Pembina menulis konten, lalu validator PMI memeriksanya melalui alur validasi.
 
@@ -145,7 +145,7 @@ uvicorn app.main:app --reload
 4. Reviewer memeriksa detail modul dan mengirim `/modules/{mid}/review` dengan `approved: true`. Akun pembuat tidak dapat menyetujui sendiri, termasuk ADMIN.
 5. Siswa register/login, mengerjakan kuis PRE jika diperlukan, membaca media dan menandai setiap media wajib selesai, menyelesaikan lesson, lalu mengerjakan POST. Endpoint GET kuis memberi ID soal dan pilihan; gunakan ID itu ketika mengirim jawaban.
 6. Periksa `/learning/progress`, `/learning/badges`, `/learning/attempts`, dan `/users/me`. Reviewer membuka `/reports/evaluation`.
-7. Ikuti alur media → lesson selesai → sesi POST → submit → sertifikat pada `FRONTEND_API_MAPPING.md`.
+7. Ikuti alur media → lesson selesai → sesi POST → submit → sertifikat.
 
 Nomor level unik per topik. Materi dan kuis level terkunci tidak bisa diambil siswa, tetapi katalog menampilkan judul dan deskripsi. Chatbot boleh mencari semua materi terbit sebagai sumber pendamping. Urutan lesson adalah urutan tampil, bukan syarat membuka lesson dalam satu modul. Tidak ada kewajiban mengerjakan PRE sebelum membaca; tentukan prosedur baseline dalam kegiatan evaluasi.
 
@@ -183,9 +183,12 @@ Pengiriman jawaban: `{"answers":{"12":0,"13":2}}` untuk ID soal 12 dan 13. Indek
 | Metode | Path (prefix `/api/v1`) | Akses |
 |---|---|---|
 | POST | `/auth/register`, `/auth/login`, `/auth/token` | Publik |
+| POST | `/auth/refresh` | Login; token masih berlaku |
 | GET | `/users/me` | Login |
+| POST | `/users/me/password` | Login; butuh password lama |
 | POST | `/admin/users` | Admin |
 | PATCH | `/admin/users/{uid}/active` | Admin |
+| POST | `/admin/users/{uid}/password` | Admin; buat password sementara |
 | GET / POST | `/schools` | Publik / Admin |
 | GET / POST | `/modules` | Login / Instructor, Admin |
 | GET / PUT | `/modules/{mid}` | Sesuai akses / Pemilik, Admin |
@@ -200,13 +203,14 @@ Pengiriman jawaban: `{"answers":{"12":0,"13":2}}` untuk ID soal 12 dan 13. Indek
 | POST | `/quizzes/{qid}/attempts` | Login; kuis terbit |
 | GET | `/reports/evaluation` | Reviewer, Admin |
 | POST | `/chat/sessions` | Login |
-| GET / POST | `/chat/sessions/{sid}/messages` | Pemilik percakapan |
+| GET / POST | `/chat/sessions/{sid}/messages` | Pemilik percakapan; RAG dengan cadangan pencarian teks |
+| POST | `/chat/test`, `/chat/test/stream` | Login; dibatasi per alamat IP; RAG (stream = Server-Sent Events), dipakai UI Dokter Piko |
 
 Health di luar prefix: GET `/health/live`, GET `/health/ready`. Kontrak lengkap di `/openapi.json`; snapshot `openapi.json` juga disertakan. Daftar sekolah, modul, riwayat attempt, dan chat menerima `limit`/`offset` dengan limit maksimal 100.
 
 ## Integrasi frontend
 
-Pemetaan lengkap mockup, endpoint baru, alur, dan perubahan UI yang diperlukan ada di [FRONTEND_API_MAPPING.md](FRONTEND_API_MAPPING.md). Dokumen ini merupakan spesifikasi integrasi; tidak ada frontend yang dikembangkan.
+Frontend Next.js ada di folder `frontend` dan memakai API ini lewat `frontend/lib/api.ts`. Kontrak lengkap ada di `/openapi.json` dan Swagger `/docs`.
 
 Base URL: `http://localhost:8000/api/v1`. Next.js cukup melakukan fetch HTTP JSON dan mengirim Bearer token. CORS origin tambahan dikonfigurasi sebagai JSON array dalam `.env`, misalnya `CORS_ORIGINS=["http://localhost:3000","https://simula.example"]`. Jangan mengekspos DATABASE_URL atau JWT_SECRET ke variabel `NEXT_PUBLIC_*`. Tampilan materi/chat harus escape plain text; jangan langsung memakai `dangerouslySetInnerHTML`.
 
@@ -264,7 +268,7 @@ Dependency utama dipatok di requirements dan package-lock. Jalankan tanpa `--rel
 
 ## Penyesuaian proposal dan mockup
 
-`/ui/config` menyediakan contact/guide opsional, locale yang dikenali, serta flag hearts/password-reset/chatbot yang saat ini `false`. Hearts belum memiliki aturan dalam proposal, reset password belum memiliki layanan email, dan chatbot ditunda. Preferensi locale/theme hanya disimpan, belum menerjemahkan atau merender UI. `ADMIN_EMAIL` hanya berlaku ketika bootstrap membuat akun baru; username tetap mendukung admin lama.
+`/ui/config` menyediakan contact/guide opsional, locale yang dikenali, serta flag fitur. `chatbot_enabled` bernilai `true` bila `GEMINI_API_KEY` diisi; `hearts_enabled` dan `password_reset_enabled` masih `false` karena hearts belum memiliki aturan dalam proposal dan reset password mandiri belum memiliki layanan email. Preferensi locale/theme hanya disimpan, belum menerjemahkan atau merender UI. `ADMIN_EMAIL` hanya berlaku ketika bootstrap membuat akun baru; username tetap mendukung admin lama.
 
 Topik PP, ASB, PRS disiapkan oleh migrasi. Kepanjangan ASB/PRS belum didefinisikan sehingga namanya tidak diasumsikan; admin dapat menggantinya. Jumlah level dan materi berasal dari konten terbit, bukan angka 10/30 yang di-hardcode dari mockup. Konten final, video/PDF/gambar, dan 30 level pembelajaran belum diisi otomatis.
 

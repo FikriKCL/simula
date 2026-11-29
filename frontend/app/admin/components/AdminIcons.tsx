@@ -1,5 +1,3 @@
-import React from "react";
-
 export function SimulaLogo({
   compact = false,
   className = "",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import type { Account, BankQuestion } from "../backend-types";
 
 type Run = (action: () => Promise<unknown>, message: string) => Promise<void>;
@@ -75,7 +75,7 @@ export function AdminAccounts({ admins, meId, run }: { admins: Account[]; meId?:
       setForm(EMPTY);
       setAdding(false);
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorMessage(err));
     }
   }
 

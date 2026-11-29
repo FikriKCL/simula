@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assetUrl } from "../lib/api.ts";
+import { ApiError, assetUrl, errorMessage, GENERIC_MESSAGE } from "../lib/api.ts";
 import { mapWorkspace, type Workspace } from "../app/admin/adapter.ts";
 
 test("assetUrl memakai host API untuk path relatif dan URL localhost lama", () => {
@@ -35,4 +35,13 @@ test("mapWorkspace memetakan topik, tipe soal, dan status pendaftaran", () => {
   assert.equal(out.questions[0].topic, "ASB");
   assert.equal(out.questions[0].type, "Urutkan");
   assert.equal(out.questions[0].level, "Level 2");
+});
+
+test("errorMessage menyembunyikan error runtime dari pengguna", (t) => {
+  t.mock.method(console, "error", () => {});
+  assert.equal(errorMessage(new ApiError("Password lama salah", 400)), "Password lama salah");
+  assert.equal(errorMessage(new Error("Pilih kuis tujuan.")), "Pilih kuis tujuan.");
+  assert.equal(errorMessage(new TypeError("Cannot read properties of undefined (reading 'id')")), GENERIC_MESSAGE);
+  assert.equal(errorMessage(new SyntaxError("Unexpected token < in JSON")), GENERIC_MESSAGE);
+  assert.equal(errorMessage("boom"), GENERIC_MESSAGE);
 });

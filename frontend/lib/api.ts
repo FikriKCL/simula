@@ -23,6 +23,37 @@ const FIELD_ERRORS: Record<string, string> = {
   display_name: "Nama minimal 2 karakter.",
   username: "Username hanya boleh huruf kecil, angka, dan garis bawah.",
 };
+// Pesan umum per status, dipakai bila server tidak memberi pesan yang layak dibaca pengguna
+const NETWORK_MESSAGE = "Tidak dapat terhubung ke server. Periksa koneksi internet, lalu coba lagi.";
+const SERVER_MESSAGE = "Terjadi gangguan pada server. Coba lagi beberapa saat lagi.";
+export const GENERIC_MESSAGE = "Terjadi kesalahan. Coba lagi.";
+const STATUS_MESSAGES: Record<number, string> = {
+  400: "Permintaan tidak dapat diproses. Periksa isian dan coba lagi.",
+  401: "Sesi berakhir. Silakan masuk lagi.",
+  403: "Kamu tidak memiliki akses untuk tindakan ini.",
+  404: "Data tidak ditemukan.",
+  405: GENERIC_MESSAGE,
+  409: "Data sudah berubah. Muat ulang halaman, lalu coba lagi.",
+  413: "Ukuran file terlalu besar.",
+  422: "Permintaan gagal. Periksa isian dan coba lagi.",
+  429: "Terlalu banyak permintaan. Tunggu sebentar, lalu coba lagi.",
+};
+// Pesan bawaan framework (bahasa Inggris/teknis) tidak ditampilkan apa adanya
+const TECHNICAL_DETAIL = /^(not found|not authenticated|method not allowed|internal server error|bad request|forbidden|unauthorized)$|token|traceback|exception|sql|errno/i;
+function statusMessage(status: number) {
+  return status >= 500 ? SERVER_MESSAGE : STATUS_MESSAGES[status] || GENERIC_MESSAGE;
+}
+/**
+ * Pesan error yang aman ditampilkan ke pengguna.
+ * ApiError dan Error buatan aplikasi sudah berisi kalimat untuk pengguna;
+ * error runtime (TypeError, SyntaxError, dll.) diganti pesan umum dan dicatat di console untuk developer.
+ */
+export function errorMessage(error: unknown, fallback = GENERIC_MESSAGE) {
+  if (error instanceof ApiError) return error.message;
+  if (error instanceof Error && error.name === "Error" && error.message) return error.message;
+  console.error(error);
+  return fallback;
+}
 function fieldMessage(detail: unknown) {
   if (!Array.isArray(detail)) return null;
   for (const item of detail) {
@@ -80,10 +111,7 @@ async function request(
       cache: "no-store",
     });
   } catch {
-    throw new ApiError(
-      "Backend tidak dapat dihubungi. Pastikan server API berjalan.",
-      0,
-    );
+    throw new ApiError(NETWORK_MESSAGE, 0);
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
@@ -91,20 +119,26 @@ async function request(
       sessionStorage.removeItem("simula-token");
       window.dispatchEvent(new Event("simula-auth-expired"));
     }
-    throw new ApiError(
-      typeof data.detail === "string"
-        ? data.detail
-        : fieldMessage(data.detail) ||
-            "Permintaan gagal. Periksa isian dan coba lagi.",
-      response.status,
-    );
+    const detail = typeof data.detail === "string" ? data.detail.trim() : "";
+    let message: string;
+    if (response.status >= 500) message = SERVER_MESSAGE;
+    else if (detail && !TECHNICAL_DETAIL.test(detail)) message = detail;
+    else message = fieldMessage(data.detail) || statusMessage(response.status);
+    if (response.status >= 500 || (detail && message !== detail))
+      console.error(`API ${response.status} ${path}`, data);
+    throw new ApiError(message, response.status);
   }
   return response;
 }
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await request(path, init);
   if (response.status === 204) return undefined as T;
-  return response.json();
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    console.error(`API ${path}: respons bukan JSON`, error);
+    throw new ApiError(SERVER_MESSAGE, response.status);
+  }
 }
 export function logout() {
   sessionStorage.removeItem("simula-token");

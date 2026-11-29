@@ -7,15 +7,12 @@ import {
   QuizQuestion,
   RegistrationStatus,
 } from "./types";
-import {api, logout} from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import ApiState from "@/components/ApiState";
 import {mapWorkspace, type Workspace} from "./adapter";
 import {
   SimulaLogo,
-  IndonesiaFlagIcon,
-  SunIcon,
-  MoonIcon,
   DashboardNavIcon,
   PendaftaranNavIcon,
   MateriNavIcon,
@@ -28,12 +25,12 @@ import SoalView from "./components/SoalView";
 import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
 import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
+import RightPanel from "@/components/RightPanel";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
-  const { resolved, setTheme } = useTheme();
+  const { resolved } = useTheme();
   const darkMode = resolved === "dark";
-  const setDarkMode = (dark: boolean) => setTheme(dark ? "dark" : "light");
 
   const [data,setData] = useState<Workspace|null>(null);
   const [error,setError] = useState("");
@@ -43,7 +40,7 @@ export default function AdminPage() {
   const [version,setVersion] = useState(0);
   const [account,setAccount] = useState<{id:number;display_name:string}|null>(null);
   const reload = () => setVersion(v=>v+1);
-  useEffect(()=>{let active=true;Promise.all([api<Workspace>("/admin/workspace"),api<{id:number;display_name:string}>("/users/me")]).then(([value,user])=>{if(active){setData(value);setAccount(user);setError("");}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[version]);
+  useEffect(()=>{let active=true;Promise.all([api<Workspace>("/admin/workspace"),api<{id:number;display_name:string}>("/users/me")]).then(([value,user])=>{if(active){setData(value);setAccount(user);setError("");}}).catch(e=>{if(active)setError(errorMessage(e));}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[version]);
   const {members,registrations,materials,questions}=useMemo(()=>data?mapWorkspace(data):{members:[],registrations:[],materials:[],questions:[]},[data]);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestion | null>(
     null
@@ -61,7 +58,7 @@ export default function AdminPage() {
   async function mutate(action:()=>Promise<unknown>,message:string){
     if(pending.current)throw new Error("Tunggu sampai penyimpanan selesai.");
     pending.current=true;setBusy(true);setError("");
-    try{await action();showToast(message);reload();}catch(e){setError((e as Error).message);throw e;}finally{pending.current=false;setBusy(false);}
+    try{await action();showToast(message);reload();}catch(e){setError(errorMessage(e));throw e;}finally{pending.current=false;setBusy(false);}
   }
   const handleUpdateRegistration=async(id:string,status:RegistrationStatus)=>{
     if(status!=="diterima"&&!window.confirm(status==="menunggu"?"Kembalikan akun ke menunggu? Akun tidak dapat login sampai disetujui kembali.":"Tolak/nonaktifkan akun ini?"))return;
@@ -133,8 +130,6 @@ export default function AdminPage() {
     setIsCreatingQuestion(false);
   };
 
-  const handleLogout = logout;
-
   const navItems: {
     key: AdminTab;
     label: string;
@@ -203,56 +198,14 @@ export default function AdminPage() {
         </aside>
 
         {/* MAIN CONTENT SHELL */}
-        <div className="flex-1 md:pl-[225px] flex flex-col min-h-screen pb-24 md:pb-10">
-          {/* TOP HEADER BAR */}
-          <header className="w-full px-4 md:px-7 pt-3.5 pb-2.5 flex items-center justify-between md:justify-end">
+        <div className="flex-1 min-w-0 md:pl-[225px] flex flex-col min-h-screen pb-24 md:pb-10">
+          {/* TOP HEADER BAR: kontrol akun RightPanel di kanan; di layar sempit menu akun melayang di kanan atas */}
+          <header className="w-full max-w-[1180px] mx-auto min-h-[56px] px-4 md:px-7 pt-3.5 pb-2.5 min-[1101px]:pt-6 min-[1101px]:pb-5 flex items-center justify-between gap-3">
             {/* Compact Logo on Mobile Header */}
             <div className="md:hidden">
               <button type="button" aria-label="Kembali ke dashboard admin" onClick={() => handleSwitchTab("dashboard")} className="cursor-pointer"><SimulaLogo compact /></button>
             </div>
-
-            {/* Right Controls: Flag + Theme Toggle + Admin Pill */}
-            <div className="flex min-w-0 items-center gap-2 md:gap-3">
-              <span className="hidden sm:inline-flex"><IndonesiaFlagIcon /></span>
-
-              {/* Theme Toggle Switch */}
-              <button
-                type="button"
-                onClick={() => setDarkMode(!darkMode)}
-                aria-label="Ubah tema tampilan"
-                className="bg-edge-soft dark:bg-slate-800 border border-edge dark:border-slate-700 rounded-full p-0.5 flex items-center gap-0.5 cursor-pointer"
-              >
-                <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
-                    !darkMode
-                      ? "bg-white text-amber shadow-2xs"
-                      : "text-slate-400"
-                  }`}
-                >
-                  <SunIcon />
-                </span>
-                <span
-                  className={`w-6 h-6 rounded-full flex items-center justify-center transition ${
-                    darkMode
-                      ? "bg-slate-900 text-sky-400 shadow-2xs"
-                      : "text-slate-muted"
-                  }`}
-                >
-                  <MoonIcon />
-                </span>
-              </button>
-
-              <button type="button" onClick={handleLogout} className="rounded-[12px] border border-edge dark:border-slate-700 px-3 py-2 text-xs font-extrabold text-red-strong hover:bg-red-tint cursor-pointer">Keluar</button>
-              {/* Admin Profile Pill */}
-              <div title={account?.display_name || "Admin"} className="bg-white dark:bg-slate-900 border border-edge dark:border-slate-800 rounded-full p-1 sm:pl-1 sm:pr-3 flex items-center gap-1.5">
-                <div className="w-6 h-6 md:w-7 md:h-7 rounded-full bg-amber-tint text-navy text-xs md:text-xs font-black flex items-center justify-center">
-                  AD
-                </div>
-                <span className="hidden sm:inline max-w-[160px] truncate text-xs md:text-[13px] font-extrabold text-navy dark:text-white">
-                  {account?.display_name || "Admin"}
-                </span>
-              </div>
-            </div>
+            <div className="ml-auto"><RightPanel variant="bar" /></div>
           </header>
 
           {/* DYNAMIC VIEW CONTENT */}
@@ -285,7 +238,7 @@ export default function AdminPage() {
                     // prompt dipakai agar admin bisa menyalin password; ditampilkan sekali dan tidak disimpan
                     window.prompt(`Password sementara ${name}. Salin dan berikan langsung ke yang bersangkutan:`, r.temporary_password);
                   } catch (e) {
-                    setError((e as Error).message);
+                    setError(errorMessage(e));
                   }
                 }}
               />

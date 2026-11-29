@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { useApiData } from "@/components/ApiState";
 import type { ContentTree, Module } from "../types";
 import { button, input, panel, Message } from "./Shared";
@@ -86,7 +86,7 @@ export default function ContentSetup({
       setForm(null);
       onChange();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -111,7 +111,7 @@ export default function ContentSetup({
       });
       onChange();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

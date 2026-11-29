@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { Cross } from "@/components/Icons";
 import { PikoMascot } from "@/components/PikoMascot";
 
@@ -148,7 +148,7 @@ export default function RegisterPage() {
       sessionStorage.setItem("simula-token", token.access_token);
       router.push("/dashboard");
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorMessage(err));
       setBusy(false);
     }
   }

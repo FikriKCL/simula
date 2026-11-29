@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { Cross } from "@/components/Icons";
 import { PikoMascot } from "@/components/PikoMascot";
 
@@ -121,13 +121,16 @@ export default function LoginPage() {
         body: JSON.stringify({ username, password }),
       });
       sessionStorage.setItem(TOKEN_KEY, result.access_token);
-      // Admins land on the admin workspace unless a page asked to come back elsewhere
+      // ?next= hanya dipakai bila cocok dengan peran: admin tetap di area /admin,
+      // akun lain tidak diarahkan ke /admin (mis. sesi habis di /dashboard lalu login sebagai admin)
       const me = await api<{ role: string }>("/users/me").catch(() => null);
-      const home = me?.role === "ADMIN" ? "/admin" : "/dashboard";
+      const isAdmin = me?.role === "ADMIN";
+      const home = isAdmin ? "/admin" : "/dashboard";
       const next = new URLSearchParams(window.location.search).get("next") || home;
-      window.location.assign(ALLOWED_NEXT.test(next) ? next : home);
+      const fitsRole = /^\/admin(\/|$)/.test(next) === isAdmin;
+      window.location.assign(ALLOWED_NEXT.test(next) && fitsRole ? next : home);
     } catch (err) {
-      setError((err as Error).message);
+      setError(errorMessage(err));
       setBusy(false);
     }
   }

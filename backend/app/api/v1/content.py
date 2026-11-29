@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 
-from app.config import settings
+from app.config import gemini_api_key, settings
 from app.dependencies import admin, current_user, editor, get_db
 from app.schemas.content import (
     BankQuestionOut,
@@ -31,7 +31,7 @@ router = APIRouter()
 def ui_config():
     s = settings()
     return {
-        "chatbot_enabled": bool(s.gemini_api_key),
+        "chatbot_enabled": gemini_api_key() is not None,
         "contact_email": s.contact_email,
         "guide_url": s.guide_url,
         "supported_locales": ["id", "en"],

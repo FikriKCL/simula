@@ -243,6 +243,14 @@
   }
 }
 
+/* Baris tab yang bisa digeser: tetap bisa di-scroll/swipe, tanpa batang scroll */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ---------- Scrollbar kustom (pseudo-element, lebih rapi tetap di CSS) ---------- */
 .custom-scrollbar::-webkit-scrollbar {
   width: 12px;

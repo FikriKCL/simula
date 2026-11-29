@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { Cross } from "@/components/Icons";
 
 type Verified = { code: string; display_name: string; module_title: string; score: number; issued_at: string };
@@ -19,7 +19,7 @@ export default function VerifyForm({ initial }: { initial: string }) {
   // Semua setState di callback promise, agar aman dipanggil dari effect
   function load(value: string) {
     return api<Verified>(`/certificates/verify/${encodeURIComponent(value.trim().toUpperCase())}`)
-      .then((v) => setResult(v), (e: Error) => setError(e.message))
+      .then((v) => setResult(v), (e: unknown) => setError(errorMessage(e)))
       .finally(() => setBusy(false));
   }
 

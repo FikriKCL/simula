@@ -1,6 +1,5 @@
 import json
 import os
-import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from pathlib import Path
 import psycopg

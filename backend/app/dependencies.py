@@ -33,12 +33,12 @@ def current_user(token: str = Depends(bearer), db: Session = Depends(get_db)):
     except (jwt.InvalidTokenError, ValueError, TypeError):
         raise HTTPException(
             401,
-            "Token tidak valid atau kedaluwarsa",
+            "Sesi berakhir. Silakan masuk lagi.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     user = db.get(User, uid)
     if not user or not user.active or user.registration_status != "APPROVED":
-        raise HTTPException(401, "Akun tidak aktif")
+        raise HTTPException(401, "Akun tidak aktif. Hubungi admin SIMULA.")
     return {
         "id": user.id,
         "username": user.username,

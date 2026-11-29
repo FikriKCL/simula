@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, assetUrl, type Material } from "@/lib/api";
+import { api, assetUrl, type Material, errorMessage } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { KIND_LABEL } from "@/lib/kinds";
 import Markdown from "@/components/chat/Markdown";
@@ -237,7 +237,7 @@ export default function MaterialPage() {
   useEffect(() => {
     let active = true;
     api(`/materials/${id}/open`, { method: "POST" }).catch((e) => {
-      if (active) setMessage(e.message);
+      if (active) setMessage(errorMessage(e));
     });
     return () => {
       active = false;
@@ -258,7 +258,7 @@ export default function MaterialPage() {
       );
       source.reload();
     } catch (e) {
-      setMessage((e as Error).message);
+      setMessage(errorMessage(e));
     } finally {
       setBusy(false);
     }

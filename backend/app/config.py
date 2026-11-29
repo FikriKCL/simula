@@ -1,17 +1,21 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from dotenv import dotenv_values
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
 _ENV_FILE = _BACKEND_DIR / ".env"
+# Urutan sama dengan pydantic-settings: file belakangan menimpa yang lebih awal
+_ENV_FILES = (_ENV_FILE, ".env", "../.env")
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(_ENV_FILE, ".env", "../.env"), extra="ignore"
+        env_file=_ENV_FILES, extra="ignore"
     )
     registration_approval_required: bool = False
     upload_dir: str | None = None
@@ -21,7 +25,6 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     access_token_minutes: int = Field(default=30, ge=1, le=1440)
     cors_origins: list[str] = ["http://localhost:3000"]
-    gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
     # Max requests per minute per IP on the public /chat/test playground endpoints
     chat_playground_rate_limit: int = Field(default=20, ge=1, le=1000)
@@ -49,3 +52,20 @@ class Settings(BaseSettings):
 @lru_cache
 def settings():
     return Settings()
+
+
+def gemini_api_key() -> str | None:
+    """Kunci Gemini, dibaca ulang tiap panggilan (tidak ikut cache settings()).
+
+    Satu sumber untuk klien RAG dan flag `/ui/config`, jadi keduanya selalu sepakat,
+    dan kunci yang baru ditambahkan ke .env langsung terpakai tanpa restart server.
+    Variabel environment proses menang atas .env, sama seperti Settings.
+    """
+    key = os.getenv("GEMINI_API_KEY")
+    if key:
+        return key
+    for path in _ENV_FILES:
+        value = dotenv_values(path).get("GEMINI_API_KEY")
+        if value:
+            key = value
+    return key or None

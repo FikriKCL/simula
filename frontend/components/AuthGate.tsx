@@ -52,11 +52,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     return (
       <GateShell>
         <h1 className="font-heading text-2xl font-extrabold">
-          Server belum terhubung
+          Tidak dapat terhubung
         </h1>
         <p role="alert" className="my-3 font-semibold text-muted">
-          Tidak dapat memeriksa sesi. Pastikan backend SIMULA berjalan, lalu
-          coba lagi.
+          Sesi belum bisa diperiksa. Periksa koneksi internet, lalu coba
+          lagi.
         </p>
         <button
           onClick={() => setRetry((v) => v + 1)}

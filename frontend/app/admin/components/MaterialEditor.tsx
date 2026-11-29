@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import type { Material } from "../types";
 import { button, input, panel, primary, Message } from "./Shared";
 export default function MaterialEditor({
@@ -46,7 +46,7 @@ export default function MaterialEditor({
       });
       pageEdit(i, "image_url", r.path);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setUploading(null);
     }
@@ -89,7 +89,7 @@ export default function MaterialEditor({
       );
       onSaved();
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

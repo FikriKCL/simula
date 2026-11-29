@@ -115,4 +115,15 @@ Endpoint admin dari paket sebelumnya tetap tersedia. `PATCH /admin/registrations
 - Audit kode memastikan kelas statis komponen visual asli tetap ada. Pengujian browser/screenshot tidak berhasil dijalankan karena Chromium ditolak lingkungan eksekusi; kesamaan visual per piksel belum diverifikasi.
 - Database di komputer pengguna tidak diakses atau dimodifikasi oleh proses pembuatan paket ini.
 
-Baca juga `README-ADMIN.md` untuk pengaturan awal akun/penyimpanan upload. Bila ada perbedaan mengenai fitur revisi, gambar soal, dan desain, gunakan dokumen terbaru ini sebagai acuan.
+## Penyimpanan upload gambar
+
+Endpoint `POST /api/v1/admin/uploads/images` hanya untuk admin. Format PNG/JPEG/WebP, maksimal 10 MB dan 20 megapiksel. Server membaca gambar dan menyimpannya ulang sebagai WebP dengan nama acak. File HTML/SVG atau file yang hanya mengganti ekstensi ditolak.
+
+- Python lokal: default folder `backend/uploads`; dapat diubah melalui `UPLOAD_DIR`.
+- Docker: `UPLOAD_DIR=/data/uploads` dan named volume `simula_uploads` sudah disiapkan pada Compose.
+- Gambar dilayani publik pada `/uploads/{nama-file}` karena dipakai pembaca komik siswa.
+- Database menyimpan URL gambar, bukan binary-nya. Frontend membentuk URL dari alamat API yang dikonfigurasi.
+
+Jangan gunakan fasilitas ini untuk dokumen privat. Menghapus halaman komik/materi belum membersihkan file gambar fisik; file yang sudah diupload tetapi form dibatalkan juga tetap ada. Backup database dan direktori/volume upload secara bersama. `docker compose down -v` dapat menghapus volume database serta upload.
+
+Pembuatan akun admin pertama (`python -m app.bootstrap`) dijelaskan di `README.md` utama.

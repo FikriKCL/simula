@@ -283,7 +283,12 @@ function MobileAccountMenu({
    Panel kanan
    ============================================================ */
 
-export default function RightPanel() {
+/**
+ * variant "panel" (default): kolom kanan berisi profil, kartu Dokter Piko, dan chat.
+ * variant "bar": hanya kontrol akun (profil, keluar, bahasa, tema) untuk bilah atas, tanpa Piko dan chat (mis. admin).
+ */
+export default function RightPanel({ variant = "panel" }: { variant?: "panel" | "bar" } = {}) {
+  const chat = variant === "panel";
   const [theme, setTheme] = useTheme();
   const account = useAccount();
   const narrow = useIsNarrow();
@@ -323,7 +328,7 @@ export default function RightPanel() {
 
   // Sheet mobile: kunci scroll halaman dan tutup dengan Esc
   useEffect(() => {
-    if (!narrow || !mobileOpen) return;
+    if (!chat || !narrow || !mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
@@ -334,14 +339,15 @@ export default function RightPanel() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [narrow, mobileOpen]);
+  }, [chat, narrow, mobileOpen]);
 
   // Tombol "Tanya Dokter Piko" di menu bawah HP
   useEffect(() => {
+    if (!chat) return;
     const open = () => setMobileOpen(true);
     window.addEventListener("simula-open-chat", open);
     return () => window.removeEventListener("simula-open-chat", open);
-  }, []);
+  }, [chat]);
 
   function toggleChat() {
     if (narrow) {
@@ -480,10 +486,11 @@ export default function RightPanel() {
   const [happy, setHappy] = useState(false);
 
   useEffect(() => {
-    if (chatBusy || happy) return;
+    // Mode bar tidak menampilkan kartu Piko, jadi tip tidak perlu diputar
+    if (!chat || chatBusy || happy) return;
     const timer = setInterval(() => setTipIndex((i) => (i + 1) % PIKO_TIPS.length), TIP_INTERVAL_MS);
     return () => clearInterval(timer);
-  }, [chatBusy, happy]);
+  }, [chat, chatBusy, happy]);
 
   useEffect(() => {
     if (!happy) return;
@@ -501,80 +508,88 @@ export default function RightPanel() {
 
   /* ---------- Tampilan ---------- */
 
+  // Profil, logout, bahasa, dan tema
+  const accountControls = (
+    <>
+      <ProfileChip name={displayName} initials={initials} />
+
+      <button
+        type="button"
+        onClick={() => setConfirmLogout(true)}
+        className="shrink-0 cursor-pointer rounded-xl border border-line px-3 py-2 text-xs font-extrabold text-brand transition-colors hover:bg-brand-soft"
+      >
+        Keluar
+      </button>
+
+      <span className="shrink-0">
+        <IndonesiaFlagIcon />
+      </span>
+
+      <ThemeToggle dark={theme === "dark"} onChange={setTheme} />
+    </>
+  );
+
   return (
     <>
-      {/* pb besar: ruang untuk tombol Piko melayang supaya tidak menutupi kotak ketik */}
-      <aside
-        ref={asideRef}
-        className="sticky top-0 flex h-screen flex-col gap-3.5 pb-[100px] pl-2 pr-6 pt-6 max-[1100px]:hidden"
-      >
-        {/* Profil, logout, bahasa, dan tema */}
-        <header className="flex items-center gap-2 px-1">
-          <ProfileChip name={displayName} initials={initials} />
+      {variant === "bar" ? (
+        <div className="flex items-center justify-end gap-2 max-[1100px]:hidden">{accountControls}</div>
+      ) : (
+        /* pb besar: ruang untuk tombol Piko melayang supaya tidak menutupi kotak ketik */
+        <aside
+          ref={asideRef}
+          className="sticky top-0 flex h-screen flex-col gap-3.5 pb-[100px] pl-2 pr-6 pt-6 max-[1100px]:hidden"
+        >
+          <header className="flex items-center gap-2 px-1">{accountControls}</header>
 
-          <button
-            type="button"
-            onClick={() => setConfirmLogout(true)}
-            className="shrink-0 cursor-pointer rounded-xl border border-line px-3 py-2 text-xs font-extrabold text-brand transition-colors hover:bg-brand-soft"
-          >
-            Keluar
-          </button>
-
-          <span className="shrink-0">
-            <IndonesiaFlagIcon />
-          </span>
-
-          <ThemeToggle dark={theme === "dark"} onChange={setTheme} />
-        </header>
-
-        {/* Dokter Piko: ikut mengecil saat chat dibesarkan */}
-        <PikoCard
-          ref={pikoRef}
-          height={pikoHeight}
-          message={pikoMessage}
-          mood={pikoMood}
-          animateSize={!dragging}
-        />
-
-        {/* Chat desktop. Hanya dipasang saat layar lebar; di layar sempit chat tampil di sheet mobile */}
-        {narrow === false && (
-          <ChatWindow
-            ref={chatRef}
-            onToggleMaximize={toggleMaximize}
-            maximized={maximized}
-            style={effectiveHeight === null ? undefined : { height: effectiveHeight }}
-            topSlot={
-              <div
-                role="separator"
-                aria-orientation="horizontal"
-                aria-label="Ubah tinggi chat"
-                aria-valuemin={CHAT_MIN_HEIGHT}
-                aria-valuemax={Math.round(maxHeight)}
-                aria-valuenow={effectiveHeight === null ? undefined : Math.round(effectiveHeight)}
-                tabIndex={0}
-                title="Geser untuk mengubah tinggi, klik dua kali untuk ukuran awal"
-                onPointerDown={startResize}
-                onKeyDown={resizeWithKeyboard}
-                onDoubleClick={() => applyHeight(null)}
-                className="group absolute inset-x-0 top-0 z-10 flex h-3 cursor-ns-resize touch-none justify-center outline-none"
-              >
-                <span className="mt-1 h-1 w-9 rounded-full bg-white/45 transition-colors group-hover:bg-white/85 group-focus-visible:bg-white" />
-              </div>
-            }
-            onClose={() => setOpen(false)}
-            onBusyChange={setChatBusy}
-            onReply={handleReply}
-            className={`${shortPanel ? "min-h-0" : "min-h-[260px]"} ${effectiveHeight === null ? "" : "shrink-0"} ${
-              dragging ? "" : "transition-[height] duration-300 ease-out"
-            } motion-reduce:[animation-duration:0.01ms] ${
-              open ? "animate-pop-in" : "pointer-events-none animate-pop-out"
-            } ${visible ? "" : "hidden"}`}
-            onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget && !open) setVisible(false);
-            }}
+          {/* Dokter Piko: ikut mengecil saat chat dibesarkan */}
+          <PikoCard
+            ref={pikoRef}
+            height={pikoHeight}
+            message={pikoMessage}
+            mood={pikoMood}
+            animateSize={!dragging}
           />
-        )}
-      </aside>
+
+          {/* Chat desktop. Hanya dipasang saat layar lebar; di layar sempit chat tampil di sheet mobile */}
+          {narrow === false && (
+            <ChatWindow
+              ref={chatRef}
+              onToggleMaximize={toggleMaximize}
+              maximized={maximized}
+              style={effectiveHeight === null ? undefined : { height: effectiveHeight }}
+              topSlot={
+                <div
+                  role="separator"
+                  aria-orientation="horizontal"
+                  aria-label="Ubah tinggi chat"
+                  aria-valuemin={CHAT_MIN_HEIGHT}
+                  aria-valuemax={Math.round(maxHeight)}
+                  aria-valuenow={effectiveHeight === null ? undefined : Math.round(effectiveHeight)}
+                  tabIndex={0}
+                  title="Geser untuk mengubah tinggi, klik dua kali untuk ukuran awal"
+                  onPointerDown={startResize}
+                  onKeyDown={resizeWithKeyboard}
+                  onDoubleClick={() => applyHeight(null)}
+                  className="group absolute inset-x-0 top-0 z-10 flex h-3 cursor-ns-resize touch-none justify-center outline-none"
+                >
+                  <span className="mt-1 h-1 w-9 rounded-full bg-white/45 transition-colors group-hover:bg-white/85 group-focus-visible:bg-white" />
+                </div>
+              }
+              onClose={() => setOpen(false)}
+              onBusyChange={setChatBusy}
+              onReply={handleReply}
+              className={`${shortPanel ? "min-h-0" : "min-h-[260px]"} ${effectiveHeight === null ? "" : "shrink-0"} ${
+                dragging ? "" : "transition-[height] duration-300 ease-out"
+              } motion-reduce:[animation-duration:0.01ms] ${
+                open ? "animate-pop-in" : "pointer-events-none animate-pop-out"
+              } ${visible ? "" : "hidden"}`}
+              onAnimationEnd={(event) => {
+                if (event.target === event.currentTarget && !open) setVisible(false);
+              }}
+            />
+          )}
+        </aside>
+      )}
 
       {/* Menu akun, tombol Piko, dan sheet mobile dirender lewat portal ke <body>,
           jadi tetap muncul walau elemen induk RightPanel disembunyikan oleh layout */}
@@ -593,7 +608,7 @@ export default function RightPanel() {
 
             {/* Tombol Piko: disembunyikan saat sheet mobile terbuka.
                 Posisi lewat inline style supaya tidak bergantung pada class arbitrary Tailwind. */}
-            {!(narrow && mobileOpen) && (
+            {chat && !(narrow && mobileOpen) && (
               <button
                 type="button"
                 onClick={toggleChat}
@@ -624,7 +639,7 @@ export default function RightPanel() {
 
             {/* Bottom sheet mobile: tetap terpasang (hanya disembunyikan) supaya riwayat,
                 stream jawaban, dan badge "jawaban baru" tetap jalan saat sheet ditutup */}
-            {narrow && (
+            {chat && narrow && (
               <div
                 aria-hidden={!mobileOpen}
                 style={{ position: "fixed", inset: 0, zIndex: Z_SHEET }}

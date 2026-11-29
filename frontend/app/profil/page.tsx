@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { KIND_LABEL } from "@/lib/kinds";
-import { api, downloadCertificate, type Profile } from "@/lib/api";
+import { api, downloadCertificate, type Profile, errorMessage } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { ProfilSkeleton } from "@/components/Loading";
 import Sidebar from "@/components/Sidebar";
@@ -35,7 +35,7 @@ export default function ProfilPage() {
     try {
       await downloadCertificate(id, code);
     } catch (e) {
-      setDownloadError((e as Error).message);
+      setDownloadError(errorMessage(e));
     } finally {
       setDownloadBusy(null);
     }
@@ -59,7 +59,7 @@ export default function ProfilPage() {
       setPw({ current: "", next: "", repeat: "" });
       setPwMsg({ ok: true, text: "Password berhasil diganti." });
     } catch (err) {
-      setPwMsg({ ok: false, text: (err as Error).message });
+      setPwMsg({ ok: false, text: errorMessage(err) });
     } finally {
       setPwBusy(false);
     }
@@ -151,7 +151,7 @@ export default function ProfilPage() {
       setEditing(false);
       source.reload();
     } catch (e) {
-      setSaveError((e as Error).message);
+      setSaveError(errorMessage(e));
     } finally {
       setSaving(false);
     }

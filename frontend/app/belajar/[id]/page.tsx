@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, assetUrl, type ModuleDetail, type MaterialCard } from "@/lib/api";
+import { api, assetUrl, type ModuleDetail, type MaterialCard, errorMessage } from "@/lib/api";
 import { useApiData } from "@/components/ApiState";
 import Sidebar from "@/components/Sidebar";
 import RightPanel from "@/components/RightPanel";
@@ -148,7 +148,7 @@ export default function ModulePage() {
       path.reload();
       catalogue.reload();
     } catch (e) {
-      setMessage((e as Error).message);
+      setMessage(errorMessage(e));
     } finally {
       setBusy(null);
     }

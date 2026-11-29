@@ -142,7 +142,7 @@ def grade(db, quiz, questions, pass_score, data, user):
     if not questions or set(data.answers) != {q["id"] for q in questions}:
         raise ServiceError(422, "Jawab tepat semua soal pada kuis ini")
     if not all(valid_answer(q, data.answers[q["id"]]) for q in questions):
-        raise ServiceError(422, "Indeks jawaban tidak valid")
+        raise ServiceError(422, "Jawaban tidak valid. Muat ulang soal, lalu coba lagi.")
     score = round(
         sum(is_correct(q, data.answers[q["id"]]) for q in questions)
         * 100

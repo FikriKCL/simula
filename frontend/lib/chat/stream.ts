@@ -74,7 +74,7 @@ export async function streamChat(
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new ChatRequestError(
-      data.reply || `Server sedang bermasalah (status ${res.status}). Coba lagi sebentar lagi.`,
+      data.reply || "Dokter Piko sedang mengalami gangguan. Coba lagi sebentar lagi.",
       data.mode || "backend_offline"
     );
   }

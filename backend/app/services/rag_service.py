@@ -6,12 +6,6 @@ import re
 from collections import Counter, OrderedDict
 from typing import Any, Dict, List, Tuple
 
-try:
-    from dotenv import load_dotenv
-except ImportError:
-    def load_dotenv(*_args, **_kwargs):
-        return False
-
 logger = logging.getLogger(__name__)
 logging.getLogger("google_genai").setLevel(logging.ERROR)
 
@@ -124,17 +118,9 @@ def get_gemini_client():
 def _create_gemini_client():
     from google import genai
 
-    cfg = _settings_or_none()
-    api_key = cfg.gemini_api_key if cfg else None
-    if not api_key:
-        api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        for env_path in [".env", "backend/.env", "../backend/.env"]:
-            if os.path.exists(env_path):
-                load_dotenv(env_path)
-                api_key = os.getenv("GEMINI_API_KEY")
-                if api_key:
-                    break
+    from app.config import gemini_api_key
+
+    api_key = gemini_api_key()
     if not api_key:
         return None
     return genai.Client(api_key=api_key)
@@ -1300,7 +1286,7 @@ NOT_FOUND_PATTERN = re.compile(r"informasi tersebut tidak ditemukan dalam modul"
 def _is_not_found_reply(reply_text: str) -> bool:
     """The model declined (rule 1): citing the retrieved modules would wrongly suggest they answer it."""
     return len(reply_text) < 400 and bool(NOT_FOUND_PATTERN.search(reply_text))
-UNAVAILABLE_REPLY = "Sistem AI sedang dalam konfigurasi. Silakan periksa GEMINI_API_KEY atau basis materi."
+UNAVAILABLE_REPLY = "Maaf, Dokter Piko belum bisa menjawab sekarang. Coba lagi beberapa saat lagi, ya!"
 
 
 def query_rag(

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, assetUrl, type QuizRun, type QuizResult } from "@/lib/api";
+import { api, assetUrl, type QuizRun, type QuizResult, errorMessage } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { CheckIcon, CloseIcon } from "@/components/Icons";
 import { PikoAvatar } from "@/components/PikoAvatar";
@@ -571,7 +571,7 @@ export default function QuizPage() {
       setSelected(null);
       setResult(null);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -589,7 +589,7 @@ export default function QuizPage() {
       setCheck(c);
       setChecks((v) => ({ ...v, [q.id]: c }));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -618,7 +618,7 @@ export default function QuizPage() {
       );
       setQueue([]);
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

@@ -1,0 +1,9 @@
+{
+  "excludes": [
+    "chatbot/data/",
+    "chatbot/processed/",
+    "*.pdf",
+    "*.png",
+    "*.svg"
+  ]
+}

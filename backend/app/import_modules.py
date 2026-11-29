@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pymupdf
 from dotenv import load_dotenv
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 
 from app.database import create_database
 from app.models import (
