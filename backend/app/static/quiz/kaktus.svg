@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="kaktus">
+<rect x="50" y="16" width="20" height="66" rx="10" fill="#4caf50" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 52H38a8 8 0 0 1-8-8V34" fill="none" stroke="#15334a" stroke-width="12" stroke-linecap="round"/>
+<path d="M50 52H38a8 8 0 0 1-8-8V34" fill="none" stroke="#4caf50" stroke-width="6" stroke-linecap="round"/>
+<path d="M38 82h44l-4 10H42z" fill="#8d6e63" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

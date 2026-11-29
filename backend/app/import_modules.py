@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 from sqlalchemy import delete, select
 
 from app.database import create_database
+from app.schemas.quiz import QuestionCreate
 from app.models import (
     Attempt,
     Badge,
@@ -155,13 +156,26 @@ def ensure_quizzes(db, label, module, spec):
             db.add(quiz)
             db.flush()
         quiz.title = title
-        for prompt, options, answer, explanation in questions:
+        keep = []
+        for item in questions:
+            # Tuple = pilihan ganda; dict = tipe lain (app.module_quiz_types)
+            if isinstance(item, dict):
+                prompt, options, answer, explanation = item["prompt"], item["options"], item["answer"], item["explanation"]
+                kind_, left = item["type"], item.get("left", [])
+            else:
+                (prompt, options, answer, explanation), kind_, left = item, "SINGLE_CHOICE", []
+            QuestionCreate(question_type=kind_, prompt=prompt, options=options, correct_index=answer,
+                           explanation=explanation, left_items=left,
+                           option_images=item.get("images", []) if isinstance(item, dict) else [])  # validasi sama seperti form admin
             q = db.scalar(select(Question).filter_by(quiz_id=quiz.id, prompt=prompt))
             if not q:
                 q = Question(quiz_id=quiz.id, prompt=prompt)
                 db.add(q)
             q.options, q.correct_index, q.explanation, q.active = options, answer, explanation, True
-        keep = [prompt for prompt, *_ in questions]
+            q.question_type, q.left_items = kind_, left
+            if isinstance(item, dict):
+                q.option_images = item.get("images", [])
+            keep.append(prompt)
         for old in db.scalars(select(Question).where(
                 Question.quiz_id == quiz.id, Question.prompt.not_in(keep), Question.active.is_(True))):
             old.active = False

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="jarum-suntik">
+<g transform="rotate(-35 60 50)"><rect x="30" y="40" width="50" height="20" rx="3" fill="#e3f2fd" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="34" y="44" width="28" height="12" fill="#ee3537" opacity=".7"/><path d="M80 50h28M18 50h12M18 40v20M10 44v12" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 40v6M54 40v6M64 40v6" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

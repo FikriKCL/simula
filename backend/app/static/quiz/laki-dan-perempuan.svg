@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="laki-dan-perempuan">
+<g transform="translate(-24 6) scale(.9)"><circle cx="60" cy="32" r="16" fill="#f4c79b" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 28c2-14 30-14 32 0-8-4-24-4-32 0z" fill="#15334a"/>
+<path d="M34 92c0-22 12-32 26-32s26 10 26 32z" fill="#42a5f5" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g transform="translate(30 6) scale(.9)"><path d="M42 34c0-24 36-24 36 0v22H42z" fill="#8d6e63" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="34" r="15" fill="#f4c79b" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M34 92c0-22 12-32 26-32s26 10 26 32z" fill="#ee3537" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="bidai">
+<rect x="16" y="22" width="88" height="14" rx="4" fill="#8d6e63" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="16" y="66" width="88" height="14" rx="4" fill="#8d6e63" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="22" y="38" width="76" height="26" rx="10" fill="#f4c79b" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#ffffff" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="28" y="18" width="12" height="66" rx="3"/><rect x="80" y="18" width="12" height="66" rx="3"/></g>
+</svg>
