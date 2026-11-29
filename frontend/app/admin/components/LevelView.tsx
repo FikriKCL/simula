@@ -148,6 +148,15 @@ export default function LevelView({ tree, materials, questions, run, onGoto }: P
     }
   }
 
+  async function removeLevel(m: Module) {
+    if (!window.confirm(`Hapus level "${m.title}" beserta pelajaran, materi, dan soalnya? Tindakan ini tidak bisa dibatalkan.`)) return;
+    try {
+      await run(() => api(`/admin/modules/${m.id}`, { method: "DELETE" }), "Level dihapus.");
+    } catch {
+      /* server menolak level yang sudah dikerjakan siswa; pesan tampil di halaman admin */
+    }
+  }
+
   async function removeLesson(lid: number, title: string) {
     if (!window.confirm(`Hapus pelajaran "${title}" beserta materinya?`)) return;
     try {
@@ -341,6 +350,11 @@ export default function LevelView({ tree, materials, questions, run, onGoto }: P
                     {editable && (
                       <button type="button" className={btnSoft} onClick={() => openLevelForm(m)}>
                         Ubah
+                      </button>
+                    )}
+                    {m.status !== "PUBLISHED" && (
+                      <button type="button" className={btnSoft + " !text-red-strong"} onClick={() => removeLevel(m)}>
+                        Hapus
                       </button>
                     )}
                   </div>

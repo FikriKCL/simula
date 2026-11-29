@@ -49,3 +49,6 @@ chatbot/processed/embedding_cache.json
 # claude code (pengaturan & catatan lokal, jangan ikut di-commit)
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Catatan desain lokal (skill impeccable)
+.impeccable/

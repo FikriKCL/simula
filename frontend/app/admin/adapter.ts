@@ -1,6 +1,6 @@
 import type {Account,Member,Material,BankQuestion,ContentTree} from "./backend-types";
 import type {MemberProgress,AccountRegistration,LearningMaterial,QuizQuestion,TopicCode} from "./types";
-export type Workspace = ContentTree & {members:Member[];registrations:Account[];materials:Material[];questions:BankQuestion[]};
+export type Workspace = ContentTree & {members:Member[];registrations:Account[];materials:Material[];questions:BankQuestion[];archived_questions:BankQuestion[];admins:Account[]};
 const fullTopics:Record<TopicCode,string>={PP:"Pertolongan Pertama (PP)",ASB:"Ayo Siaga Bencana (ASB)",KR:"Kesehatan Remaja (KR)"};
 function avatar(name:string){return {initials:name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join("").toUpperCase(),avatarBg:"bg-sky-tint",avatarText:"text-admin-blue"};}
 export function mapWorkspace(data:Workspace){

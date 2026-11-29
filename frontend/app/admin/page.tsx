@@ -27,6 +27,7 @@ import MateriView from "./components/MateriView";
 import SoalView from "./components/SoalView";
 import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
+import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
@@ -40,9 +41,9 @@ export default function AdminPage() {
   const [busy,setBusy] = useState(false);
   const pending = useRef(false);
   const [version,setVersion] = useState(0);
-  const [account,setAccount] = useState<{display_name:string}|null>(null);
+  const [account,setAccount] = useState<{id:number;display_name:string}|null>(null);
   const reload = () => setVersion(v=>v+1);
-  useEffect(()=>{let active=true;Promise.all([api<Workspace>("/admin/workspace"),api<{display_name:string}>("/users/me")]).then(([value,user])=>{if(active){setData(value);setAccount(user);setError("");}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[version]);
+  useEffect(()=>{let active=true;Promise.all([api<Workspace>("/admin/workspace"),api<{id:number;display_name:string}>("/users/me")]).then(([value,user])=>{if(active){setData(value);setAccount(user);setError("");}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[version]);
   const {members,registrations,materials,questions}=useMemo(()=>data?mapWorkspace(data):{members:[],registrations:[],materials:[],questions:[]},[data]);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestion | null>(
     null
@@ -273,6 +274,7 @@ export default function AdminPage() {
             )}
 
             {activeTab === "pendaftaran" && (
+              <>
               <PendaftaranView
                 registrations={registrations}
                 onUpdateStatus={handleUpdateRegistration}
@@ -287,6 +289,8 @@ export default function AdminPage() {
                   }
                 }}
               />
+              <div className="mt-4"><AdminAccounts admins={data?.admins ?? []} meId={account?.id} run={mutate} /></div>
+              </>
             )}
 
             {activeTab === "level" && (
@@ -320,6 +324,9 @@ export default function AdminPage() {
                 onCreateQuestion={handleCreateQuestion}
                 onDeleteQuestion={handleDeleteQuestion}
               />
+            )}
+            {activeTab === "soal" && !editingQuestion && (
+              <div className="mt-4"><ArchivedQuestions items={data?.archived_questions ?? []} run={mutate} /></div>
             )}
 
             {activeTab === "soal" && editingQuestion && (

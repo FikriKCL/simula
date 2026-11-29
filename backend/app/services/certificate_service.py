@@ -117,7 +117,7 @@ def pdf_bytes(certificate):
     content = KeepInFrame(width - 120, height - 285, story, mode="shrink")
     content.wrapOn(c, width - 120, height - 285)
     content.drawOn(c, 60, 110)
-    fixed(certificate.code, 85, 9)
+    fixed(f"Kode: {certificate.code} (cek keaslian di halaman /sertifikat SIMULA)", 85, 9)
     fixed(
         "Dokumen penyelesaian pembelajaran SIMULA; bukan sertifikasi kompetensi profesi.",
         62,

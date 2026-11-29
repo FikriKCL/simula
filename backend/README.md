@@ -223,6 +223,14 @@ python -m pytest -q
 
 Lima tes lokal tidak memerlukan PostgreSQL (termasuk uji rollback transaksi ORM). Lima tes integrasi akan **skip** tanpa TEST_DATABASE_URL. Untuk menjalankannya, buat database terpisah bernama `simula_test`, migrasikan, lalu:
 
+Membuat database `simula_test` sekali saja (container Postgres dari `compose.yaml` harus berjalan):
+
+```powershell
+docker compose exec db createdb -U simula simula_test
+```
+
+Migrasi dan jalankan tes:
+
 ```powershell
 $env:TEST_DATABASE_URL = "postgresql://simula:simula_dev_password@127.0.0.1:5433/simula_test?schema=public"
 # Override DATABASE_URL sementara hanya untuk migrasi database test:
@@ -232,6 +240,12 @@ Remove-Item Env:DATABASE_URL
 python -m pytest -q
 Remove-Item Env:TEST_DATABASE_URL
 ```
+
+Ulangi `npm run db:deploy` ke `simula_test` setiap ada migrasi baru.
+
+Frontend memakai test runner bawaan Node (Node 24+): `cd ../frontend; npm test` (file di `frontend/tests/`).
+
+CI (`.github/workflows/ci.yml`) menjalankan semua tes ini pada setiap push dan pull request: backend (Postgres sementara, migrasi, pytest) dan frontend (lint, tsc, `npm test`, build).
 
 **Tes mengosongkan tabel database `simula_test` pada setiap skenario**. Jangan memakai database kerja atau produksi. Tes mencakup batas peran, penonaktifan akun, validasi independen, draft, level terkunci, penilaian, reward idempotent, lencana, laporan, dan kepemilikan chat.
 

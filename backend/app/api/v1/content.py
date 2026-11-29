@@ -217,3 +217,11 @@ def download(cid: int, user=Depends(current_user), db=Depends(get_db)):
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.get("/certificates/verify/{code}", tags=["Certificates"])
+def verify_certificate(code: str, db=Depends(get_db)):
+    # Publik: siapa pun yang memegang kode sertifikat bisa memeriksa keasliannya
+    from app.services import admin_service
+
+    return admin_service.verify_certificate(db, code)

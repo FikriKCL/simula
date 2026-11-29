@@ -88,3 +88,8 @@ def publish_module(mid: int, user=Depends(admin), db=Depends(get_db)):
 @router.post("/modules/{mid}/unpublish")
 def unpublish_module(mid: int, db=Depends(get_db)):
     return service.unpublish_module(db, mid)
+
+
+@router.delete("/modules/{mid}", status_code=204)
+def delete_module(mid: int, db=Depends(get_db)):
+    service.delete_module(db, mid)

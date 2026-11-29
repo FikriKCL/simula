@@ -1,6 +1,7 @@
 from datetime import timezone
 from sqlalchemy import select, func, or_
-from app.models import User, Topic, Module, Lesson, Material, MaterialProgress, Progress, Quiz, Question, Attempt
+from app.models import (Attempt, Badge, Certificate, Lesson, Material, MaterialProgress, Module, Progress, Question,
+                        Quiz, QuizRun, Topic, User, UserBadge)
 from .common import record, require, ServiceError, transactional
 
 
@@ -62,16 +63,24 @@ def members(db, q, limit, offset):
     lesson_topics = list(db.execute(select(Lesson.id, Topic.code).join(Module, Module.id == Lesson.module_id).join(Topic, Topic.id == Module.topic_id).where(Module.status == "PUBLISHED")))
     lesson_ids = {lid for lid, code in lesson_topics}
     totals = {code: sum(c == code for _, c in lesson_topics) for code in ("PP", "ASB", "KR")}
+    uids = [u["id"] for u in accounts_page["items"]]
+    # Beberapa kueri untuk semua siswa sekaligus (bukan 5 kueri per siswa)
+    done_by = {}
+    for uid, lid in db.execute(select(Progress.user_id, Progress.lesson_id).where(Progress.user_id.in_(uids))):
+        done_by.setdefault(uid, set()).add(lid)
+    last = {}
+    for column, owner in ((Progress.completed_at, Progress.user_id), (MaterialProgress.opened_at, MaterialProgress.user_id),
+                          (MaterialProgress.completed_at, MaterialProgress.user_id), (Attempt.created_at, Attempt.user_id)):
+        for uid, t in db.execute(select(owner, func.max(column)).where(owner.in_(uids)).group_by(owner)):
+            if t:
+                t = t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t
+                last[uid] = max(last.get(uid, t), t)
     for user in accounts_page["items"]:
         uid = user["id"]
-        done = set(db.scalars(select(Progress.lesson_id).where(Progress.user_id == uid))) & lesson_ids
+        done = done_by.get(uid, set()) & lesson_ids
         user["progress"] = {code: round(100 * sum(lid in done and c == code for lid, c in lesson_topics) / total) if total else 0 for code, total in totals.items()}
         user["total_progress"] = round(100 * len(done) / len(lesson_ids)) if lesson_ids else 0
-        timestamps = [db.scalar(select(func.max(Progress.completed_at)).where(Progress.user_id == uid)),
-                      db.scalar(select(func.max(MaterialProgress.opened_at)).where(MaterialProgress.user_id == uid)),
-                      db.scalar(select(func.max(MaterialProgress.completed_at)).where(MaterialProgress.user_id == uid)),
-                      db.scalar(select(func.max(Attempt.created_at)).where(Attempt.user_id == uid))]
-        user["last_learning_at"] = max((t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t for t in timestamps if t), default=None)
+        user["last_learning_at"] = last.get(uid)
     return accounts_page
 
 
@@ -80,7 +89,9 @@ def workspace(db):
     return dict(content(db), members=members(db, "", 1000000, 0)["items"],
                 registrations=accounts(db, "", None, 1000000, 0)["items"],
                 materials=[record(m) for m in db.scalars(select(Material).order_by(Material.id))],
-                questions=[record(q) for q in db.scalars(select(Question).where(Question.active.is_(True)).order_by(Question.id))])
+                questions=[record(q) for q in db.scalars(select(Question).where(Question.active.is_(True)).order_by(Question.id))],
+                archived_questions=[record(q) for q in db.scalars(select(Question).where(Question.active.is_(False)).order_by(Question.id.desc()))],
+                admins=[account_out(u) for u in db.scalars(select(User).where(User.role != "STUDENT").order_by(User.id))])
 
 
 def editable_admin_module(db, mid, withdraw):
@@ -154,3 +165,36 @@ def unpublish_module(db, mid):
     row.reviewed_by = None
     db.flush()
     return record(row)
+
+
+@transactional
+def delete_module(db, mid):
+    # Hanya level draf yang belum pernah dipakai siswa: riwayat nilai, progres, dan sertifikat tidak boleh hilang
+    row = require(db.scalar(select(Module).where(Module.id == mid).with_for_update()))
+    if row.status == "PUBLISHED":
+        raise ServiceError(409, "Tarik level ke draf dulu sebelum menghapus")
+    lesson_ids = list(db.scalars(select(Lesson.id).where(Lesson.module_id == mid)))
+    quiz_ids = list(db.scalars(select(Quiz.id).where(Quiz.module_id == mid)))
+    material_ids = list(db.scalars(select(Material.id).where(Material.lesson_id.in_(lesson_ids))))
+    used = (db.scalar(select(Attempt.id).where(Attempt.quiz_id.in_(quiz_ids)).limit(1))
+            or db.scalar(select(Progress.id).where(Progress.lesson_id.in_(lesson_ids)).limit(1))
+            or db.scalar(select(MaterialProgress.id).where(MaterialProgress.material_id.in_(material_ids)).limit(1)))
+    if used:
+        raise ServiceError(409, "Level ini sudah dikerjakan siswa. Biarkan sebagai draf agar riwayat siswa tetap aman")
+    badge_ids = list(db.scalars(select(Badge.id).where(Badge.module_id == mid)))
+    for model, cond in ((QuizRun, QuizRun.quiz_id.in_(quiz_ids)), (Question, Question.quiz_id.in_(quiz_ids)),
+                        (Quiz, Quiz.id.in_(quiz_ids)), (Material, Material.id.in_(material_ids)),
+                        (Lesson, Lesson.id.in_(lesson_ids)), (UserBadge, UserBadge.badge_id.in_(badge_ids)),
+                        (Badge, Badge.id.in_(badge_ids))):
+        db.execute(model.__table__.delete().where(cond))
+    db.delete(row)
+    db.flush()
+
+
+def verify_certificate(db, code):
+    cert = db.scalar(select(Certificate).where(Certificate.code == code.strip().upper()))
+    if not cert:
+        raise ServiceError(404, "Sertifikat tidak ditemukan")
+    # Hanya data yang memang tercetak di sertifikat
+    return {"code": cert.code, "display_name": cert.display_name, "module_title": cert.module_title,
+            "score": cert.score, "issued_at": cert.issued_at}
