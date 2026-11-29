@@ -8,6 +8,8 @@ export type FieldErrors = Record<string, string>;
 export const errorRing = "!border-red-strong ring-2 ring-red-strong/20";
 
 export function isHttpUrl(value: string) {
+  // Unggahan disimpan sebagai path relatif (/uploads/...), dianggap sah seperti URL penuh
+  if (/^\/(uploads|static)\/[A-Za-z0-9._/-]+$/.test(value) && !value.includes("..")) return true;
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";

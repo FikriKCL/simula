@@ -62,7 +62,7 @@ def catalogue(
     topic_id: int | None = Query(None, gt=0),
     module_id: int | None = Query(None, gt=0),
     # default = urutan belajar; newest/oldest = urutan materi ditambahkan (ID naik)
-    sort: Literal["default", "newest", "oldest"] = Query("default"),
+    sort: Literal["default", "newest", "oldest", "az", "za"] = Query("default"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     user=Depends(current_user),

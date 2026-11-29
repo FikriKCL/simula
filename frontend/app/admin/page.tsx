@@ -276,6 +276,16 @@ export default function AdminPage() {
               <PendaftaranView
                 registrations={registrations}
                 onUpdateStatus={handleUpdateRegistration}
+                onResetPassword={async (id, name) => {
+                  if (!window.confirm(`Buat password sementara untuk ${name}? Password lama tidak bisa dipakai lagi.`)) return;
+                  try {
+                    const r = await api<{ temporary_password: string }>(`/admin/users/${id}/password`, { method: "POST" });
+                    // prompt dipakai agar admin bisa menyalin password; ditampilkan sekali dan tidak disimpan
+                    window.prompt(`Password sementara ${name}. Salin dan berikan langsung ke yang bersangkutan:`, r.temporary_password);
+                  } catch (e) {
+                    setError((e as Error).message);
+                  }
+                }}
               />
             )}
 

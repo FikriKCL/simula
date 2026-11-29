@@ -58,7 +58,7 @@ npm run dev
 NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
 
-Buka http://localhost:3000/login. Akun siswa: **demo_student**, password **SimulaDemo2026!**, kecuali `DEMO_PASSWORD` diubah sebelum seed pertama. Akun pengajar: `demo_teacher`, password sama. Tidak ada auto-login atau token yang ditanam dalam frontend. Sesi disimpan pada sessionStorage per tab dan meminta login ulang setelah token kedaluwarsa.
+Buka http://localhost:3000/login. Akun siswa: **demo_student**, password sesuai `DEMO_PASSWORD` di `.env` (bila kosong, seed membuat password acak dan menampilkannya di terminal). Akun pengajar: `demo_teacher`, password sama. Tidak ada auto-login atau token yang ditanam dalam frontend. Sesi disimpan pada sessionStorage per tab dan meminta login ulang setelah token kedaluwarsa.
 
 `DEMO_ASSET_BASE_URL` perlu sesuai alamat backend yang dapat dijangkau browser. Ganti sebelum seed pertama bila menguji dari perangkat lain. File contoh komik dilayani backend pada `/static/demo/`. Video contoh memakai YouTube dan memerlukan internet serta ketersediaan video dari provider.
 

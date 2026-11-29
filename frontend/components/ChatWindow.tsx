@@ -47,7 +47,7 @@ type Props = {
 };
 
 const defaultGreeting = "Halo! Ada yang ingin kamu tanyakan tentang P3K?";
-const defaultSuggestions = ["Cara pakai plester", "Perban?"];
+const defaultSuggestions = ["Bagaimana menolong orang pingsan?", "Apa saja isi kotak P3K?"];
 const MAX_CHIPS = 2;
 // Kegagalan yang berarti server asisten tidak bisa dijangkau (bukan sekadar pertanyaan ditolak)
 const OFFLINE_MODES = new Set(["network_error", "connection_error", "backend_offline"]);

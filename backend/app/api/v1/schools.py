@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
 from app import schemas as out
-from app.dependencies import admin, get_db
+from app.dependencies import admin, current_user, get_db
 from app.schemas import SchoolCreate
 from app.services import school_service as service
 
@@ -12,6 +12,7 @@ router = APIRouter()
 def schools(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    user=Depends(current_user),
     db=Depends(get_db),
 ):
     return service.schools(limit, offset, db)

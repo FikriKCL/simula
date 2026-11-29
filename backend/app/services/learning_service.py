@@ -64,12 +64,19 @@ def progress(user, db):
 
 
 def attempts(limit, offset, user, db):
-    return records(
-        db.scalars(
-            select(Attempt)
-            .where(Attempt.user_id == user["id"])
-            .order_by(Attempt.id.desc())
-            .limit(limit)
-            .offset(offset)
-        )
+    from app.models import Quiz
+
+    rows = db.execute(
+        select(Attempt, Quiz.title, Quiz.kind, Module.title)
+        .join(Quiz, Quiz.id == Attempt.quiz_id)
+        .join(Module, Module.id == Quiz.module_id)
+        .where(Attempt.user_id == user["id"])
+        .order_by(Attempt.id.desc())
+        .limit(limit)
+        .offset(offset)
     )
+    # Judul kuis/level ikut dikirim supaya riwayat nilai bisa dibaca siswa
+    return [
+        dict(records([a])[0], quiz_title=qt, quiz_kind=qk, module_title=mt)
+        for a, qt, qk, mt in rows
+    ]

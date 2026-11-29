@@ -25,3 +25,51 @@ def test_register_needs_email_or_username(client):
     r = client.post(P + "/auth/register",
                     json={"display_name": "Tanpa Email", "password": "secure-password-123"})
     assert r.status_code == 422
+
+
+def test_login_is_locked_after_repeated_failures(client):
+    from app.api.v1 import auth as auth_api
+
+    auth_api._failures.clear()
+    form = {"display_name": "Uji Kunci", "email": "kunci@example.org", "password": "secure-password-123"}
+    assert client.post(P + "/auth/register", json=form).status_code == 201
+    bad = {"username": "kunci@example.org", "password": "salah-password-123"}
+    for _ in range(auth_api._FAIL_LIMIT):
+        assert client.post(P + "/auth/login", json=bad).status_code == 401
+    locked = client.post(P + "/auth/login", json=bad)
+    assert locked.status_code == 429 and int(locked.headers["retry-after"]) > 0
+    # Even the right password waits until the window passes
+    assert client.post(P + "/auth/login", json={**bad, "password": form["password"]}).status_code == 429
+    auth_api._failures.clear()
+    assert client.post(P + "/auth/login", json={**bad, "password": form["password"]}).status_code == 200
+
+
+def test_refresh_issues_new_token_only_for_valid_session(client):
+    form = {"display_name": "Uji Sesi", "email": "sesi@example.org", "password": "secure-password-123"}
+    client.post(P + "/auth/register", json=form)
+    token = client.post(P + "/auth/login", json={"username": "sesi@example.org", "password": form["password"]}).json()["access_token"]
+    fresh = client.post(P + "/auth/refresh", headers={"Authorization": f"Bearer {token}"})
+    assert fresh.status_code == 200 and fresh.json()["access_token"]
+    assert client.post(P + "/auth/refresh").status_code == 401
+    assert client.post(P + "/auth/refresh", headers={"Authorization": "Bearer rusak"}).status_code == 401
+
+
+def test_admin_resets_student_password(client, auth):
+    form = {"display_name": "Lupa Sandi", "email": "lupa@example.org", "password": "secure-password-123"}
+    uid = client.post(P + "/auth/register", json=form).json()["id"]
+    student = {"Authorization": f'Bearer {client.post(P + "/auth/login", json={"username": "lupa@example.org", "password": form["password"]}).json()["access_token"]}'}
+    assert client.post(P + f"/admin/users/{uid}/password", headers=student).status_code == 403
+    temp = client.post(P + f"/admin/users/{uid}/password", headers=auth("admin")).json()["temporary_password"]
+    assert len(temp) >= 10
+    assert client.post(P + "/auth/login", json={"username": "lupa@example.org", "password": form["password"]}).status_code == 401
+    assert client.post(P + "/auth/login", json={"username": "lupa@example.org", "password": temp}).status_code == 200
+
+
+def test_user_changes_own_password(client):
+    form = {"display_name": "Ganti Sandi", "email": "ganti@example.org", "password": "secure-password-123"}
+    client.post(P + "/auth/register", json=form)
+    h = {"Authorization": "Bearer " + client.post(P + "/auth/login", json={"username": "ganti@example.org", "password": form["password"]}).json()["access_token"]}
+    assert client.post(P + "/users/me/password", headers=h, json={"current_password": "salah-sekali-1", "new_password": "password-baru-123"}).status_code == 400
+    assert client.post(P + "/users/me/password", headers=h, json={"current_password": form["password"], "new_password": "pendek"}).status_code == 422
+    assert client.post(P + "/users/me/password", headers=h, json={"current_password": form["password"], "new_password": "password-baru-123"}).status_code == 200
+    assert client.post(P + "/auth/login", json={"username": "ganti@example.org", "password": "password-baru-123"}).status_code == 200

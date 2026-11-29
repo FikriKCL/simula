@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ChatNavButton from "./ChatNavButton";
 import { BooksIcon, Cross, ProfileIcon, SimulaLogo } from "./Icons";
 
 export type NavKey = "pembelajaran" | "materi" | "profil";
@@ -49,6 +50,7 @@ export default function Sidebar({ active }: { active: NavKey }) {
           </Link>
         );
       })}
+      <ChatNavButton />
     </aside>
   );
 }

@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.v1 import chat as chat_api
+from app.dependencies import current_user
 from app.main import app
 from app.services import rag_service
 
@@ -14,8 +15,16 @@ P = "/api/v1"
 def client():
     chat_api._rate_hits.clear()
     # No context manager: the playground endpoints do not need the database lifespan
+    app.dependency_overrides[current_user] = lambda: {"id": 1, "role": "STUDENT"}
     yield TestClient(app)
+    app.dependency_overrides.pop(current_user, None)
     chat_api._rate_hits.clear()
+
+
+def test_chat_requires_login():
+    anon = TestClient(app)
+    assert anon.post(P + "/chat/test", json={"message": "halo"}).status_code == 401
+    assert anon.post(P + "/chat/test/stream", json={"message": "halo"}).status_code == 401
 
 
 def test_greeting_streams_without_calling_gemini(client, monkeypatch):

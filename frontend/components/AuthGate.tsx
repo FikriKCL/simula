@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, refreshSession } from "@/lib/api";
 import { LoadingScreen } from "./Loading";
 import { PikoMascot } from "./PikoMascot";
 export default function AuthGate({ children }: { children: ReactNode }) {
@@ -36,6 +36,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       window.removeEventListener("simula-auth-expired", expire);
     };
   }, [pathname, retry]);
+  // Tab terbuka tanpa aktivitas API (mis. mengisi form panjang) tetap diperpanjang
+  useEffect(() => {
+    const timer = setInterval(() => void refreshSession(), 5 * 60_000);
+    return () => clearInterval(timer);
+  }, []);
   const protectedPage =
     /^\/(dashboard|materi|profil|belajar|kuis|admin)(\/|$)/.test(pathname);
   if (!protectedPage) return children;
@@ -67,10 +72,6 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         <div className="mx-auto mb-4 flex w-28 justify-center">
           <PikoMascot className="w-full" animated mood="idle" />
         </div>
-
-        <span className="inline-block rounded-full border border-line bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
-          SIMULA
-        </span>
 
         <h1 className="mt-3 text-2xl font-bold tracking-tight">Masuk ke SIMULA</h1>
         <p className="mt-2 mb-6 text-sm leading-relaxed text-muted">

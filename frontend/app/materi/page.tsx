@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useMemo, useState, type ReactNode } from "react";
-import { type MaterialCard } from "@/lib/api";
+import { assetUrl, type MaterialCard } from "@/lib/api";
 import { DOC_TAB_LABEL, KIND_LABEL } from "@/lib/kinds";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { CardSkeleton, Skeleton, Spinner } from "@/components/Loading";
@@ -37,6 +37,7 @@ type Item = {
   tone: Tone;
   art: ReactNode;
   cover?: string | null;
+  optional?: boolean;
   href?: string; // Internal reader route; locked materials have no link.
 };
 
@@ -84,6 +85,7 @@ function toItem(material: MaterialCard, index: number): Item {
             : kind === "video"
               ? `${Math.ceil((material.duration_seconds || 0) / 60)} menit`
               : "Baca artikel",
+    optional: material.required === false,
     href: material.locked ? undefined : `/materi/${material.id}`,
   };
 }
@@ -139,7 +141,7 @@ export default function MateriPage() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("default");
   // Terbaru/terlama diurutkan server supaya benar di semua halaman, bukan cuma halaman ini
-  const serverSort = sort === "newest" || sort === "oldest" ? `&sort=${sort}` : "";
+  const serverSort = sort === "default" ? "" : `&sort=${sort}`;
 
   const kindFilter =
     tab === "semua"
@@ -163,11 +165,8 @@ export default function MateriPage() {
     () => source.data?.items.map((m, i) => toItem(m, i)) || [],
     [source.data],
   );
-  const visible = useMemo(() => {
-    if (sort !== "az" && sort !== "za") return items;
-    const sorted = [...items].sort((a, b) => a.title.localeCompare(b.title, "id"));
-    return sort === "za" ? sorted.reverse() : sorted;
-  }, [items, sort]);
+  // Semua urutan dikerjakan server, jadi benar di seluruh halaman, bukan hanya 12 kartu yang tampil
+  const visible = items;
 
   // Pemuatan pertama (belum ada data sama sekali) -> kerangka kartu.
   // Pemuatan berikutnya (ganti tab / cari) -> kartu lama diredupkan + spinner kecil.
@@ -291,7 +290,11 @@ export default function MateriPage() {
             </div>
           ) : !source.loading && !source.error && visible.length === 0 ? (
             <p className="mt-12 text-center font-bold text-muted">
-              Materi tidak ditemukan. Coba kata kunci lain ya!
+              {query.trim()
+                ? "Materi tidak ditemukan. Coba kata kunci lain ya!"
+                : tab === "video"
+                  ? "Belum ada video. Video pembelajaran akan muncul di sini setelah ditambahkan pembina."
+                  : "Belum ada materi di kategori ini."}
             </p>
           ) : (
             <div
@@ -312,7 +315,7 @@ export default function MateriPage() {
                     {it.cover ? (
                       // Sampul asli (halaman pertama komik/buku); ilustrasi hanya bila tidak ada gambar
                       <img
-                        src={it.cover}
+                        src={assetUrl(it.cover)}
                         alt=""
                         loading="lazy"
                         className="absolute inset-0 size-full object-cover object-top"
@@ -337,7 +340,10 @@ export default function MateriPage() {
                       {it.title}
                     </h3>
                     <div className="mt-2.5 flex items-center justify-between gap-2 text-[13px] font-semibold text-muted max-[560px]:mt-2 max-[560px]:text-xs">
-                      <span className="min-w-0 leading-snug">{it.meta}</span>
+                      <span className="min-w-0 leading-snug">
+                        {it.meta}
+                        {it.optional && <span className="block text-xs font-bold text-sky-dark">Opsional</span>}
+                      </span>
                       <a
                         href={it.href}
                         aria-disabled={!it.href}

@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { API_URL, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { Material } from "../types";
 import { button, input, panel, primary, Message } from "./Shared";
 export default function MaterialEditor({
@@ -44,7 +44,7 @@ export default function MaterialEditor({
         method: "POST",
         body: form,
       });
-      pageEdit(i, "image_url", new URL(r.path, API_URL).href);
+      pageEdit(i, "image_url", r.path);
     } catch (e) {
       setError((e as Error).message);
     } finally {

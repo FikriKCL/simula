@@ -56,13 +56,23 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
   return (
     <div className="space-y-4">
       {/* Blue Hero Banner with Tactile Bottom Border */}
-      <div className="bg-admin-sky border-b-[4px] border-admin-sky-edge rounded-[20px] px-5 py-4 md:px-7 md:py-5">
-        <h1 className="text-[22px] md:text-[26px] font-black text-navy tracking-tight leading-tight">
-          Dashboard
-        </h1>
-        <p className="text-xs md:text-[13px] font-bold text-navy/90 mt-0.5">
-          Progres belajar setiap anggota
-        </p>
+      <div className="bg-admin-sky border-b-[4px] border-admin-sky-edge rounded-[20px] px-5 py-4 md:px-7 md:py-5 flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] md:text-[26px] font-black text-navy tracking-tight leading-tight">
+            Dashboard
+          </h1>
+          <p className="text-xs md:text-[13px] font-bold text-navy/90 mt-0.5">
+            Progres belajar setiap anggota
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => downloadCsv(filteredMembers)}
+          disabled={!filteredMembers.length}
+          className="shrink-0 bg-white hover:bg-slate-50 text-navy font-extrabold text-xs md:text-[13px] px-3.5 py-2 md:px-4 md:py-2.5 rounded-[14px] border-[1.5px] border-navy border-b-[3px] cursor-pointer disabled:opacity-40"
+        >
+          Unduh CSV
+        </button>
       </div>
 
       {overview.length > 0 && (
@@ -353,4 +363,19 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
       </div>
     </div>
   );
+}
+
+/** Ekspor progres anggota (sesuai filter yang tampil) untuk laporan pembina. */
+function downloadCsv(rows: MemberProgress[]) {
+  const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const head = ["Nama", "PP (%)", "ASB (%)", "KR (%)", "Total (%)", "Terakhir aktif"];
+  const body = rows.map((m) => [m.name, m.pp, m.asb, m.prs, m.total, m.lastActive].map(cell).join(","));
+  // BOM supaya Excel membaca UTF-8 dengan benar
+  const blob = new Blob(["\ufeff" + [head.map(cell).join(","), ...body].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `progres-anggota-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

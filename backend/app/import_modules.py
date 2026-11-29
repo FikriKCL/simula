@@ -125,9 +125,7 @@ def ensure_level(db, topic, n, spec, owner):
         lesson = Lesson(module_id=module.id, position=1, title="", body="")
         db.add(lesson)
     lesson.title = f"Bagian {n}: {spec['title']}"
-    lesson.body = ("Baca bagian buku materi sampai selesai"
-                   + (", lalu nikmati komiknya" if spec["comics"] else "")
-                   + ". Setelah itu kerjakan tes akhir.")
+    lesson.body = lesson_intro(spec["intro"], bool(spec["comics"]))
     db.flush()
     for row in db.scalars(select(Material).where(
             Material.lesson_id == lesson.id, Material.position < FIRST_POSITION)):
@@ -135,6 +133,16 @@ def ensure_level(db, topic, n, spec, owner):
             print(f"{topic.code} L{n}: hapus materi demo '{row.title}'")
             db.delete(row)
     return module, lesson
+
+
+def lesson_intro(intro, has_comics):
+    """Pengantar pelajaran: apa yang dipelajari + langkah yang harus dilakukan siswa."""
+    steps = ["Kerjakan **tes awal** untuk mengukur pengetahuanmu (tidak memengaruhi kelulusan).",
+             "Baca **buku materi** sampai halaman terakhir. Materi otomatis tercatat selesai."]
+    if has_comics:
+        steps.append("Baca **komik** untuk contoh cerita (opsional, tidak wajib).")
+    steps.append("Kerjakan **tes akhir**. Nilai minimal 70 membuka level berikutnya.")
+    return f"**Yang kamu pelajari:** {intro}\n\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(steps, 1))
 
 
 def ensure_quizzes(db, label, module, spec):
@@ -224,7 +232,7 @@ def import_topic(db, src, folder, base_url):
               aliases=(f"Buku Materi {book_name}",) if n == 1 else (),
               title=title, kind="PDF", url=book_url, pages=pages, page_count=len(pages), body=body,
               thumbnail_url=pages[0]["image_url"], thumbnail_key=icon,
-              meta=f"Hal. {first}–{last} · {len(pages)} halaman", required=True,
+              meta=f"{len(pages)} halaman (hal. {first} sampai {last})", required=True,
               video_provider=None, video_id=None, duration_seconds=None)
         for i, stem in enumerate(spec["comics"], start=1):
             pdf = src / f"{stem}.pdf"
@@ -267,7 +275,8 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-    base_url = os.getenv("ASSET_BASE_URL") or os.getenv("DEMO_ASSET_BASE_URL") or "http://localhost:8000"
+    # Kosong = path relatif (/uploads/...), frontend menyusun alamat lengkap dari NEXT_PUBLIC_API_URL
+    base_url = os.getenv("ASSET_BASE_URL") or ""
     engine, factory = create_database()
     try:
         with factory.begin() as db:

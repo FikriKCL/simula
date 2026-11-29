@@ -8,7 +8,7 @@ export const input =
   "mt-1 w-full rounded-xl border border-slate-400 bg-white p-2.5 text-sm text-slate-900 dark:bg-slate-800 dark:text-white";
 export const button =
   "rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-slate-800 dark:text-white";
-export const primary = button + " !bg-[#E5252A] !text-white";
+export const primary = button + " !bg-red-strong !text-white";
 
 export function Hero({
   title,
@@ -18,7 +18,7 @@ export function Hero({
   children: ReactNode;
 }) {
   return (
-    <div className="mb-5 rounded-[20px] border-b-4 border-[#2589D8] bg-[#43A8F6] p-6 text-[#1E293B]">
+    <div className="mb-5 rounded-[20px] border-b-4 border-admin-sky-edge bg-admin-sky p-6 text-navy">
       <h1 className="text-2xl font-black">{title}</h1>
       <div className="mt-1 text-sm font-semibold">{children}</div>
     </div>
@@ -89,7 +89,7 @@ export function Message({
 
 /* ---- Toolbar daftar admin: cari + urutkan + filter ---- */
 export const toolbarSelect =
-  "w-full md:w-[165px] h-11 px-3.5 rounded-[14px] border-[1.5px] border-[#1E293B] dark:border-slate-600 bg-white dark:bg-slate-800 text-[13px] font-bold text-[#1E293B] dark:text-white appearance-none cursor-pointer focus:outline-none";
+  "w-full md:w-[165px] h-11 px-3.5 rounded-[14px] border-[1.5px] border-navy dark:border-slate-600 bg-white dark:bg-slate-800 text-[13px] font-bold text-navy dark:text-white appearance-none cursor-pointer focus:outline-none";
 
 export type DateSort = "newest" | "oldest";
 export type SortOption = "newest" | "oldest" | "az" | "za";
@@ -179,19 +179,19 @@ export function FilterDropdown<T extends string = string>({
         aria-expanded={open}
         aria-label={title}
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full md:min-w-[185px] h-11 px-3.5 rounded-[14px] border-[1.5px] border-[#1E293B] dark:border-slate-600 bg-white dark:bg-slate-800 text-[13px] font-bold flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#43A8F6]/30"
+        className="w-full md:min-w-[185px] h-11 px-3.5 rounded-[14px] border-[1.5px] border-navy dark:border-slate-600 bg-white dark:bg-slate-800 text-[13px] font-bold flex items-center justify-between gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-admin-sky/30"
       >
         <span
           className={`truncate ${
             selectedOption
-              ? "text-[#1E293B] dark:text-white"
-              : "text-[#64748B] dark:text-slate-300"
+              ? "text-navy dark:text-white"
+              : "text-slate-muted dark:text-slate-300"
           }`}
         >
           {selectedOption ? selectedOption.label : title}
         </span>
         <ChevronDownIcon
-          className={`w-4 h-4 shrink-0 text-[#64748B] transition-transform duration-150 ${
+          className={`w-4 h-4 shrink-0 text-slate-muted transition-transform duration-150 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -201,12 +201,12 @@ export function FilterDropdown<T extends string = string>({
         <div
           role="listbox"
           aria-label={title}
-          className="absolute right-0 left-0 md:left-auto md:min-w-[215px] mt-1.5 z-30 rounded-[16px] border-[1.5px] border-[#1E293B] border-b-[3px] dark:border-slate-600 bg-white dark:bg-slate-800 shadow-lg py-1.5 overflow-hidden"
+          className="absolute right-0 left-0 md:left-auto md:min-w-[215px] mt-1.5 z-30 rounded-[16px] border-[1.5px] border-navy border-b-[3px] dark:border-slate-600 bg-white dark:bg-slate-800 shadow-lg py-1.5 overflow-hidden"
         >
           {/* Header judul pilihan */}
-          <div className="px-3.5 py-2 border-b border-[#EEF2F6] dark:border-slate-700 flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 select-none">
+          <div className="px-3.5 py-2 border-b border-edge-soft dark:border-slate-700 flex items-center justify-between gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-muted dark:text-slate-400 select-none">
             <span>{title}</span>
-            <ChevronDownIcon className="w-3.5 h-3.5 rotate-180 text-[#64748B]" />
+            <ChevronDownIcon className="w-3.5 h-3.5 rotate-180 text-slate-muted" />
           </div>
 
           <div className="py-1 max-h-60 overflow-y-auto">
@@ -224,13 +224,13 @@ export function FilterDropdown<T extends string = string>({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-[13px] font-bold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-slate-100 dark:bg-slate-700/70 text-[#1E293B] dark:text-white"
-                      : "text-[#334155] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/40"
+                      ? "bg-slate-100 dark:bg-slate-700/70 text-navy dark:text-white"
+                      : "text-slate-ink dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/40"
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
                   {isSelected && (
-                    <CheckIcon className="w-3.5 h-3.5 shrink-0 text-[#1E293B] dark:text-white" />
+                    <CheckIcon className="w-3.5 h-3.5 shrink-0 text-navy dark:text-white" />
                   )}
                 </button>
               );
@@ -308,8 +308,8 @@ export function PaginationFooter({
   const items = buildPageItems(page, pageCount);
 
   return (
-    <div className="mt-5 pt-4 border-t border-[#EEF2F6] dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3">
-      <p className="text-xs font-bold text-[#64748B]">
+    <div className="mt-5 pt-4 border-t border-edge-soft dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-3">
+      <p className="text-xs font-bold text-slate-muted">
         Menampilkan {totalItems ? (page - 1) * pageSize + 1 : 0}–
         {Math.min(page * pageSize, totalItems)} dari {totalItems} {itemLabel}
       </p>
@@ -319,7 +319,7 @@ export function PaginationFooter({
           item === "..." ? (
             <span
               key={`ellipsis-${idx}`}
-              className="w-8 h-8 rounded-[10px] border border-[#DCE3EC] dark:border-slate-700 text-xs font-extrabold text-[#94A3B8] flex items-center justify-center select-none"
+              className="w-8 h-8 rounded-[10px] border border-edge dark:border-slate-700 text-xs font-extrabold text-slate-faint flex items-center justify-center select-none"
             >
               ...
             </span>
@@ -330,8 +330,8 @@ export function PaginationFooter({
               onClick={() => onPageChange(item)}
               className={`w-8 h-8 rounded-[10px] text-xs font-extrabold transition-colors cursor-pointer ${
                 page === item
-                  ? "bg-[#FEECEB] border-[1.5px] border-[#E5252A] text-[#E5252A]"
-                  : "bg-white dark:bg-slate-800 border border-[#DCE3EC] dark:border-slate-700 text-[#475569] dark:text-slate-300 hover:bg-slate-50"
+                  ? "bg-red-tint border-[1.5px] border-red-strong text-red-strong"
+                  : "bg-white dark:bg-slate-800 border border-edge dark:border-slate-700 text-slate-mid dark:text-slate-300 hover:bg-slate-50"
               }`}
             >
               {item}

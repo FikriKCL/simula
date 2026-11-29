@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
+from .assets import AssetUrl
+
 from .quiz import QuestionOut
 
 
@@ -17,7 +19,7 @@ class TopicOut(TopicEdit):
 
 
 class ComicPage(BaseModel):
-    image_url: HttpUrl
+    image_url: AssetUrl
     alt: str = Field(min_length=3, max_length=1000)
     text: str = Field(default="", max_length=10000)
 
@@ -26,8 +28,8 @@ class MaterialCreate(BaseModel):
     meta: str = Field(default="", max_length=200)
     title: str = Field(min_length=3, max_length=200)
     kind: Literal["ARTICLE", "PDF", "VIDEO", "COMIC"]
-    url: HttpUrl | None = None
-    thumbnail_url: HttpUrl | None = None
+    url: AssetUrl | None = None
+    thumbnail_url: AssetUrl | None = None
     thumbnail_key: Literal["plaster", "kit", "hand", "heart", "roll"] | None = None
     video_provider: Literal["youtube", "vimeo"] | None = None
     video_id: str | None = Field(default=None, max_length=32)
@@ -132,6 +134,11 @@ class TopicPath(BaseModel):
     levels: list[PathNode]
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=10, max_length=128)
+
+
 class ProfileEdit(BaseModel):
     display_name: str = Field(min_length=2, max_length=100)
     avatar_url: HttpUrl | None = None
@@ -205,6 +212,7 @@ class MaterialCard(BaseModel):
     kind: Literal["ARTICLE", "PDF", "VIDEO", "COMIC"]
     thumbnail_url: str | None
     cover_url: str | None = None
+    required: bool = True
     page_count: int | None
     duration_seconds: int | None
     locked: bool

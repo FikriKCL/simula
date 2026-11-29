@@ -1,5 +1,6 @@
 """Development-only, additive and repeatable demo dataset: python -m app.seed."""
 import os
+import secrets
 from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import select
@@ -9,7 +10,7 @@ from app.security import hasher
 
 
 def seed(db, password):
-    asset_base = os.getenv("DEMO_ASSET_BASE_URL", "http://localhost:8000").rstrip("/")
+    asset_base = os.getenv("DEMO_ASSET_BASE_URL", "").rstrip("/")
     def ensure(model, where, **values):
         existing = db.scalar(select(model).filter_by(**where))
         if existing:
@@ -83,14 +84,16 @@ def seed(db, password):
 
 def main():
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
-    password = os.getenv("DEMO_PASSWORD", "SimulaDemo2026!")
+    # Tanpa default publik: bila DEMO_PASSWORD kosong, buat password acak dan tampilkan sekali
+    password = os.getenv("DEMO_PASSWORD") or secrets.token_urlsafe(12)
     if len(password) < 10:
         raise SystemExit("DEMO_PASSWORD minimal 10 karakter")
     engine, factory = create_database()
     try:
         with factory.begin() as db:
             seed(db, password)
-        print("Seed demo selesai. Username: demo_student / demo_teacher. Password: DEMO_PASSWORD atau SimulaDemo2026!")
+        shown = "DEMO_PASSWORD dari .env" if os.getenv("DEMO_PASSWORD") else password
+        print(f"Seed demo selesai. Username: demo_student / demo_teacher. Password akun baru: {shown}")
     finally:
         engine.dispose()
 

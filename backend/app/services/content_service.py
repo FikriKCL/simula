@@ -119,6 +119,8 @@ def library(q, kind, topic_id, limit, offset, user, db, module_id=None, sort="de
     order = {
         "newest": (Material.id.desc(),),
         "oldest": (Material.id.asc(),),
+        "az": (func.lower(Material.title).asc(), Material.id),
+        "za": (func.lower(Material.title).desc(), Material.id),
     }.get(sort, (Module.topic_id, Module.level, Material.position, Material.id))
     for mat, mid, level, tid in db.execute(
         query.order_by(*order)
@@ -150,6 +152,7 @@ def library(q, kind, topic_id, limit, offset, user, db, module_id=None, sort="de
                 "thumbnail_url": mat.thumbnail_url,
                 "thumbnail_key": mat.thumbnail_key,
                 "cover_url": cover_url(mat),
+                "required": mat.required,
                 "meta": mat.meta,
                 "page_count": mat.page_count,
                 "duration_seconds": mat.duration_seconds,

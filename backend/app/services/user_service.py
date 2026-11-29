@@ -1,3 +1,5 @@
+import secrets
+
 from sqlalchemy import select
 
 from app.models import User
@@ -50,3 +52,27 @@ def user_state(uid, data, user, db):
     account.active = data.active
     db.flush()
     return {"id": account.id, "active": account.active}
+
+
+@transactional
+def reset_password(uid, user, db):
+    # Tanpa email: admin membuat password sementara dan menyerahkannya langsung ke siswa/pengajar
+    if uid == user["id"]:
+        raise ServiceError(409, "Tidak dapat mengatur ulang password akun sendiri di sini")
+    account = require(db.get(User, uid))
+    if account.role == "ADMIN":
+        raise ServiceError(403, "Password admin lain tidak dapat diatur ulang dari sini")
+    temporary = secrets.token_urlsafe(9)
+    account.password_hash = hasher.hash(temporary)
+    db.flush()
+    return {"id": account.id, "temporary_password": temporary}
+
+
+@transactional
+def change_password(data, user, db):
+    account = require(db.get(User, user["id"]))
+    if not hasher.verify(data.current_password, account.password_hash):
+        raise ServiceError(400, "Password lama salah")
+    account.password_hash = hasher.hash(data.new_password)
+    db.flush()
+    return {"changed": True}

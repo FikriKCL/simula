@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, type QuizRun, type QuizResult } from "@/lib/api";
+import { api, assetUrl, type QuizRun, type QuizResult } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { CheckIcon, CloseIcon } from "@/components/Icons";
 import { PikoAvatar } from "@/components/PikoAvatar";
@@ -216,7 +216,7 @@ function ListOptions({ q, selected, check, onSelect }: AreaProps) {
   return (
     <div role="radiogroup" aria-label="Pilihan jawaban" className="mt-6 grid gap-3">
       {q.options.map((option, i) => {
-        const icon = q.option_images?.[i];
+        const icon = assetUrl(q.option_images?.[i]);
         return (
           <button
             key={i}
@@ -274,7 +274,7 @@ function ImageGrid({
       <div
         role={multi ? "group" : "radiogroup"}
         aria-label="Pilihan jawaban"
-        className={`grid grid-cols-3 gap-3 ${multi ? "mt-3" : "mt-6"}`}
+        className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${multi ? "mt-3" : "mt-6"}`}
       >
         {q.options.map((option, i) => {
           const st = state(i);
@@ -291,12 +291,13 @@ function ImageGrid({
             >
               {q.option_images?.[i] && (
                 <img
-                  src={q.option_images[i]!}
-                  alt={multi ? "" : option}
-                  className={`max-w-full object-contain ${multi ? "max-h-[55%]" : "max-h-[70%]"}`}
+                  src={assetUrl(q.option_images[i])}
+                  alt=""
+                  className="max-h-[55%] max-w-full object-contain"
                 />
               )}
-              {multi && <span className="text-center text-sm">{option}</span>}
+              {/* Teks opsi selalu tampil: label gambar, atau jawaban itu sendiri bila opsi tanpa gambar */}
+              <span className={`text-center leading-snug ${q.option_images?.[i] ? "text-sm" : "text-base"}`}>{option}</span>
 
               {multi && on && (
                 <span
@@ -471,7 +472,7 @@ function MatchOptions({ q, selected, check, onSelect }: AreaProps) {
             }`}
           >
             {q.left_images?.[i] ? (
-              <img src={q.left_images[i]!} alt={q.left_items?.[i] || ""} className="max-h-[70%] max-w-full object-contain" />
+              <img src={assetUrl(q.left_images[i])} alt={q.left_items?.[i] || ""} className="max-h-[70%] max-w-full object-contain" />
             ) : (
               <span className="text-center text-[15px] leading-snug">{q.left_items?.[i]}</span>
             )}
@@ -823,7 +824,7 @@ export default function QuizPage() {
         {q.image_url && (
           <div className="mt-5 grid min-h-[190px] place-items-center rounded-[20px] bg-sky-soft p-6">
             <img
-              src={q.image_url}
+              src={assetUrl(q.image_url)}
               alt="Ilustrasi pertanyaan"
               className="max-h-40 max-w-full object-contain"
             />

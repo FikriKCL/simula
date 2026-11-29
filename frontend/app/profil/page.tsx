@@ -24,6 +24,9 @@ export default function ProfilPage() {
     useApiData<
       { id: number; code: string; module_title: string; score: number }[]
     >("/certificates");
+  const history = useApiData<
+    { id: number; score: number; passed: boolean; created_at: string; quiz_title?: string; quiz_kind?: string; module_title?: string }[]
+  >("/learning/attempts?limit=10");
   const [downloadBusy, setDownloadBusy] = useState<number | null>(null);
   const [downloadError, setDownloadError] = useState("");
   async function download(id: number, code: string) {
@@ -38,6 +41,29 @@ export default function ProfilPage() {
     }
   }
   const [editing, setEditing] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw, setPw] = useState({ current: "", next: "", repeat: "" });
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pwBusy, setPwBusy] = useState(false);
+  async function changePassword(e: FormEvent) {
+    e.preventDefault();
+    if (pw.next.length < 10) return setPwMsg({ ok: false, text: "Password baru minimal 10 karakter." });
+    if (pw.next !== pw.repeat) return setPwMsg({ ok: false, text: "Ulangi password baru belum sama." });
+    setPwBusy(true);
+    setPwMsg(null);
+    try {
+      await api("/users/me/password", {
+        method: "POST",
+        body: JSON.stringify({ current_password: pw.current, new_password: pw.next }),
+      });
+      setPw({ current: "", next: "", repeat: "" });
+      setPwMsg({ ok: true, text: "Password berhasil diganti." });
+    } catch (err) {
+      setPwMsg({ ok: false, text: (err as Error).message });
+    } finally {
+      setPwBusy(false);
+    }
+  }
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -298,6 +324,89 @@ export default function ProfilPage() {
                     {downloadError}
                   </p>
                 )}
+              </section>
+
+              {/* Keamanan akun: ganti password (mis. setelah admin memberi password sementara) */}
+              <section className={`${panel} p-5`}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-heading text-xl font-extrabold">Keamanan Akun</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPwOpen((v) => !v);
+                      setPwMsg(null);
+                    }}
+                    className="cursor-pointer rounded-[12px] border-2 border-line px-4 py-2 font-heading text-xs font-extrabold text-muted hover:bg-sky-soft"
+                  >
+                    {pwOpen ? "Tutup" : "Ubah password"}
+                  </button>
+                </div>
+                {pwOpen && (
+                  <form onSubmit={changePassword} className="mt-4 grid gap-3 sm:grid-cols-3">
+                    {([
+                      ["current", "Password lama", "current-password"],
+                      ["next", "Password baru (min. 10)", "new-password"],
+                      ["repeat", "Ulangi password baru", "new-password"],
+                    ] as const).map(([key, label, ac]) => (
+                      <label key={key} className="flex flex-col gap-1.5 text-sm font-extrabold">
+                        {label}
+                        <input
+                          type="password"
+                          required
+                          autoComplete={ac}
+                          value={pw[key]}
+                          onChange={(e) => setPw({ ...pw, [key]: e.target.value })}
+                          className="rounded-[12px] border-2 border-line bg-page px-3 py-2.5 font-semibold text-ink outline-none focus:border-brand"
+                        />
+                      </label>
+                    ))}
+                    <div className="flex items-center gap-3 sm:col-span-3">
+                      <button
+                        disabled={pwBusy}
+                        className="cursor-pointer rounded-[12px] bg-brand px-5 py-2.5 font-heading text-sm font-extrabold text-white shadow-[0_3px_0_var(--red-shadow)] disabled:opacity-60"
+                      >
+                        {pwBusy ? "Menyimpan…" : "Simpan password"}
+                      </button>
+                      {pwMsg && (
+                        <p role={pwMsg.ok ? "status" : "alert"} className={`text-sm font-bold ${pwMsg.ok ? "text-sky-dark" : "text-brand"}`}>
+                          {pwMsg.text}
+                        </p>
+                      )}
+                    </div>
+                  </form>
+                )}
+              </section>
+
+              {/* Riwayat kuis: 10 percobaan terakhir */}
+              <section className={`${panel} p-5`}>
+                <h3 className="mb-3.5 font-heading text-xl font-extrabold">Riwayat Kuis</h3>
+                <ApiState loading={history.loading} error={history.error} retry={history.reload} />
+                {history.data?.length === 0 && (
+                  <p className="rounded-[14px] bg-sky-soft px-4 py-3 text-sm font-semibold text-muted">
+                    Belum ada kuis yang dikerjakan.
+                  </p>
+                )}
+                <ul className="flex flex-col gap-2">
+                  {history.data?.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-3 rounded-[14px] border-2 border-line px-4 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate font-heading text-[15px] font-extrabold">
+                          {a.quiz_kind === "POST" ? "Tes akhir" : "Tes awal"}: {a.module_title || a.quiz_title}
+                        </p>
+                        <p className="text-xs font-bold text-muted">
+                          {new Date(a.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 font-heading text-sm font-extrabold tabular-nums ${
+                          a.passed ? "bg-sky-soft text-sky-dark" : "bg-brand-soft text-brand"
+                        }`}
+                      >
+                        {a.score} {a.passed ? "lulus" : "belum lulus"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </section>
 
               {/* Lencana + Progres */}

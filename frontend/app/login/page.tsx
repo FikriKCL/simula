@@ -214,6 +214,9 @@ export default function LoginPage() {
               Daftar
             </Link>
           </p>
+          <p className="mt-2 text-center text-xs font-semibold text-muted">
+            Lupa password? Minta pembina atau admin SIMULA membuatkan password sementara.
+          </p>
         </section>
       </main>
 

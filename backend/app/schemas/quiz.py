@@ -1,16 +1,18 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, HttpUrl, model_validator
+from pydantic import BaseModel, Field, model_validator
+
+from .assets import AssetUrl
 
 
 class QuestionCreate(BaseModel):
     # ORDERING: options disimpan dalam urutan benar. MATCHING: left_items[i] berpasangan dengan options[i].
     question_type: Literal["SINGLE_CHOICE", "IMAGE_CHOICE", "TRUE_FALSE", "ORDERING", "MATCHING"] = "SINGLE_CHOICE"
     left_items: list[str] = Field(default_factory=list, max_length=6)
-    left_images: list[HttpUrl | None] = Field(default_factory=list, max_length=6)
-    image_url: HttpUrl | None = None
-    option_images: list[HttpUrl | None] = Field(default_factory=list, max_length=6)
+    left_images: list[AssetUrl | None] = Field(default_factory=list, max_length=6)
+    image_url: AssetUrl | None = None
+    option_images: list[AssetUrl | None] = Field(default_factory=list, max_length=6)
     prompt: str = Field(min_length=3, max_length=2000)
     options: list[str] = Field(min_length=2, max_length=6)
     correct_index: int = Field(ge=0)
@@ -106,6 +108,9 @@ class AttemptOut(BaseModel):
     passed: bool
     answers: dict[str, Answer]
     created_at: datetime
+    quiz_title: str | None = None
+    quiz_kind: str | None = None
+    module_title: str | None = None
 
 
 class FeedbackOut(BaseModel):

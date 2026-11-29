@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, type Material } from "@/lib/api";
+import { api, assetUrl, type Material } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { KIND_LABEL } from "@/lib/kinds";
 import Markdown from "@/components/chat/Markdown";
@@ -102,7 +102,7 @@ function PageReader({ material, onFinish }: { material: Material; onFinish?: () 
   useEffect(() => {
     if (scroll || index >= last) return;
     const img = new Image();
-    img.src = pages[index + 1].image_url;
+    img.src = assetUrl(pages[index + 1].image_url) || "";
   }, [index, last, pages, scroll]);
 
   if (!pages.length)
@@ -141,7 +141,7 @@ function PageReader({ material, onFinish }: { material: Material; onFinish?: () 
         </div>
         {material.kind === "PDF" && material.url && (
           <a
-            href={material.url}
+            href={assetUrl(material.url)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 font-heading text-[13px] font-extrabold text-brand"
@@ -158,7 +158,7 @@ function PageReader({ material, onFinish }: { material: Material; onFinish?: () 
               <img
                 ref={i === last ? lastRef : undefined}
                 className="h-auto w-full"
-                src={page.image_url}
+                src={assetUrl(page.image_url)}
                 alt={page.alt}
                 loading={i < 2 ? "eager" : "lazy"}
               />
@@ -175,7 +175,7 @@ function PageReader({ material, onFinish }: { material: Material; onFinish?: () 
             <img
               key={pages[index].image_url}
               className="mx-auto h-auto max-h-[max(640px,calc(100vh-250px))] w-auto max-w-full animate-pop-in max-[720px]:max-h-none"
-              src={pages[index].image_url}
+              src={assetUrl(pages[index].image_url)}
               alt={pages[index].alt}
             />
             {pages[index].text && (
@@ -332,7 +332,7 @@ export default function MaterialPage() {
                 /^https?:\/\//.test(m.url) && (
                   <a
                     className={`${btnOutline} mt-5 inline-block`}
-                    href={m.url}
+                    href={assetUrl(m.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

@@ -114,7 +114,7 @@ Jangan memakai teks placeholder `JWT_SECRET` tersebut sebagai secret sebenarnya.
 | `JWT_SECRET` | Secret penandatanganan JWT, minimal 32 karakter; wajib |
 | `ACCESS_TOKEN_MINUTES` | Masa berlaku token; default 30 menit |
 | `CORS_ORIGINS` | Array JSON origin frontend yang diizinkan |
-| `DEMO_PASSWORD` | Password saat akun demo pertama kali dibuat; default `SimulaDemo2026!` |
+| `DEMO_PASSWORD` | Password saat akun demo pertama kali dibuat; bila kosong, seed membuat password acak dan menampilkannya sekali |
 | `DEMO_ASSET_BASE_URL` | Alamat backend untuk URL gambar komik dummy saat seed dibuat |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_EMAIL` | Dipakai perintah bootstrap admin; email opsional |
 | `CONTACT_EMAIL`, `GUIDE_URL` | Konfigurasi bantuan publik, opsional |

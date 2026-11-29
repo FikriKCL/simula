@@ -92,7 +92,8 @@ def chat_message(
 @router.post(
     "/chat/test",
     tags=["Chatbot"],
-    dependencies=[Depends(playground_rate_limit)],
+    # Wajib login: kuota Gemini tidak boleh dipakai pengunjung anonim
+    dependencies=[Depends(current_user), Depends(playground_rate_limit)],
 )
 def test_chat(data: ChatInput):
     from app.services.rag_service import query_rag
@@ -103,7 +104,8 @@ def test_chat(data: ChatInput):
 @router.post(
     "/chat/test/stream",
     tags=["Chatbot"],
-    dependencies=[Depends(playground_rate_limit)],
+    # Wajib login: kuota Gemini tidak boleh dipakai pengunjung anonim
+    dependencies=[Depends(current_user), Depends(playground_rate_limit)],
 )
 def test_chat_stream(data: ChatInput):
     from app.services.rag_service import query_rag_stream

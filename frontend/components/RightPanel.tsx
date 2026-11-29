@@ -336,6 +336,13 @@ export default function RightPanel() {
     };
   }, [narrow, mobileOpen]);
 
+  // Tombol "Tanya Dokter Piko" di menu bawah HP
+  useEffect(() => {
+    const open = () => setMobileOpen(true);
+    window.addEventListener("simula-open-chat", open);
+    return () => window.removeEventListener("simula-open-chat", open);
+  }, []);
+
   function toggleChat() {
     if (narrow) {
       setMobileOpen((value) => !value);
@@ -601,7 +608,7 @@ export default function RightPanel() {
                     : "28px",
                   zIndex: Z_PIKO_BUTTON,
                 }}
-                className="grid size-[60px] cursor-pointer place-items-center rounded-full border-[3px] border-brand bg-white shadow-float transition-transform hover:scale-105"
+                className="grid size-[60px] cursor-pointer place-items-center rounded-full border-[3px] border-brand bg-white shadow-float transition-transform hover:scale-105 max-[720px]:hidden"
               >
                 <PikoAvatar size={46} />
                 {!chatShown && unread && (

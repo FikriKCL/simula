@@ -37,8 +37,12 @@ def login(data, db):
         raise ServiceError(401, "Username atau password salah")
     if user.registration_status != "APPROVED":
         raise ServiceError(403, "Pendaftaran belum disetujui atau telah ditolak")
+    return token_out(user.id)
+
+
+def token_out(uid):
     return {
-        "access_token": token_for(user.id),
+        "access_token": token_for(uid),
         "token_type": "bearer",
         "expires_in": settings().access_token_minutes * 60,
     }

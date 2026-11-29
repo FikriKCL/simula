@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, type ModuleDetail, type MaterialCard } from "@/lib/api";
+import { api, assetUrl, type ModuleDetail, type MaterialCard } from "@/lib/api";
 import { useApiData } from "@/components/ApiState";
 import Sidebar from "@/components/Sidebar";
 import RightPanel from "@/components/RightPanel";
@@ -300,7 +300,8 @@ export default function ModulePage() {
                 {mod.lessons.map((l, i) => {
                   const items = materials.filter((m) => m.lesson_id === l.id);
                   const done = lessonsDone || doneLessons.includes(l.id);
-                  const remaining = items.filter((m) => !m.completed).length;
+                  // Hanya materi wajib yang menahan pelajaran; komik opsional tidak dihitung
+                  const remaining = items.filter((m) => m.required !== false && !m.completed).length;
                   return (
                     <Step
                       key={l.id}
@@ -330,7 +331,7 @@ export default function ModulePage() {
                                   >
                                     {m.cover_url ? (
                                       <img
-                                        src={m.cover_url}
+                                        src={assetUrl(m.cover_url)}
                                         alt=""
                                         loading="lazy"
                                         className="size-12 shrink-0 rounded-xl border-2 border-line object-cover object-top"
@@ -348,6 +349,9 @@ export default function ModulePage() {
                                       </span>
                                       <span className="text-xs font-extrabold uppercase tracking-[0.4px] text-muted">
                                         {k.label}
+                                        {m.required === false && (
+                                          <span className="ml-1.5 rounded-full bg-sky-soft px-1.5 py-px normal-case tracking-normal text-sky-dark">opsional</span>
+                                        )}
                                       </span>
                                     </span>
                                     {m.completed ? (

@@ -1,6 +1,13 @@
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1"
 ).replace(/\/$/, "");
+const API_ORIGIN = new URL(API_URL).origin;
+/** Alamat lengkap aset dari API: path relatif (/uploads/...) atau URL lama localhost:8000 ikut host API saat ini. */
+export function assetUrl(url?: string | null) {
+  if (!url) return undefined;
+  if (url.startsWith("/")) return API_ORIGIN + url;
+  return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1):8000(?=\/(uploads|static)\/)/, API_ORIGIN);
+}
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -24,10 +31,39 @@ function fieldMessage(detail: unknown) {
   }
   return null;
 }
+// Sesi berjalan: token diperbarui saat sisa umurnya < 10 menit, jadi pengguna aktif tidak terlempar keluar.
+let refreshing: Promise<void> | null = null;
+function tokenExpiry(token: string) {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return Number(payload.exp) * 1000 || 0;
+  } catch {
+    return 0;
+  }
+}
+export function refreshSession() {
+  if (typeof window === "undefined" || refreshing) return refreshing;
+  const token = sessionStorage.getItem("simula-token");
+  if (!token) return null;
+  const left = tokenExpiry(token) - Date.now();
+  if (left <= 0 || left > 10 * 60_000) return null;
+  refreshing = fetch(`${API_URL}/auth/refresh`, { method: "POST", headers: { Authorization: `Bearer ${token}` } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d?.access_token && sessionStorage.getItem("simula-token") === token)
+        sessionStorage.setItem("simula-token", d.access_token);
+    })
+    .catch(() => {})
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
 async function request(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
+  await refreshSession();
   const token =
     typeof window === "undefined"
       ? null
@@ -93,6 +129,7 @@ export type MaterialCard = {
   kind: Kind;
   thumbnail_key: string | null;
   cover_url?: string | null;
+  required?: boolean;
   locked: boolean;
   completed: boolean;
   page_count: number | null;

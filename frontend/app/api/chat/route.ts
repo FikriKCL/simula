@@ -28,6 +28,9 @@ export async function POST(req: Request) {
   const endpoint = isStream ? "/api/v1/chat/test/stream" : "/api/v1/chat/test";
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Backend hanya melayani pengguna yang login; teruskan token sesi dari browser
+  const auth = req.headers.get("authorization");
+  if (auth) headers["Authorization"] = auth;
   // Lets the backend rate-limit per browser instead of per proxy
   const forwardedFor = req.headers.get("x-forwarded-for");
   if (forwardedFor) headers["X-Forwarded-For"] = forwardedFor;
@@ -43,6 +46,9 @@ export async function POST(req: Request) {
 
     if (!res.ok) {
       const errText = await res.text();
+      if (res.status === 401) {
+        return errorReply("Sesi kamu sudah berakhir. Masuk lagi untuk bertanya ke Dokter Piko.", "invalid_input", 401, errText);
+      }
       if (res.status === 429) {
         const wait = Number(res.headers.get("retry-after")) || 0;
         return errorReply(
