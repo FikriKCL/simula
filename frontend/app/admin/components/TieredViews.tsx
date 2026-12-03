@@ -321,9 +321,12 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
     <div className="space-y-4">
       <section className={card}>
         <h2 className={title}>Daftarkan siswa</h2>
-        <p className={muted}>Username dibuat otomatis bila kosong. Password sementara ditampilkan sekali; siswa bisa menggantinya di Profil.</p>
+        <p className={muted}>
+          Username dibuat otomatis bila kosong. Password sementara ditampilkan sekali; siswa bisa menggantinya di Profil.
+          {central && " Pilih satu sekolah untuk mendaftarkan atau mengimpor siswa."}
+        </p>
         {central && (
-          <div className="mt-3"><SchoolPicker schools={schools} value={schoolId} onChange={(v) => { setSchoolId(v); setOffset(0); }} allLabel="Semua sekolah (pilih satu untuk mendaftarkan)" /></div>
+          <div className="mt-3"><SchoolPicker schools={schools} value={schoolId} onChange={(v) => { setSchoolId(v); setOffset(0); }} allLabel="Semua sekolah" /></div>
         )}
         <form onSubmit={addStudent} noValidate className="mt-3 grid gap-2 md:grid-cols-[1fr_180px_1fr_auto]">
           <input aria-label="Nama siswa" placeholder="Nama siswa" className={field} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
