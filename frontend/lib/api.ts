@@ -144,15 +144,24 @@ export function logout() {
   sessionStorage.removeItem("simula-token");
   window.location.replace("/login");
 }
-export async function downloadCertificate(id: number, code: string) {
-  const response = await request(`/certificates/${id}/download`);
+/** Unduh file dari API (dengan token login) dan simpan dengan nama `filename`. */
+export async function downloadFile(path: string, filename: string) {
+  const response = await request(path);
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${code}.pdf`;
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export function downloadCertificate(id: number, code: string) {
+  return downloadFile(`/certificates/${id}/download`, `${code}.pdf`);
+}
+/** Peran staf: Admin Pusat (ADMIN) dan Admin Cabang/pembina sekolah (INSTRUCTOR). */
+export type StaffRole = "ADMIN" | "INSTRUCTOR";
+export const isStaff = (role?: string | null): role is StaffRole => role === "ADMIN" || role === "INSTRUCTOR";
+export type CertificateStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type School = { id: number; name: string; city: string | null; address?: string | null; active?: boolean };
 export type Kind = "ARTICLE" | "VIDEO" | "COMIC" | "PDF";
 export type MaterialCard = {
   meta?: string;
@@ -228,5 +237,6 @@ export type QuizResult = {
   passed: boolean;
   xp_awarded: number;
   certificate_id: number | null;
+  certificate_status?: CertificateStatus | null;
   feedback: { question_id: number; correct: boolean; explanation: string }[];
 };

@@ -688,7 +688,10 @@ export default function QuizPage() {
             <p className="mt-3 inline-block rounded-full bg-sky-soft px-4 py-1.5 font-heading text-sm font-extrabold text-sky-dark">
               {result.xp_awarded > 0 && `+${result.xp_awarded} XP`}
               {result.xp_awarded > 0 && result.certificate_id && ", "}
-              {result.certificate_id && "Sertifikat tersedia di profil"}
+              {result.certificate_id &&
+                (result.certificate_status === "APPROVED"
+                  ? "Sertifikat tersedia di profil"
+                  : "Sertifikat menunggu persetujuan Admin Pusat")}
             </p>
           )}
           {result.passed && quiz?.kind === "POST" && (

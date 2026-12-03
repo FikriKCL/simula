@@ -1,5 +1,3 @@
-import re
-
 from sqlalchemy import or_, select
 
 from app.config import settings
@@ -7,21 +5,18 @@ from app.models import User
 from app.security import DUMMY_HASH, hasher, token_for
 
 from .common import ServiceError
-from .user_service import create_user
+from .school_service import active_school
+from .user_service import create_user, unique_username
 
 
 def username_from_email(db, email):
     """Buat username unik dari email, mis. siti.aminah@x.id -> siti_aminah, siti_aminah2, …"""
-    base = re.sub(r"[^a-z0-9_]+", "_", str(email).split("@")[0].lower()).strip("_")[:30]
-    base = base if len(base) >= 3 else f"siswa_{base}".rstrip("_")
-    name, n = base, 1
-    while db.scalar(select(User.id).where(User.username == name)):
-        n += 1
-        name = f"{base}{n}"
-    return name
+    return unique_username(db, email)
 
 
 def register(data, db):
+    if data.school_id is not None:
+        active_school(db, data.school_id)
     if not data.username:
         data.username = username_from_email(db, data.email)
     return create_user(data, "STUDENT", db, "PENDING" if settings().registration_approval_required else "APPROVED")

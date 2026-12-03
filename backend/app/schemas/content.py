@@ -238,6 +238,9 @@ class CertificateOut(BaseModel):
     quiz_title: str
     score: int
     issued_at: datetime
+    status: Literal["PENDING", "APPROVED", "REJECTED"]
+    note: str | None = None  # alasan bila ditolak
+    reviewed_at: datetime | None = None
 
 
 class BankQuestionOut(BaseModel):

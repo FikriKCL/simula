@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 from .auth import Register
 
@@ -28,3 +28,17 @@ class UserOut(BaseModel):
 
 class UserState(BaseModel):
     active: bool
+
+
+class SchoolAssign(BaseModel):
+    school_id: int = Field(gt=0)
+
+
+class StudentCreate(BaseModel):
+    """Siswa didaftarkan pembina; password sementara dibuat server dan ditampilkan sekali."""
+
+    display_name: str = Field(min_length=2, max_length=100)
+    username: str | None = Field(default=None, min_length=3, max_length=40, pattern=r"^[a-z0-9_]+$")
+    email: EmailStr | None = None
+    # Hanya dipakai Admin Pusat; pembina selalu mendaftarkan ke sekolahnya sendiri.
+    school_id: int | None = Field(default=None, gt=0)

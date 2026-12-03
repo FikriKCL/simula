@@ -18,10 +18,10 @@ def make_student(client, name="student"):
 
 
 def create_module(client, auth, level=1):
-    teacher = auth("teacher")
+    editor = auth("admin")
     m = client.post(
         P + "/modules",
-        headers=teacher,
+        headers=editor,
         json={
             "title": f"Modul {level}",
             "description": "Materi contoh untuk pengujian",
@@ -32,7 +32,7 @@ def create_module(client, auth, level=1):
     mid = m.json()["id"]
     r = client.post(
         P + f"/modules/{mid}/lessons",
-        headers=teacher,
+        headers=editor,
         json={
             "title": "Belajar PMR",
             "body": "Materi PMR contoh yang digunakan untuk menguji alur API.",
@@ -46,7 +46,7 @@ def create_module(client, auth, level=1):
 def publish(client, auth, mid):
     assert (
         client.post(
-            P + f"/modules/{mid}/submit-review", headers=auth("teacher")
+            P + f"/modules/{mid}/submit-review", headers=auth("admin")
         ).status_code
         == 200
     )
@@ -108,7 +108,7 @@ def test_learning_quiz_badge_and_reports(client, auth):
     assert (
         client.post(
             P + f"/modules/{mid}/badge",
-            headers=auth("teacher"),
+            headers=auth("admin"),
             json={
                 "name": "Pemula PMR",
                 "description": "Selesai belajar dan lulus post-test",
@@ -120,7 +120,7 @@ def test_learning_quiz_badge_and_reports(client, auth):
     for kind in ["PRE", "POST"]:
         r = client.post(
             P + f"/modules/{mid}/quizzes",
-            headers=auth("teacher"),
+            headers=auth("admin"),
             json={
                 "title": "Kuis contoh",
                 "kind": kind,
@@ -140,7 +140,7 @@ def test_learning_quiz_badge_and_reports(client, auth):
     assert (
         client.put(
             P + f"/modules/{mid}",
-            headers=auth("teacher"),
+            headers=auth("admin"),
             json={"title": "New title", "description": "Changed", "level": 1},
         ).status_code
         == 409

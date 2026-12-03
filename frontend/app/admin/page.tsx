@@ -7,7 +7,7 @@ import {
   QuizQuestion,
   RegistrationStatus,
 } from "./types";
-import { api, errorMessage } from "@/lib/api";
+import { api, errorMessage, type StaffRole } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import ApiState from "@/components/ApiState";
 import {mapWorkspace, type Workspace} from "./adapter";
@@ -25,7 +25,10 @@ import SoalView from "./components/SoalView";
 import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
 import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
+import { CertificatesView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
 import RightPanel from "@/components/RightPanel";
+
+const INSTRUCTOR_TABS: AdminTab[] = ["siswa", "laporan"];
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
@@ -38,9 +41,15 @@ export default function AdminPage() {
   const [busy,setBusy] = useState(false);
   const pending = useRef(false);
   const [version,setVersion] = useState(0);
-  const [account,setAccount] = useState<{id:number;display_name:string}|null>(null);
+  const [account,setAccount] = useState<{id:number;display_name:string;role:StaffRole;school_id:number|null}|null>(null);
   const reload = () => setVersion(v=>v+1);
-  useEffect(()=>{let active=true;Promise.all([api<Workspace>("/admin/workspace"),api<{id:number;display_name:string}>("/users/me")]).then(([value,user])=>{if(active){setData(value);setAccount(user);setError("");}}).catch(e=>{if(active)setError(errorMessage(e));}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[version]);
+  // Peran dulu: workspace konten hanya untuk Admin Pusat; pembina langsung ke tab Siswa.
+  useEffect(()=>{let active=true;(async()=>{try{const user=await api<{id:number;display_name:string;role:StaffRole;school_id:number|null}>("/users/me");const value=user.role==="ADMIN"?await api<Workspace>("/admin/workspace"):null;if(active){setAccount(user);setData(value);setError("");}}catch(e){if(active)setError(errorMessage(e));}finally{if(active)setLoading(false);}})();return()=>{active=false;};},[version]);
+  const central = account?.role === "ADMIN";
+  // Pembina hanya punya tab Siswa dan Laporan; tab lain (mis. awal "dashboard") jatuh ke Siswa.
+  const tab: AdminTab = !account || central || INSTRUCTOR_TABS.includes(activeTab) ? activeTab : "siswa";
+  const schools = useSchools(!!account, version);
+  const mySchool = account?.role === "INSTRUCTOR" ? schools.find((s) => s.id === account.school_id) : undefined;
   const {members,registrations,materials,questions}=useMemo(()=>data?mapWorkspace(data):{members:[],registrations:[],materials:[],questions:[]},[data]);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestion | null>(
     null
@@ -130,7 +139,7 @@ export default function AdminPage() {
     setIsCreatingQuestion(false);
   };
 
-  const navItems: {
+  const centralNav: {
     key: AdminTab;
     label: string;
     renderIcon: (active: boolean) => React.ReactNode;
@@ -164,7 +173,49 @@ export default function AdminPage() {
       label: "SOAL",
       renderIcon: (active) => <SoalNavIcon active={active} />,
     },
+    {
+      key: "sekolah",
+      label: "SEKOLAH",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
+          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        </svg>
+      ),
+    },
+    {
+      key: "siswa",
+      label: "SISWA",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
+          <path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        </svg>
+      ),
+    },
+    {
+      key: "sertifikat",
+      label: "SERTIFIKAT",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
+          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.5 13.5 7 22l5-3 5 3-1.5-8.5" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        </svg>
+      ),
+    },
+    {
+      key: "laporan",
+      label: "LAPORAN",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
+          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-4" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        </svg>
+      ),
+    },
   ];
+  const byKey = new Map(centralNav.map((item) => [item.key, item]));
+  // Admin Pusat: semua menu. Pembina (Admin Cabang): hanya siswa dan laporan sekolahnya.
+  const navOrder: AdminTab[] = central
+    ? ["dashboard", "pendaftaran", "sekolah", "siswa", "level", "materi", "soal", "sertifikat", "laporan"]
+    : account ? INSTRUCTOR_TABS : [];
+  const navItems = navOrder.map((key) => byKey.get(key)!);
 
   return (
     <div className={darkMode ? "dark" : ""}>
@@ -177,7 +228,7 @@ export default function AdminPage() {
 
           <nav className="space-y-2.5">
             {navItems.map((item) => {
-              const isActive = activeTab === item.key;
+              const isActive = tab === item.key;
               return (
                 <button
                   key={item.key}
@@ -205,6 +256,11 @@ export default function AdminPage() {
             <div className="md:hidden">
               <button type="button" aria-label="Kembali ke dashboard admin" onClick={() => handleSwitchTab("dashboard")} className="cursor-pointer"><SimulaLogo compact /></button>
             </div>
+            {mySchool && (
+              <p className="hidden md:block text-sm font-extrabold text-navy dark:text-white">
+                Pembina · {mySchool.name}
+              </p>
+            )}
             <div className="ml-auto"><RightPanel variant="bar" /></div>
           </header>
 
@@ -212,7 +268,7 @@ export default function AdminPage() {
           <main aria-busy={busy} className="flex-1 w-full max-w-[1180px] mx-auto px-4 md:px-7 pt-1">
             <ApiState loading={loading} error={error} retry={reload}/>
             {busy && <p role="status">Menyimpan perubahan…</p>}
-            {activeTab === "dashboard" && (
+            {tab === "dashboard" && (
               <DashboardView
                 members={members}
                 onGoto={(tab) => handleSwitchTab(tab)}
@@ -226,7 +282,7 @@ export default function AdminPage() {
               />
             )}
 
-            {activeTab === "pendaftaran" && (
+            {tab === "pendaftaran" && (
               <>
               <PendaftaranView
                 registrations={registrations}
@@ -242,11 +298,11 @@ export default function AdminPage() {
                   }
                 }}
               />
-              <div className="mt-4"><AdminAccounts admins={data?.admins ?? []} meId={account?.id} run={mutate} /></div>
+              <div className="mt-4"><AdminAccounts admins={(data?.admins ?? []).filter((a) => a.role !== "INSTRUCTOR")} meId={account?.id} run={mutate} /></div>
               </>
             )}
 
-            {activeTab === "level" && (
+            {tab === "level" && (
               <LevelView
                 tree={data ?? undefined}
                 materials={materials}
@@ -255,7 +311,7 @@ export default function AdminPage() {
                 onGoto={(tab) => handleSwitchTab(tab)}
               />
             )}
-           {activeTab === "materi" && (
+           {tab === "materi" && (
               <MateriView
                 tree={data || undefined}
                 onContentChange={reload}
@@ -267,7 +323,7 @@ export default function AdminPage() {
               />
             )}
 
-            {activeTab === "soal" && !editingQuestion && (
+            {tab === "soal" && !editingQuestion && (
               <SoalView
                 questions={questions}
                 onEditQuestion={(q) => {
@@ -278,11 +334,11 @@ export default function AdminPage() {
                 onDeleteQuestion={handleDeleteQuestion}
               />
             )}
-            {activeTab === "soal" && !editingQuestion && (
+            {tab === "soal" && !editingQuestion && (
               <div className="mt-4"><ArchivedQuestions items={data?.archived_questions ?? []} run={mutate} /></div>
             )}
 
-            {activeTab === "soal" && editingQuestion && (
+            {tab === "soal" && editingQuestion && (
               <SoalEditView
                 key={editingQuestion.id}
                 tree={data || undefined}
@@ -297,19 +353,26 @@ export default function AdminPage() {
                 onNotify={showToast}
               />
             )}
+
+            {tab === "sekolah" && central && (
+              <SchoolsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} />
+            )}
+            {tab === "siswa" && account && <StudentsView role={account.role} schools={schools} notify={showToast} />}
+            {tab === "sertifikat" && central && <CertificatesView schools={schools} notify={showToast} />}
+            {tab === "laporan" && account && <ReportsView role={account.role} schools={schools} />}
           </main>
         </div>
 
         {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-edge-2 dark:border-slate-800 px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center gap-1 z-40">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-edge-2 dark:border-slate-800 px-1.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] flex items-center gap-1 z-40 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
-            const isActive = activeTab === item.key;
+            const isActive = tab === item.key;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => handleSwitchTab(item.key)}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 min-w-0 py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
+                className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
                   isActive
                     ? "bg-red-tint border-[1.5px] border-red-strong text-red-strong"
                     : "text-slate-muted dark:text-slate-400 border-[1.5px] border-transparent"
@@ -317,7 +380,7 @@ export default function AdminPage() {
               >
                 {item.renderIcon(isActive)}
                 <span className="max-w-full truncate text-xs font-extrabold tracking-wide leading-none uppercase">
-                  {({ dashboard: "Beranda", pendaftaran: "Akun" } as Record<string, string>)[item.key] ?? item.label}
+                  {({ dashboard: "Beranda", pendaftaran: "Akun", sertifikat: "Sertif" } as Record<string, string>)[item.key] ?? item.label}
                 </span>
               </button>
             );

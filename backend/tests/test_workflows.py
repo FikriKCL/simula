@@ -8,16 +8,16 @@ def make_student(client,name='student'):
     return r.json()
 
 def create_module(client,auth,level=1):
-    teacher=auth('teacher')
-    m=client.post(P+'/modules',headers=teacher,json={'title':f'Modul {level}','description':'Materi contoh untuk pengujian','level':level})
+    editor=auth('admin')
+    m=client.post(P+'/modules',headers=editor,json={'title':f'Modul {level}','description':'Materi contoh untuk pengujian','level':level})
     assert m.status_code==201,m.text
     mid=m.json()['id']
-    r=client.post(P+f'/modules/{mid}/lessons',headers=teacher,json={'title':'Belajar PMR','body':'Materi PMR contoh yang digunakan untuk menguji alur API.','position':1})
+    r=client.post(P+f'/modules/{mid}/lessons',headers=editor,json={'title':'Belajar PMR','body':'Materi PMR contoh yang digunakan untuk menguji alur API.','position':1})
     assert r.status_code==201,r.text
     return mid,r.json()['id']
 
 def publish(client,auth,mid):
-    assert client.post(P+f'/modules/{mid}/submit-review',headers=auth('teacher')).status_code==200
+    assert client.post(P+f'/modules/{mid}/submit-review',headers=auth('admin')).status_code==200
     r=client.post(P+f'/modules/{mid}/review',headers=auth('reviewer'),json={'approved':True,'note':'Konten contoh disetujui untuk pengujian.'})
     assert r.status_code==200,r.text
 
@@ -37,14 +37,14 @@ def test_learning_quiz_badge_and_reports(client,auth):
     student=auth('student')
     mid,lid=create_module(client,auth)
     assert client.get(P+f'/modules/{mid}',headers=student).status_code==404
-    assert client.post(P+f'/modules/{mid}/badge',headers=auth('teacher'),json={'name':'Pemula PMR','description':'Selesai belajar dan lulus post-test'}).status_code==201
+    assert client.post(P+f'/modules/{mid}/badge',headers=auth('admin'),json={'name':'Pemula PMR','description':'Selesai belajar dan lulus post-test'}).status_code==201
     qids={}
     for kind in ['PRE','POST']:
-        r=client.post(P+f'/modules/{mid}/quizzes',headers=auth('teacher'),json={'title':'Kuis contoh','kind':kind,'questions':[{'prompt':'Pilih jawaban contoh','options':['Benar','Salah'],'correct_index':0,'explanation':'Jawaban contoh adalah Benar.'}]})
+        r=client.post(P+f'/modules/{mid}/quizzes',headers=auth('admin'),json={'title':'Kuis contoh','kind':kind,'questions':[{'prompt':'Pilih jawaban contoh','options':['Benar','Salah'],'correct_index':0,'explanation':'Jawaban contoh adalah Benar.'}]})
         assert r.status_code==201,r.text
         qids[kind]=r.json()['id']
     publish(client,auth,mid)
-    assert client.put(P+f'/modules/{mid}',headers=auth('teacher'),json={'title':'New title','description':'Changed','level':1}).status_code==409
+    assert client.put(P+f'/modules/{mid}',headers=auth('admin'),json={'title':'New title','description':'Changed','level':1}).status_code==409
     qs={kind:client.get(P+f'/quizzes/{qid}',headers=student).json()['questions'][0] for kind,qid in qids.items()}
     assert 'correct_index' not in qs['POST']
     assert client.post(P+f'/quizzes/{qids["POST"]}/attempts',headers=student,json={'answers':{str(qs['POST']['id']):0}}).status_code==403

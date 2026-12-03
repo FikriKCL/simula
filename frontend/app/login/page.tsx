@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { api, errorMessage } from "@/lib/api";
+import { api, errorMessage, isStaff } from "@/lib/api";
 import { Cross } from "@/components/Icons";
 import { PikoMascot } from "@/components/PikoMascot";
 
@@ -103,7 +103,7 @@ export default function LoginPage() {
     let active = true;
     api<{ role: string }>("/users/me")
       .then((me) => {
-        if (active) window.location.replace(me.role === "ADMIN" ? "/admin" : "/dashboard");
+        if (active) window.location.replace(isStaff(me.role) ? "/admin" : "/dashboard");
       })
       .catch(() => {});
     return () => {
@@ -124,7 +124,7 @@ export default function LoginPage() {
       // ?next= hanya dipakai bila cocok dengan peran: admin tetap di area /admin,
       // akun lain tidak diarahkan ke /admin (mis. sesi habis di /dashboard lalu login sebagai admin)
       const me = await api<{ role: string }>("/users/me").catch(() => null);
-      const isAdmin = me?.role === "ADMIN";
+      const isAdmin = isStaff(me?.role);
       const home = isAdmin ? "/admin" : "/dashboard";
       const next = new URLSearchParams(window.location.search).get("next") || home;
       const fitsRole = /^\/admin(\/|$)/.test(next) === isAdmin;

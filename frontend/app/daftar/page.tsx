@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { api, errorMessage } from "@/lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { api, errorMessage, type School } from "@/lib/api";
 import { Cross } from "@/components/Icons";
 import { PikoMascot } from "@/components/PikoMascot";
 
@@ -106,6 +106,8 @@ function HeroPanel() {
 export default function RegisterPage() {
   const router = useRouter();
   const [nama, setNama] = useState("");
+  const [schoolId, setSchoolId] = useState("");
+  const [schools, setSchools] = useState<School[] | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rePassword, setRePassword] = useState("");
@@ -115,11 +117,23 @@ export default function RegisterPage() {
   const [pending, setPending] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  // Daftar sekolah aktif untuk mengenali siswa per unit PMR sekolahnya.
+  useEffect(() => {
+    let active = true;
+    api<School[]>("/schools/public")
+      .then((list) => active && setSchools(list))
+      .catch((err) => active && (setSchools([]), setError(errorMessage(err))));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     const name = nama.trim();
     const mail = email.trim().toLowerCase();
     if (name.length < 2) return setError("Nama minimal 2 karakter.");
+    if (!schoolId) return setError("Pilih sekolah asalmu.");
     if (password.length < MIN_PASSWORD)
       return setError(`Password minimal ${MIN_PASSWORD} karakter.`);
     if (password !== rePassword)
@@ -132,7 +146,7 @@ export default function RegisterPage() {
         "/auth/register",
         {
           method: "POST",
-          body: JSON.stringify({ display_name: name, email: mail, password }),
+          body: JSON.stringify({ display_name: name, email: mail, password, school_id: Number(schoolId) }),
         },
       );
       if (user.registration_status && user.registration_status !== "APPROVED") {
@@ -208,6 +222,26 @@ export default function RegisterPage() {
                   onChange={(e) => setNama(e.target.value)}
                   required
                 />
+              </label>
+
+              <label className="grid gap-1.5">
+                <span className={label}>Sekolah</span>
+                <select
+                  className={input}
+                  value={schoolId}
+                  onChange={(e) => setSchoolId(e.target.value)}
+                  disabled={!schools?.length}
+                  required
+                >
+                  <option value="">
+                    {schools === null ? "Memuat daftar sekolah…" : schools.length ? "Pilih sekolah" : "Belum ada sekolah terdaftar"}
+                  </option>
+                  {schools?.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.city ? `${s.name} (${s.city})` : s.name}
+                    </option>
+                  ))}
+                </select>
               </label>
 
               <label className="grid gap-1.5">

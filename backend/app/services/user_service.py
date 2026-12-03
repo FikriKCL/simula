@@ -1,3 +1,4 @@
+import re
 import secrets
 
 from sqlalchemy import select
@@ -6,6 +7,21 @@ from app.models import User
 from app.security import hasher
 
 from .common import ServiceError, add, record, require, transactional
+from .school_service import active_school
+
+# Peran yang selalu terikat ke satu sekolah.
+SCHOOL_ROLES = ("STUDENT", "INSTRUCTOR")
+
+
+def unique_username(db, seed):
+    """Username unik dari email/nama, mis. Siti Aminah -> siti_aminah, siti_aminah2, ..."""
+    base = re.sub(r"[^a-z0-9_]+", "_", str(seed).split("@")[0].lower()).strip("_")[:30]
+    base = base if len(base) >= 3 else f"siswa_{base}".rstrip("_")
+    name, n = base, 1
+    while db.scalar(select(User.id).where(User.username == name)):
+        n += 1
+        name = f"{base}{n}"
+    return name
 
 
 @transactional
@@ -41,7 +57,22 @@ def me(user):
 
 
 def staff_create(data, user, db):
+    # Pembina dan siswa wajib punya sekolah aktif; Admin Pusat/reviewer tidak terikat sekolah.
+    if data.role in SCHOOL_ROLES:
+        active_school(db, data.school_id)
+    else:
+        data.school_id = None
     return create_user(data, data.role, db)
+
+
+@transactional
+def set_school(uid, school_id, user, db):
+    account = require(db.get(User, uid))
+    if account.role not in SCHOOL_ROLES:
+        raise ServiceError(409, "Hanya pembina dan siswa yang terhubung ke sekolah")
+    account.school_id = active_school(db, school_id).id
+    db.flush()
+    return {"id": account.id, "school_id": account.school_id}
 
 
 @transactional

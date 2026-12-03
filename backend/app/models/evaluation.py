@@ -52,3 +52,10 @@ class Certificate(Base):
     issued_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # PENDING sampai disetujui Admin Pusat; sertifikat lama diisi APPROVED oleh migration.
+    status: Mapped[str] = mapped_column(Text, default="PENDING", server_default="PENDING", index=True)
+    reviewed_by: Mapped[int | None] = mapped_column(
+        ForeignKey("User.id", ondelete="SET NULL", onupdate="CASCADE"), index=True, nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)

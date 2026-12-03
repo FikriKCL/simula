@@ -208,7 +208,7 @@ def certificates(user=Depends(current_user), db=Depends(get_db)):
 
 @router.get("/certificates/{cid}/download", tags=["Certificates"])
 def download(cid: int, user=Depends(current_user), db=Depends(get_db)):
-    certificate = cert.owned(cid, user, db)
+    certificate = cert.downloadable(cid, user, db)
     return Response(
         cert.pdf_bytes(certificate),
         media_type="application/pdf",

@@ -27,7 +27,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
     reviewer = auth("reviewer")
     mid = client.post(
         P + "/modules",
-        headers=teacher,
+        headers=admin,
         json={
             "title": "Belajar Komik",
             "description": "Materi contoh untuk pengujian",
@@ -37,7 +37,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
     ).json()["id"]
     lid = client.post(
         P + f"/modules/{mid}/lessons",
-        headers=teacher,
+        headers=admin,
         json={
             "title": "Pelajaran contoh",
             "body": "Pengantar contoh belajar",
@@ -46,7 +46,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
     ).json()["id"]
     r = client.post(
         P + f"/lessons/{lid}/materials",
-        headers=teacher,
+        headers=admin,
         json={
             "title": "Komik contoh",
             "kind": "COMIC",
@@ -65,7 +65,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
     aid = r.json()["id"]
     qid = client.post(
         P + f"/modules/{mid}/quizzes",
-        headers=teacher,
+        headers=admin,
         json={
             "title": "Post-test contoh",
             "kind": "POST",
@@ -80,7 +80,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
         },
     ).json()["id"]
     assert (
-        client.post(P + f"/modules/{mid}/submit-review", headers=teacher).status_code
+        client.post(P + f"/modules/{mid}/submit-review", headers=admin).status_code
         == 200
     )
     assert (
@@ -94,7 +94,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
     # Same level number in another topic is allowed and independently accessible.
     other = client.post(
         P + "/modules",
-        headers=teacher,
+        headers=admin,
         json={
             "title": "Topik kedua",
             "description": "Materi contoh terpisah",
@@ -183,6 +183,11 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
         ).status_code
         == 409
     )
+    # Sertifikat baru menunggu persetujuan Admin Pusat sebelum bisa diunduh.
+    assert r.json()["certificate_status"] == "PENDING"
+    assert client.get(P + f"/certificates/{cid}/download", headers=student).status_code == 409
+    r = client.patch(P + f"/admin/certificates/{cid}", headers=admin, json={"status": "APPROVED"})
+    assert r.status_code == 200, r.text
     pdf = client.get(P + f"/certificates/{cid}/download", headers=student)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), (
         pdf.text[:100] if pdf.status_code != 200 else ""

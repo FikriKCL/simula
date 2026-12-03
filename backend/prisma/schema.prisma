@@ -10,6 +10,9 @@ model School {
   id Int @id @default(autoincrement())
   name String 
   address String? 
+  city String?
+  active Boolean @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
   User_school_id_items User[] @relation("User_school_id")
 }
 
@@ -22,7 +25,8 @@ model User {
   theme String @default("light")
   material_progress MaterialProgress[]
   quiz_runs QuizRun[]
-  certificates Certificate[]
+  certificates Certificate[] @relation("Certificate_user_id")
+  Certificate_reviewed_by_items Certificate[] @relation("Certificate_reviewed_by")
   id Int @id @default(autoincrement())
   username String @unique
   display_name String 
@@ -250,11 +254,18 @@ model Certificate {
  quiz_title String
  score Int
  issued_at DateTime @default(now()) @db.Timestamptz(6)
- user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+ status String @default("PENDING")
+ reviewed_by Int?
+ reviewed_at DateTime? @db.Timestamptz(6)
+ note String?
+ user User @relation("Certificate_user_id", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+ reviewer User? @relation("Certificate_reviewed_by", fields: [reviewed_by], references: [id], onDelete: SetNull, onUpdate: Cascade)
  quiz Quiz @relation(fields: [quiz_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
  attempt Attempt @relation(fields: [attempt_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
  @@unique([user_id, quiz_id])
  @@index([user_id])
  @@index([quiz_id])
  @@index([attempt_id])
+ @@index([status])
+ @@index([reviewed_by])
 }

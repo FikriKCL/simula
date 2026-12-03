@@ -37,6 +37,8 @@ export type Account = {
   registration_status: "PENDING" | "APPROVED" | "REJECTED";
   created_at: string;
   xp: number;
+  role?: string;
+  school_id?: number | null;
 };
 export type Member = Account & {
   progress: Record<string, number>;

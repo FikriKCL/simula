@@ -79,6 +79,9 @@ def test_learning_flow(demo):
     patch=client.patch("/api/v1/users/me",headers=h,json={"display_name":"Raka Baru","locale":"id","theme":"light"})
     assert patch.status_code==200 and get("/users/me/summary")["user"]["display_name"]=="Raka Baru"
     cert=get("/certificates")[0]
+    assert cert["status"]=="PENDING"
+    admin=staff_headers(client,factory)
+    assert client.patch(f'/api/v1/admin/certificates/{cert["id"]}',headers=admin,json={"status":"APPROVED"}).status_code==200
     pdf=client.get(f'/api/v1/certificates/{cert["id"]}/download',headers=h)
     assert pdf.status_code==200 and pdf.content.startswith(b"%PDF")
 
@@ -158,7 +161,11 @@ def test_admin_draft_publish_and_student_visibility(demo):
     teacher={"Authorization":"Bearer "+teacher["access_token"]}
     tree=client.get("/api/v1/admin/content",headers=h).json()
     topic=tree["topics"][0]["id"]
-    r=client.post("/api/v1/modules",headers=teacher,json={"topic_id":topic,"title":"Modul Admin Baru","description":"Modul pengujian admin","level":4})
+    module={"topic_id":topic,"title":"Modul Admin Baru","description":"Modul pengujian admin","level":4}
+    # Pembina (INSTRUCTOR) tidak boleh mengubah konten; hanya Admin Pusat.
+    assert client.post("/api/v1/modules",headers=teacher,json=module).status_code==403
+    author=staff_headers(client,factory,"admin_konten")
+    r=client.post("/api/v1/modules",headers=author,json=module)
     assert r.status_code==201,r.text
     mid=r.json()["id"]
     r=client.post(f"/api/v1/modules/{mid}/lessons",headers=h,json={"title":"Pelajaran Admin","body":"Pengantar pelajaran admin","position":1})
@@ -174,7 +181,7 @@ def test_admin_draft_publish_and_student_visibility(demo):
     assert client.get("/api/v1/materials?q=Artikel%20Admin",headers=student).json()["total"]==0
     # Admin may see unpublished materials through the admin route.
     assert client.get(f"/api/v1/admin/lessons/{lid}/materials",headers=h).json()["items"][0]["body"].endswith("Isi revisi.")
-    assert client.post(f"/api/v1/modules/{mid}/submit-review",headers=teacher).status_code==200
+    assert client.post(f"/api/v1/modules/{mid}/submit-review",headers=author).status_code==200
     assert client.post(f"/api/v1/modules/{mid}/review",headers=teacher,json={"approved":True,"note":"Konten ditinjau"}).status_code==403
     assert client.post(f"/api/v1/modules/{mid}/review",headers=h,json={"approved":True,"note":"Konten ditinjau"}).status_code==200
     catalogue=client.get("/api/v1/materials?q=Artikel%20Admin",headers=student).json()

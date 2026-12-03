@@ -4,7 +4,8 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from PIL import Image, UnidentifiedImageError
 from app.dependencies import admin, get_db
-from app.schemas.administration import RegistrationDecision
+from app.schemas.administration import CertificateBulkApprove, CertificateDecision, RegistrationDecision
+from app.services import certificate_service
 from app.services import admin_service as service
 from app.uploads import upload_root
 
@@ -26,6 +27,21 @@ def registrations(q: str = Query("", max_length=200), status: Literal["PENDING",
 @router.patch("/registrations/{uid}")
 def decision(uid: int, data: RegistrationDecision, db=Depends(get_db)):
     return service.registration(uid, data, db)
+
+# Sertifikat: hanya Admin Pusat (router /admin) yang boleh menyetujui; pembina tidak.
+@router.get("/certificates")
+def certificates(status: Literal["PENDING", "APPROVED", "REJECTED"] | None = None,
+                 school_id: int | None = Query(None, gt=0), q: str = Query("", max_length=200),
+                 limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0), db=Depends(get_db)):
+    return certificate_service.queue(db, status, school_id, q, limit, offset)
+
+@router.post("/certificates/approve")
+def approve_certificates(data: CertificateBulkApprove, user=Depends(admin), db=Depends(get_db)):
+    return certificate_service.approve_many(db, data.ids, user)
+
+@router.patch("/certificates/{cid}")
+def decide_certificate(cid: int, data: CertificateDecision, user=Depends(admin), db=Depends(get_db)):
+    return certificate_service.decide(db, cid, data.status, data.note, user)
 
 @router.get("/content")
 def content(db=Depends(get_db)):

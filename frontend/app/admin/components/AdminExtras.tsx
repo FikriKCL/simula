@@ -4,15 +4,15 @@ import { useState, type FormEvent } from "react";
 import { api, errorMessage } from "@/lib/api";
 import type { Account, BankQuestion } from "../backend-types";
 
-type Run = (action: () => Promise<unknown>, message: string) => Promise<void>;
+export type Run = (action: () => Promise<unknown>, message: string) => Promise<void>;
 
-const card =
+export const card =
   "bg-white dark:bg-slate-900 rounded-[20px] border-[1.5px] border-edge border-b-[3px] dark:border-slate-800 p-4 md:p-6";
-const btn =
+export const btn =
   "inline-flex items-center justify-center rounded-[12px] border-[1.5px] border-b-[3px] px-3 py-1.5 text-xs font-extrabold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
-const btnSoft = `${btn} border-edge dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-ink dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`;
-const btnPrimary = `${btn} border-red-strong bg-red-strong text-white hover:opacity-90`;
-const field =
+export const btnSoft = `${btn} border-edge dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-ink dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700`;
+export const btnPrimary = `${btn} border-red-strong bg-red-strong text-white hover:opacity-90`;
+export const field =
   "h-10 w-full rounded-[12px] border-[1.5px] border-edge dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-sm font-semibold outline-none focus:border-admin-blue";
 
 export function ArchivedQuestions({ items, run }: { items: BankQuestion[]; run: Run }) {
@@ -91,8 +91,8 @@ export function AdminAccounts({ admins, meId, run }: { admins: Account[]; meId?:
     <section className={card}>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-black text-navy dark:text-white">Akun admin / pengajar</h2>
-          <p className="text-xs font-semibold text-slate-muted">Pengajar memakai akun admin.</p>
+          <h2 className="text-sm font-black text-navy dark:text-white">Akun Admin Pusat</h2>
+          <p className="text-xs font-semibold text-slate-muted">Akses penuh, termasuk persetujuan sertifikat. Pembina sekolah dikelola di menu Sekolah.</p>
         </div>
         {!adding && (
           <button type="button" className={btnPrimary} onClick={() => setAdding(true)}>

@@ -184,6 +184,7 @@ def grade(db, quiz, questions, pass_score, data, user):
         record(attempt),
         xp_awarded=reward,
         certificate_id=certificate.id if certificate else None,
+        certificate_status=certificate.status if certificate else None,
         feedback=[
             {
                 "question_id": q["id"],

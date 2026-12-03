@@ -31,3 +31,6 @@ router.include_router(content.router)
 
 from . import administration
 router.include_router(administration.router)
+
+from . import school_admin
+router.include_router(school_admin.router)

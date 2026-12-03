@@ -1,21 +1,33 @@
+from datetime import datetime, timezone
 from io import BytesIO
 from uuid import uuid4
 from xml.sax.saxutils import escape
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 
-from app.models import Certificate, Module
+from app.models import Certificate, Module, School, User
 
-from .common import add, records, require
+from .common import ServiceError, add, records, require, transactional
+
+# Sertifikat baru menunggu persetujuan Admin Pusat sebelum bisa diunduh atau diverifikasi.
+PENDING, APPROVED, REJECTED = "PENDING", "APPROVED", "REJECTED"
 
 
 def issue(db, attempt, quiz, learner):
     existing = db.scalar(
         select(Certificate).where(
             Certificate.user_id == learner.id, Certificate.quiz_id == quiz.id
-        )
+        ).with_for_update()
     )
     if existing:
+        if existing.status == REJECTED:
+            # Lulus lagi setelah ditolak: masuk antrean lagi dengan nilai terbaru.
+            existing.attempt_id = attempt.id
+            existing.score = attempt.score
+            existing.display_name = learner.display_name
+            existing.status = PENDING
+            existing.reviewed_by = existing.reviewed_at = existing.note = None
+            db.flush()
         return existing
     module = require(db.get(Module, quiz.module_id))
     return add(
@@ -29,6 +41,7 @@ def issue(db, attempt, quiz, learner):
             module_title=module.title,
             quiz_title=quiz.title,
             score=attempt.score,
+            status=PENDING,
         ),
     )
 
@@ -52,6 +65,72 @@ def owned(cid, user, db):
         ),
         "Sertifikat tidak ditemukan",
     )
+
+
+def downloadable(cid, user, db):
+    certificate = owned(cid, user, db)
+    if certificate.status == PENDING:
+        raise ServiceError(409, "Sertifikat masih menunggu persetujuan Admin Pusat")
+    if certificate.status == REJECTED:
+        reason = f" Catatan: {certificate.note}" if certificate.note else ""
+        raise ServiceError(409, "Sertifikat tidak disetujui." + reason)
+    return certificate
+
+
+def queue(db, status, school_id, q, limit, offset):
+    """Daftar sertifikat untuk Admin Pusat, dengan nama siswa dan sekolahnya."""
+    query = (
+        select(Certificate, User.username, User.school_id, School.name)
+        .join(User, User.id == Certificate.user_id)
+        .outerjoin(School, School.id == User.school_id)
+    )
+    if status:
+        query = query.where(Certificate.status == status)
+    if school_id is not None:
+        query = query.where(User.school_id == school_id)
+    if q:
+        query = query.where(or_(Certificate.display_name.icontains(q, autoescape=True),
+                                User.username.icontains(q, autoescape=True),
+                                Certificate.code.icontains(q, autoescape=True)))
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    rows = db.execute(query.order_by(Certificate.issued_at.desc(), Certificate.id.desc()).limit(limit).offset(offset))
+    items = []
+    for certificate, username, sid, school in rows:
+        item = {c.key: getattr(certificate, c.key) for c in Certificate.__table__.columns}
+        items.append(dict(item, username=username, school_id=sid, school_name=school))
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
+
+
+def _review(certificate, status, note, user):
+    certificate.status = status
+    certificate.note = note
+    certificate.reviewed_by = user["id"]
+    certificate.reviewed_at = datetime.now(timezone.utc)
+
+
+@transactional
+def decide(db, cid, status, note, user):
+    certificate = require(
+        db.scalar(select(Certificate).where(Certificate.id == cid).with_for_update()),
+        "Sertifikat tidak ditemukan",
+    )
+    if status == REJECTED and not (note or "").strip():
+        raise ServiceError(422, "Tulis alasan penolakan agar siswa tahu yang perlu diperbaiki")
+    _review(certificate, status, (note or "").strip() or None, user)
+    db.flush()
+    return {c.key: getattr(certificate, c.key) for c in Certificate.__table__.columns}
+
+
+@transactional
+def approve_many(db, ids, user):
+    """Setujui sekaligus; hanya yang masih menunggu, sertifikat yang sudah diputuskan tidak diubah."""
+    rows = list(db.scalars(
+        select(Certificate).where(Certificate.id.in_(ids), Certificate.status == PENDING).with_for_update()
+    ))
+    for certificate in rows:
+        _review(certificate, APPROVED, None, user)
+    db.flush()
+    return {"approved": sorted(c.id for c in rows)}
 
 
 def pdf_bytes(certificate):

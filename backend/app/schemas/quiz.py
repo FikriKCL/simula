@@ -121,5 +121,6 @@ class FeedbackOut(BaseModel):
 
 class SubmissionOut(AttemptOut):
     certificate_id: int | None = None
+    certificate_status: str | None = None  # PENDING sampai disetujui Admin Pusat
     xp_awarded: int
     feedback: list[FeedbackOut]

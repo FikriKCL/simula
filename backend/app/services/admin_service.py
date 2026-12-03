@@ -9,8 +9,11 @@ def account_out(user):
     return {k: getattr(user, k) for k in ("id", "username", "display_name", "email", "role", "active", "registration_status", "created_at", "school_id", "xp")}
 
 
-def accounts(db, q, status, limit, offset):
+def accounts(db, q, status, limit, offset, school_id=None):
+    """Akun siswa; school_id membatasi ke satu sekolah (pembina), None = semua (Admin Pusat)."""
     query = select(User).where(User.role == "STUDENT")
+    if school_id is not None:
+        query = query.where(User.school_id == school_id)
     if q:
         query = query.where(or_(User.display_name.icontains(q, autoescape=True), User.username.icontains(q, autoescape=True), User.email.icontains(q, autoescape=True)))
     if status:
@@ -21,8 +24,12 @@ def accounts(db, q, status, limit, offset):
 
 
 @transactional
-def registration(uid, data, db):
-    user = require(db.scalar(select(User).where(User.id == uid).with_for_update()))
+def registration(uid, data, db, school_id=None):
+    query = select(User).where(User.id == uid)
+    if school_id is not None:
+        # Siswa sekolah lain diperlakukan tidak ada, supaya keberadaan akunnya tidak bocor.
+        query = query.where(User.role == "STUDENT", User.school_id == school_id)
+    user = require(db.scalar(query.with_for_update()))
     if user.role != "STUDENT":
         raise ServiceError(409, "Persetujuan pendaftaran hanya untuk siswa")
     user.registration_status = data.status
@@ -54,11 +61,12 @@ def overview(db):
     return {"students": count(User, User.role == "STUDENT"),
             "pending": count(User, User.role == "STUDENT", User.registration_status == "PENDING"),
             "materials": count(Material), "active_questions": count(Question, Question.active.is_(True)),
-            "published_modules": count(Module, Module.status == "PUBLISHED")}
+            "published_modules": count(Module, Module.status == "PUBLISHED"),
+            "pending_certificates": count(Certificate, Certificate.status == "PENDING")}
 
 
-def members(db, q, limit, offset):
-    accounts_page = accounts(db, q, None, limit, offset)
+def members(db, q, limit, offset, school_id=None):
+    accounts_page = accounts(db, q, None, limit, offset, school_id)
     # Progress is completed published lessons / published lessons, per topic and overall.
     lesson_topics = list(db.execute(select(Lesson.id, Topic.code).join(Module, Module.id == Lesson.module_id).join(Topic, Topic.id == Module.topic_id).where(Module.status == "PUBLISHED")))
     lesson_ids = {lid for lid, code in lesson_topics}
@@ -193,7 +201,8 @@ def delete_module(db, mid):
 
 def verify_certificate(db, code):
     cert = db.scalar(select(Certificate).where(Certificate.code == code.strip().upper()))
-    if not cert:
+    # Sertifikat yang belum/tidak disetujui Admin Pusat tidak dianggap sah.
+    if not cert or cert.status != "APPROVED":
         raise ServiceError(404, "Sertifikat tidak ditemukan")
     # Hanya data yang memang tercetak di sertifikat
     return {"code": cert.code, "display_name": cert.display_name, "module_title": cert.module_title,

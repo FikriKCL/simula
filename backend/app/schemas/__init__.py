@@ -23,7 +23,7 @@ from .quiz import (
     SubmissionOut,
 )
 from .report import EvaluationOut
-from .school import SchoolCreate, SchoolOut
+from .school import SchoolCreate, SchoolOut, SchoolPublic, SchoolUpdate
 from .user import StaffCreate, UserOut, UserState
 
 __all__ = [
@@ -33,6 +33,8 @@ __all__ = [
     "UserOut",
     "SchoolCreate",
     "SchoolOut",
+    "SchoolPublic",
+    "SchoolUpdate",
     "ModuleCreate",
     "LessonCreate",
     "Review",

@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { api, refreshSession } from "@/lib/api";
+import { api, isStaff, refreshSession } from "@/lib/api";
 import { LoadingScreen } from "./Loading";
 import { PikoMascot } from "./PikoMascot";
 export default function AuthGate({ children }: { children: ReactNode }) {
@@ -92,7 +92,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         </p>
       </main>
     );
-  if (pathname.startsWith("/admin") && role !== "ADMIN")
+  if (pathname.startsWith("/admin") && !isStaff(role))
     return (
       <GateShell>
         <h1 className="font-heading text-2xl font-extrabold">

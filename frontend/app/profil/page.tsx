@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { KIND_LABEL } from "@/lib/kinds";
-import { api, downloadCertificate, type Profile, errorMessage } from "@/lib/api";
+import { api, downloadCertificate, type CertificateStatus, type Profile, errorMessage } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { ProfilSkeleton } from "@/components/Loading";
 import Sidebar from "@/components/Sidebar";
@@ -22,7 +22,7 @@ export default function ProfilPage() {
   const source = useApiData<Profile>("/users/me/summary");
   const certificates =
     useApiData<
-      { id: number; code: string; module_title: string; score: number }[]
+      { id: number; code: string; module_title: string; score: number; status: CertificateStatus; note: string | null }[]
     >("/certificates");
   const history = useApiData<
     { id: number; score: number; passed: boolean; created_at: string; quiz_title?: string; quiz_kind?: string; module_title?: string }[]
@@ -308,14 +308,22 @@ export default function ProfilPage() {
                         <p className="text-xs font-bold text-muted">
                           Nilai {c.score}, kode {c.code}
                         </p>
+                        {c.status === "PENDING" && (
+                          <p className="text-xs font-bold text-sky-dark">Menunggu persetujuan Admin Pusat</p>
+                        )}
+                        {c.status === "REJECTED" && (
+                          <p className="text-xs font-bold text-brand">
+                            Tidak disetujui{c.note ? `: ${c.note}` : ""}. Kerjakan lagi tes akhirnya untuk mengajukan ulang.
+                          </p>
+                        )}
                       </div>
-                      <button
+                      {c.status === "APPROVED" && <button
                         disabled={downloadBusy !== null}
                         onClick={() => download(c.id, c.code)}
                         className="shrink-0 cursor-pointer rounded-[12px] border-2 border-brand px-4 py-2 font-heading text-xs font-extrabold text-brand transition hover:bg-brand-soft disabled:cursor-wait disabled:opacity-60"
                       >
                         {downloadBusy === c.id ? "Mengunduh…" : "Unduh PDF"}
-                      </button>
+                      </button>}
                     </li>
                   ))}
                 </ul>
