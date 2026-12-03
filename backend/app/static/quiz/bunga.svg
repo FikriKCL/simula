@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="bunga">
+<path d="M60 52v38M60 72c-10-8-20-6-22 0 8 4 16 4 22 0" fill="#4caf50" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#ee3537" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="60" cy="24" r="10"/><circle cx="74" cy="36" r="10"/><circle cx="68" cy="52" r="10"/><circle cx="52" cy="52" r="10"/><circle cx="46" cy="36" r="10"/></g>
+<circle cx="60" cy="40" r="8" fill="#ffc93c" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

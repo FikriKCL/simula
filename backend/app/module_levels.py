@@ -259,3 +259,12 @@ LEVELS = {
         ],
     },
 }
+
+
+# Soal benar/salah, urutkan, dan cocokkan ditambahkan ke kuis tiap level
+from app.module_quiz_types import MORE, TYPED  # noqa: E402
+
+for _code, _per_level in [*TYPED.items(), *MORE.items()]:
+    for _spec, (_pre, _post) in zip(LEVELS[_code]["levels"], _per_level, strict=True):
+        _spec["pre"] = _spec["pre"] + _pre
+        _spec["post"] = _spec["post"] + _post

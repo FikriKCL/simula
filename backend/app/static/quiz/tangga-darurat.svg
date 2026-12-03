@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="tangga-darurat">
+<rect x="64" y="8" width="44" height="20" rx="3" fill="#4caf50" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="86" y="23" font-family="Arial" font-weight="700" font-size="12" fill="#ffffff" text-anchor="middle">EXIT</text>
+<path d="M12 86h20V72h20V58h20V44h20V30h16" fill="none" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 86V72h20V58h20V44h20V30h20v56z" fill="#e0e0e0" opacity=".6"/>
+</svg>

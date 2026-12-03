@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="jendela">
+<rect x="22" y="12" width="76" height="76" rx="4" fill="#e3f2fd" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 12v76M22 50h76" stroke="#15334a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M30 30l10-10M70 72l14-14M76 30l8-8" stroke="#ffffff" stroke-width="4"/>
+</svg>
