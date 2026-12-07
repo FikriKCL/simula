@@ -143,12 +143,12 @@ def edit_material(aid, data, withdraw, db):
 
 
 @transactional
-def delete_material(aid, withdraw, db):
+def delete_material(aid, withdraw, db, force=False):
     mat = require(db.get(Material, aid))
     lesson = require(db.get(Lesson, mat.lesson_id))
-    # Sama dengan level: progres baca siswa tidak boleh hilang diam-diam; ubah isinya saja.
-    if db.scalar(select(MaterialProgress.id).where(MaterialProgress.material_id == aid).limit(1)):
-        raise ServiceError(409, "Materi ini sudah dibuka siswa. Ubah isinya saja agar progres siswa tetap aman")
+    # Progres baca siswa tidak boleh hilang diam-diam: admin wajib mengonfirmasi (force) lebih dulu.
+    if not force and db.scalar(select(MaterialProgress.id).where(MaterialProgress.material_id == aid).limit(1)):
+        raise ServiceError(409, "Materi ini sudah dibuka siswa. Menghapusnya juga menghapus progres baca materi ini")
     editable_admin_module(db, lesson.module_id, withdraw)
     db.delete(mat)
     db.flush()

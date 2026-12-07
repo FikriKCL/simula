@@ -278,7 +278,7 @@ export default function MaterialPage() {
                 {m ? kindLabel[m.kind] : "MATERI"}
               </span>
               <h1 className="mt-2 font-heading text-[22px] font-extrabold leading-tight">
-                {m?.title || "Memuat materi…"}
+                {m?.title || (source.error ? "Materi tidak tersedia" : "Memuat materi…")}
               </h1>
               {m?.meta && (
                 <p className="mt-0.5 text-[13px] font-bold">{m.meta}</p>
@@ -292,7 +292,7 @@ export default function MaterialPage() {
           <ApiState
             loading={source.loading}
             error={source.error}
-            retry={source.reload}
+            retry={source.retry}
           />
 
           {m && (
@@ -382,7 +382,8 @@ export default function MaterialPage() {
               </div>
             </>
           )}
-          {message && (
+          {/* Galat materi tak ditemukan sudah tampil di ApiState; jangan diulang dari /open */}
+          {message && m && (
             <p role="status" className="mt-3 text-sm font-bold text-muted">
               {message}
             </p>

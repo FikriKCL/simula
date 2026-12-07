@@ -119,8 +119,8 @@ def edit_material(aid: int, data: MaterialCreate, withdraw: bool = False, db=Dep
 
 
 @router.delete("/materials/{aid}", status_code=204)
-def delete_material(aid: int, withdraw: bool = False, db=Depends(get_db)):
-    service.delete_material(aid, withdraw, db)
+def delete_material(aid: int, withdraw: bool = False, force: bool = False, db=Depends(get_db)):
+    service.delete_material(aid, withdraw, db, force)
     return Response(status_code=204)
 
 

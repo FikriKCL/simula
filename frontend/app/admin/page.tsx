@@ -7,7 +7,7 @@ import {
   QuizQuestion,
   RegistrationStatus,
 } from "./types";
-import { api, errorMessage, type StaffRole } from "@/lib/api";
+import { api, ApiError, errorMessage, type StaffRole } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import ApiState from "@/components/ApiState";
 import {mapWorkspace, type Workspace} from "./adapter";
@@ -93,7 +93,12 @@ export default function AdminPage() {
   const handleDeleteMaterial=async(id:string)=>{
     const m=materials.find(v=>v.id===id);const withdraw=m?.moduleStatus==="PUBLISHED";
     if(!window.confirm(withdraw?"Hapus materi ini dan tarik seluruh modul dari publikasi ke DRAFT?":"Hapus materi ini?"))return;
-    try{await mutate(()=>api(`/admin/materials/${id}?withdraw=${withdraw}`,{method:"DELETE"}),"Materi dihapus.");}catch{}
+    // Materi yang sudah dibuka siswa: server minta konfirmasi kedua (force) karena progres bacanya ikut terhapus.
+    const remove=(force:boolean)=>api(`/admin/materials/${id}?withdraw=${withdraw}&force=${force}`,{method:"DELETE"});
+    try{await mutate(async()=>{try{return await remove(false);}catch(e){
+      if(!(e instanceof ApiError&&e.status===409&&/sudah dibuka siswa/.test(e.message)))throw e;
+      if(!window.confirm("Materi ini sudah dibuka siswa. Progres baca materi ini ikut terhapus (nilai kuis tetap aman). Tetap hapus?"))throw new Error("Penghapusan dibatalkan.");
+      return remove(true);}},"Materi dihapus.");}catch{}
   };
 
   const handleCreateQuestion = () => {
@@ -265,7 +270,8 @@ export default function AdminPage() {
                 Pembina · {schools.length > 1 ? `${schools.length} sekolah` : mySchool.name}
               </p>
             )}
-            <div className="ml-auto flex items-center gap-2">
+            {/* Layar sempit: sisakan ruang untuk tombol menu akun yang melayang di kanan atas */}
+            <div className="ml-auto flex items-center gap-2 max-[1100px]:mr-12">
               <button type="button" aria-expanded={pwOpen} onClick={() => setPwOpen((v) => !v)}
                 className="cursor-pointer rounded-xl border border-line px-3 py-2 text-xs font-extrabold text-navy dark:text-white hover:bg-sky-wash dark:hover:bg-slate-800">
                 {pwOpen ? "Tutup" : "Ubah password"}
@@ -391,14 +397,14 @@ export default function AdminPage() {
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => handleSwitchTab(item.key)}
-                className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
+                className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[76px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
                   isActive
                     ? "bg-red-tint border-[1.5px] border-red-strong text-red-strong"
                     : "text-slate-muted dark:text-slate-400 border-[1.5px] border-transparent"
                 }`}
               >
                 {item.renderIcon(isActive)}
-                <span className="max-w-full truncate text-xs font-extrabold tracking-wide leading-none uppercase">
+                <span className="max-w-full whitespace-nowrap text-[11px] font-extrabold tracking-wide leading-none uppercase">
                   {({ dashboard: "Beranda", pendaftaran: "Akun", sertifikat: "Sertif" } as Record<string, string>)[item.key] ?? item.label}
                 </span>
               </button>

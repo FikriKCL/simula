@@ -234,7 +234,7 @@ export default function MateriPage() {
           </div>
 
           {/* Loading ditangani kerangka di bawah, jadi ApiState hanya menampilkan error + tombol coba lagi */}
-          <ApiState loading={false} error={source.error} retry={source.reload} />
+          <ApiState loading={false} error={source.error} retry={source.retry} />
 
           {/* Jumlah materi */}
           {/* Jumlah materi (kiri) + urutkan (kanan) */}

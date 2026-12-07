@@ -26,7 +26,7 @@ export default function LevelPath({
 }: {
   onOpen?: (id: string) => void;
 }) {
-  const { data, error, loading, reload } =
+  const { data, error, loading, retry } =
     useApiData<PathTopic[]>("/learning/path");
   const router = useRouter();
 
@@ -57,7 +57,7 @@ export default function LevelPath({
   return (
     <div className="relative z-[1] mx-auto mt-2 flex w-[min(800px,calc(100%-48px))] flex-col items-center">
       {/* Loading ditangani kerangka di atas, jadi ApiState hanya menampilkan error + coba lagi */}
-      <ApiState loading={false} error={error} retry={reload} />
+      <ApiState loading={false} error={error} retry={retry} />
 
       {!loading && !error && !topics.some((t) => t.levels.length) && (
         <p className="mt-8 text-center font-bold text-muted">

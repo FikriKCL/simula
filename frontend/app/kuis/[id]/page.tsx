@@ -100,7 +100,8 @@ function correctLabel(q: Question, check: Check): string | null {
   const t = typeOf(q);
   if (t === "multi") return ci.map((i) => q.options[i]).join(", ");
   if (t === "order") return ci.map((i) => q.options[i]).join(" → ");
-  return null; // pasangan: cukup tampilkan penjelasan
+  // Pasangan: kiri — kanan, supaya siswa tahu pasangan yang benar saat salah.
+  return ci.map((j, i) => `${q.left_items?.[i] || `Gambar ${i + 1}`} — ${q.options[j]}`).join("; ");
 }
 
 /* Tombol 3D seperti desain Figma (PERIKSA / LANJUT / LOMPATI). */
@@ -133,7 +134,7 @@ function KeyBadge({ n }: { n: number }) {
 
 function PairBadge({ n }: { n: number }) {
   return (
-    <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-sky-dark text-xs font-black text-white">
+    <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-sky-dark text-xs font-black text-white ring-2 ring-surface">
       {n}
     </span>
   );
@@ -457,44 +458,39 @@ function MatchOptions({ q, selected, check, onSelect }: AreaProps) {
   };
 
   return (
-    <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-0">
-      <div className="grid gap-3" aria-label="Sisi kiri">
-        {Array.from({ length: n }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            disabled={locked}
-            onClick={() => pickLeft(i)}
-            aria-label={q.left_items?.[i] || `Gambar ${i + 1}`}
-            aria-pressed={active === i}
-            className={`${optionClass(leftState(i))} h-[76px] justify-center px-3 ${
-              active === i ? "ring-4 ring-sky-dark/30" : ""
-            }`}
-          >
-            {q.left_images?.[i] ? (
-              <img src={assetUrl(q.left_images[i])} alt={q.left_items?.[i] || ""} className="max-h-[70%] max-w-full object-contain" />
-            ) : (
-              <span className="text-center text-[15px] leading-snug">{q.left_items?.[i]}</span>
-            )}
-            {pairs[i] >= 0 && <PairBadge n={i + 1} />}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid gap-3" aria-label="Sisi kanan">
-        {q.options.map((option, j) => (
-          <button
-            key={j}
-            type="button"
-            disabled={locked}
-            onClick={() => pickRight(j)}
-            className={`${optionClass(rightState(j))} h-[76px] justify-center px-3 text-center text-[15px]`}
-          >
-            {option}
-            {owner(j) >= 0 && <PairBadge n={owner(j) + 1} />}
-          </button>
-        ))}
-      </div>
+    // Satu grid untuk kedua sisi: kartu kiri dan kanan sebaris selalu sama tinggi walau teksnya panjang.
+    <div role="group" aria-label="Pasangkan sisi kiri dengan sisi kanan" className="mt-6 grid grid-cols-2 gap-3">
+      {Array.from({ length: n }, (_, i) => [
+        <button
+          key={`l${i}`}
+          type="button"
+          disabled={locked}
+          onClick={() => pickLeft(i)}
+          aria-label={`Kiri ${i + 1}: ${q.left_items?.[i] || `Gambar ${i + 1}`}`}
+          aria-pressed={active === i}
+          className={`${optionClass(leftState(i))} min-h-[76px] justify-center px-4 py-2.5 ${
+            active === i ? "ring-4 ring-sky-dark/30" : ""
+          }`}
+        >
+          {q.left_images?.[i] ? (
+            <img src={assetUrl(q.left_images[i])} alt={q.left_items?.[i] || ""} className="max-h-[70px] max-w-full object-contain" />
+          ) : (
+            <span className="text-center text-[15px] leading-snug [overflow-wrap:anywhere]">{q.left_items?.[i]}</span>
+          )}
+          {pairs[i] >= 0 && <PairBadge n={i + 1} />}
+        </button>,
+        <button
+          key={`r${i}`}
+          type="button"
+          disabled={locked}
+          onClick={() => pickRight(i)}
+          aria-label={`Kanan: ${q.options[i]}${owner(i) >= 0 ? `, dipasangkan dengan kiri ${owner(i) + 1}` : ""}`}
+          className={`${optionClass(rightState(i))} min-h-[76px] justify-center px-4 py-2.5 text-[15px] leading-snug`}
+        >
+          <span className="text-center [overflow-wrap:anywhere]">{q.options[i]}</span>
+          {owner(i) >= 0 && <PairBadge n={owner(i) + 1} />}
+        </button>,
+      ])}
     </div>
   );
 }
@@ -668,9 +664,11 @@ export default function QuizPage() {
         <main className="mx-auto mt-14 w-[min(540px,calc(100%-32px))] text-center">
           <div
             className={`mx-auto grid size-36 place-items-center rounded-full border-[6px] ${
-              result.passed
-                ? "border-gold bg-gold-soft"
-                : "border-brand bg-brand-soft"
+              quiz?.kind === "PRE"
+                ? "border-sky-dark bg-sky-soft"
+                : result.passed
+                  ? "border-gold bg-gold-soft"
+                  : "border-brand bg-brand-soft"
             }`}
           >
             <span className="font-heading text-5xl font-extrabold text-ink">
@@ -738,7 +736,7 @@ export default function QuizPage() {
           <ApiState
             loading={detail.loading}
             error={detail.error}
-            retry={detail.reload}
+            retry={detail.retry}
           />
           {quiz && (
             <div className="rounded-[20px] border-2 border-line bg-surface p-8 text-center shadow-pop max-[560px]:p-6">

@@ -215,7 +215,7 @@ export default function ModulePage() {
                 <LockIcon size={34} />
               </span>
               <h2 className="mt-6 font-heading text-xl font-extrabold">
-                Level ini masih terkunci
+                {source.retry ? "Level belum bisa dimuat" : "Level ini masih terkunci"}
               </h2>
               <p className="mt-2 max-w-sm font-semibold text-muted">
                 {source.error}
@@ -224,9 +224,11 @@ export default function ModulePage() {
                 <Link href="/dashboard" className={btnRed}>
                   Ke jalur belajar
                 </Link>
-                <button onClick={source.reload} className={`${btnBase} border-2 border-line bg-surface text-muted shadow-[0_4px_0_var(--border)]`}>
-                  Coba lagi
-                </button>
+                {source.retry && (
+                  <button onClick={source.retry} className={`${btnBase} border-2 border-line bg-surface text-muted shadow-[0_4px_0_var(--border)]`}>
+                    Coba lagi
+                  </button>
+                )}
               </div>
             </div>
           )}

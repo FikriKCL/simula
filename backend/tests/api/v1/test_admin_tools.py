@@ -72,4 +72,6 @@ def test_material_with_student_progress_cannot_be_deleted(client, auth):
     r = client.delete(P + f"/admin/materials/{used}", headers=admin)
     assert r.status_code == 409 and "progres" in r.json()["detail"]
     assert client.delete(P + f"/materials/{used}", headers=admin).status_code == 409
+    # Setelah admin mengonfirmasi, materi boleh dihapus.
+    assert client.delete(P + f"/admin/materials/{used}?force=true", headers=admin).status_code == 204
     assert client.delete(P + f"/admin/materials/{unused}", headers=admin).status_code == 204

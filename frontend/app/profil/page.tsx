@@ -165,7 +165,7 @@ export default function ProfilPage() {
           </div>
 
           {/* Error (kosong kalau tidak ada error). Loading ditangani kerangka di bawah. */}
-          <ApiState loading={false} error={source.error} retry={source.reload} />
+          <ApiState loading={false} error={source.error} retry={source.retry} />
 
           {data ? (
             <>
@@ -266,7 +266,7 @@ export default function ProfilPage() {
                 <ApiState
                   loading={certificates.loading}
                   error={certificates.error}
-                  retry={certificates.reload}
+                  retry={certificates.retry}
                 />
                 {certificates.data?.length === 0 && (
                   <p className="rounded-[14px] bg-sky-soft px-4 py-3 text-sm font-semibold text-muted">
@@ -331,7 +331,7 @@ export default function ProfilPage() {
               {/* Riwayat kuis: 10 percobaan terakhir */}
               <section className={`${panel} p-5`}>
                 <h3 className="mb-3.5 font-heading text-xl font-extrabold">Riwayat Kuis</h3>
-                <ApiState loading={history.loading} error={history.error} retry={history.reload} />
+                <ApiState loading={history.loading} error={history.error} retry={history.retry} />
                 {history.data?.length === 0 && (
                   <p className="rounded-[14px] bg-sky-soft px-4 py-3 text-sm font-semibold text-muted">
                     Belum ada kuis yang dikerjakan.

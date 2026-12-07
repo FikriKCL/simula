@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, errorMessage } from "@/lib/api";
+import { api, ApiError, errorMessage } from "@/lib/api";
 export function useApiData<T>(path: string) {
   const [version, setVersion] = useState(0);
   const key = `${version}:${path}`;
@@ -9,6 +9,7 @@ export function useApiData<T>(path: string) {
     path: string;
     data: T | null;
     error: string;
+    retryable?: boolean;
   } | null>(null);
   useEffect(() => {
     let active = true;
@@ -17,7 +18,9 @@ export function useApiData<T>(path: string) {
         if (active) setResult({ key, path, data, error: "" });
       })
       .catch((e) => {
-        if (active) setResult({ key, path, data: null, error: errorMessage(e) });
+        // 4xx (selain 408/429) tidak akan berubah bila diulang, jadi tombol "Coba lagi" disembunyikan
+        const retryable = !(e instanceof ApiError) || e.status >= 500 || e.status === 408 || e.status === 429;
+        if (active) setResult({ key, path, data: null, error: errorMessage(e), retryable });
       });
     return () => {
       active = false;
@@ -26,11 +29,14 @@ export function useApiData<T>(path: string) {
   const current = result?.key === key ? result : null;
   // reload() keeps showing the previous data of the same path, so components don't remount (and lose state)
   const shown = current ?? (result?.path === path && result.data ? result : null);
+  const reload = () => setVersion((v) => v + 1);
   return {
     data: shown?.data || null,
     error: current?.error || "",
     loading: !shown,
-    reload: () => setVersion((v) => v + 1),
+    reload,
+    /** Untuk tombol "Coba lagi": undefined bila error tidak bisa diperbaiki dengan mengulang. */
+    retry: current?.retryable ? reload : undefined,
   };
 }
 export default function ApiState({
