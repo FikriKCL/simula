@@ -47,13 +47,14 @@ def pass_post_test(client, auth, school):
 
 def test_summary_is_scoped_by_role(client, auth):
     admin, a, b, pembina = setup(client, auth)
-    # Pembina: school_id sekolah lain diabaikan, tetap sekolahnya sendiri.
-    mine = client.get(P + f"/reports/summary?school_id={b}", headers=pembina).json()
+    # Pembina: sekolah lain ditolak; tanpa filter selalu sekolahnya sendiri.
+    assert client.get(P + f"/reports/summary?school_id={b}", headers=pembina).status_code == 403
+    mine = client.get(P + "/reports/summary", headers=pembina).json()
     assert [s["school_id"] for s in mine["schools"]] == [a]
     assert mine["totals"]["students"] == 2 and mine["schools"][0]["instructors"] == 1
 
     everything = client.get(P + "/reports/summary", headers=admin).json()
-    assert {s["school_id"] for s in everything["schools"]} == {a, b}
+    assert {s["school_id"] for s in everything["schools"]} == {1, a, b}  # 1 = sekolah uji default
     assert everything["totals"]["students"] == 3
     only_b = client.get(P + f"/reports/summary?school_id={b}", headers=admin).json()
     assert [s["school_name"] for s in only_b["schools"]] == ["SD Beta"] and only_b["totals"]["students"] == 1
@@ -66,7 +67,8 @@ def test_summary_is_scoped_by_role(client, auth):
 def test_export_has_three_sheets_and_safe_cells(client, auth):
     _, a, b, pembina = setup(client, auth)
     pass_post_test(client, auth, a)
-    r = client.get(P + f"/reports/export.xlsx?school_id={b}", headers=pembina)
+    assert client.get(P + f"/reports/export.xlsx?school_id={b}", headers=pembina).status_code == 403
+    r = client.get(P + "/reports/export.xlsx", headers=pembina)
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     assert 'filename="laporan-simula-' in r.headers["content-disposition"]

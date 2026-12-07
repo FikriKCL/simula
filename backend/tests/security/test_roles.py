@@ -16,7 +16,7 @@ from app.security import token_for
     [
         ({"role": "ADMIN", "school_id": None}, None),
         ({"role": "ADMIN", "school_id": 7}, None),  # Admin Pusat tidak dibatasi sekolah
-        ({"role": "INSTRUCTOR", "school_id": 7}, 7),
+        ({"role": "INSTRUCTOR", "school_id": 7, "school_ids": [7, 9]}, [7, 9]),
     ],
 )
 def test_school_scope_allows_staff(user, expected):
@@ -26,7 +26,7 @@ def test_school_scope_allows_staff(user, expected):
 @pytest.mark.parametrize(
     "user",
     [
-        {"role": "INSTRUCTOR", "school_id": None},  # pembina lama tanpa sekolah
+        {"role": "INSTRUCTOR", "school_id": None, "school_ids": []},  # pembina lama tanpa sekolah
         {"role": "STUDENT", "school_id": 7},
         {"role": "REVIEWER", "school_id": None},
     ],

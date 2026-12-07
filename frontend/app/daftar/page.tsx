@@ -213,15 +213,19 @@ export default function RegisterPage() {
           ) : (
             <form onSubmit={submit} className="mt-3 grid gap-3.5">
               <label className="grid gap-1.5">
-                <span className={label}>Nama</span>
+                <span className={label}>Nama lengkap</span>
                 <input
                   autoComplete="name"
-                  placeholder="Masukan Nama"
+                  placeholder="Nama asli sesuai data sekolah"
+                  aria-describedby="nama-hint"
                   className={input}
                   value={nama}
                   onChange={(e) => setNama(e.target.value)}
                   required
                 />
+                <span id="nama-hint" className="text-xs font-semibold text-muted">
+                  Gunakan nama asli: nama ini tercetak di sertifikat dan dipakai pembina mengenali kamu.
+                </span>
               </label>
 
               <label className="grid gap-1.5">

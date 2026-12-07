@@ -6,6 +6,7 @@ export function useApiData<T>(path: string) {
   const key = `${version}:${path}`;
   const [result, setResult] = useState<{
     key: string;
+    path: string;
     data: T | null;
     error: string;
   } | null>(null);
@@ -13,20 +14,22 @@ export function useApiData<T>(path: string) {
     let active = true;
     api<T>(path)
       .then((data) => {
-        if (active) setResult({ key, data, error: "" });
+        if (active) setResult({ key, path, data, error: "" });
       })
       .catch((e) => {
-        if (active) setResult({ key, data: null, error: errorMessage(e) });
+        if (active) setResult({ key, path, data: null, error: errorMessage(e) });
       });
     return () => {
       active = false;
     };
   }, [path, key]);
   const current = result?.key === key ? result : null;
+  // reload() keeps showing the previous data of the same path, so components don't remount (and lose state)
+  const shown = current ?? (result?.path === path && result.data ? result : null);
   return {
-    data: current?.data || null,
+    data: shown?.data || null,
     error: current?.error || "",
-    loading: !current,
+    loading: !shown,
     reload: () => setVersion((v) => v + 1),
   };
 }

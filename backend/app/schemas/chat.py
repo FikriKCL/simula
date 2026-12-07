@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .auth import Trimmed
+
 
 class ChatHistoryItem(BaseModel):
     sender: Literal["user", "bot", "assistant"]
@@ -10,7 +12,7 @@ class ChatHistoryItem(BaseModel):
 
 
 class ChatInput(BaseModel):
-    message: str = Field(min_length=1, max_length=2000)
+    message: Trimmed = Field(min_length=1, max_length=2000)
     # Only the last few turns are used for context; cap to keep payloads small
     history: list[ChatHistoryItem] = Field(default_factory=list, max_length=20)
 

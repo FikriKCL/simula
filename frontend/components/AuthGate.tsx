@@ -5,12 +5,14 @@ import Link from "next/link";
 import { api, isStaff, refreshSession } from "@/lib/api";
 import { LoadingScreen } from "./Loading";
 import { PikoMascot } from "./PikoMascot";
+import { PasswordForm } from "./PasswordForm";
 export default function AuthGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [state, setState] = useState<
     "loading" | "signed-in" | "guest" | "error"
   >("loading");
   const [role, setRole] = useState("");
+  const [mustChange, setMustChange] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
@@ -21,10 +23,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         if (active) setState("guest");
       });
     else
-      api<{ role: string }>("/users/me")
+      api<{ role: string; must_change_password?: boolean }>("/users/me")
         .then((user) => {
           if (active) {
             setRole(user.role);
+            setMustChange(!!user.must_change_password);
             setState("signed-in");
           }
         })
@@ -91,6 +94,17 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           </Link>
         </p>
       </main>
+    );
+  // Password sementara dari admin/pembina wajib diganti sebelum memakai aplikasi.
+  if (mustChange)
+    return (
+      <GateShell>
+        <h1 className="font-heading text-2xl font-extrabold">Ganti password dulu</h1>
+        <p className="my-3 font-semibold text-muted">
+          Akun ini memakai password sementara. Buat password baru yang hanya kamu ketahui.
+        </p>
+        <PasswordForm className="grid gap-3" onDone={() => setMustChange(false)} />
+      </GateShell>
     );
   if (pathname.startsWith("/admin") && !isStaff(role))
     return (

@@ -1,6 +1,6 @@
 from datetime import timezone
 from sqlalchemy import select, func, or_
-from app.models import (Attempt, Badge, Certificate, Lesson, Material, MaterialProgress, Module, Progress, Question,
+from app.models import (Attempt, Badge, Certificate, InstructorSchool, Lesson, Material, MaterialProgress, Module, Progress, Question,
                         Quiz, QuizRun, Topic, User, UserBadge)
 from .common import record, require, ServiceError, transactional
 
@@ -10,10 +10,10 @@ def account_out(user):
 
 
 def accounts(db, q, status, limit, offset, school_id=None):
-    """Akun siswa; school_id membatasi ke satu sekolah (pembina), None = semua (Admin Pusat)."""
+    """Akun siswa; school_id = daftar id sekolah yang boleh dilihat, None = semua (Admin Pusat)."""
     query = select(User).where(User.role == "STUDENT")
     if school_id is not None:
-        query = query.where(User.school_id == school_id)
+        query = query.where(User.school_id.in_(school_id))
     if q:
         query = query.where(or_(User.display_name.icontains(q, autoescape=True), User.username.icontains(q, autoescape=True), User.email.icontains(q, autoescape=True)))
     if status:
@@ -28,7 +28,7 @@ def registration(uid, data, db, school_id=None):
     query = select(User).where(User.id == uid)
     if school_id is not None:
         # Siswa sekolah lain diperlakukan tidak ada, supaya keberadaan akunnya tidak bocor.
-        query = query.where(User.role == "STUDENT", User.school_id == school_id)
+        query = query.where(User.role == "STUDENT", User.school_id.in_(school_id))
     user = require(db.scalar(query.with_for_update()))
     if user.role != "STUDENT":
         raise ServiceError(409, "Persetujuan pendaftaran hanya untuk siswa")
@@ -99,7 +99,21 @@ def workspace(db):
                 materials=[record(m) for m in db.scalars(select(Material).order_by(Material.id))],
                 questions=[record(q) for q in db.scalars(select(Question).where(Question.active.is_(True)).order_by(Question.id))],
                 archived_questions=[record(q) for q in db.scalars(select(Question).where(Question.active.is_(False)).order_by(Question.id.desc()))],
-                admins=[account_out(u) for u in db.scalars(select(User).where(User.role != "STUDENT").order_by(User.id))])
+                admins=_staff(db))
+
+
+def _staff(db):
+    """Akun staf; pembina disertai semua sekolah wewenangnya (utama + tambahan)."""
+    extra = {}
+    for uid, sid in db.execute(select(InstructorSchool.user_id, InstructorSchool.school_id)):
+        extra.setdefault(uid, []).append(sid)
+    rows = []
+    for u in db.scalars(select(User).where(User.role != "STUDENT").order_by(User.id)):
+        item = account_out(u)
+        if u.role == "INSTRUCTOR":
+            item["school_ids"] = sorted({*extra.get(u.id, []), *([u.school_id] if u.school_id else [])})
+        rows.append(item)
+    return rows
 
 
 def editable_admin_module(db, mid, withdraw):
@@ -132,6 +146,9 @@ def edit_material(aid, data, withdraw, db):
 def delete_material(aid, withdraw, db):
     mat = require(db.get(Material, aid))
     lesson = require(db.get(Lesson, mat.lesson_id))
+    # Sama dengan level: progres baca siswa tidak boleh hilang diam-diam; ubah isinya saja.
+    if db.scalar(select(MaterialProgress.id).where(MaterialProgress.material_id == aid).limit(1)):
+        raise ServiceError(409, "Materi ini sudah dibuka siswa. Ubah isinya saja agar progres siswa tetap aman")
     editable_admin_module(db, lesson.module_id, withdraw)
     db.delete(mat)
     db.flush()

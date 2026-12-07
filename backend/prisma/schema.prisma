@@ -14,6 +14,16 @@ model School {
   active Boolean @default(true)
   created_at DateTime @default(now()) @db.Timestamptz(6)
   User_school_id_items User[] @relation("User_school_id")
+  instructors InstructorSchool[]
+}
+
+model InstructorSchool {
+  user_id Int
+  school_id Int
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  school School @relation(fields: [school_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  @@id([user_id, school_id])
+  @@index([school_id])
 }
 
 model User {
@@ -35,7 +45,9 @@ model User {
   school_id Int? 
   active Boolean @default(true)
   xp Int @default(0)
+  must_change_password Boolean @default(false)
   created_at DateTime @default(now()) @db.Timestamptz(6)
+  extra_schools InstructorSchool[]
   school_id_ref School? @relation("User_school_id", fields: [school_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   Module_created_by_items Module[] @relation("Module_created_by")
   Module_reviewed_by_items Module[] @relation("Module_reviewed_by")

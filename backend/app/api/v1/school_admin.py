@@ -11,11 +11,17 @@ from app.dependencies import get_db, school_scope, staff
 from app.schemas import UserState
 from app.schemas.administration import RegistrationDecision
 from app.schemas.user import StudentCreate
-from app.services import admin_service
+from app.services import admin_service, school_service
 from app.services import school_admin_service as service
 from app.services.common import ServiceError
 
 router = APIRouter(prefix="/school", tags=["Sekolah"])
+
+
+@router.get("/schools")
+def my_schools(user=Depends(staff), db=Depends(get_db)):
+    """Sekolah yang boleh dikelola akun ini (untuk pilihan sekolah pembina)."""
+    return school_service.staff_schools(db, school_scope(user))
 
 
 @router.get("/students")

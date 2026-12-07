@@ -22,7 +22,7 @@ def test_delete_level_only_when_draft_and_unused(client, auth):
     # Level yang sudah punya progres siswa tidak boleh dihapus
     mid2, lid2 = _module(client, admin, 8)
     client.post(P + f"/admin/modules/{mid2}/publish", headers=admin)
-    client.post(P + "/auth/register", json={"display_name": "Siswa", "email": "s@example.org", "password": "secure-password-123"})
+    client.post(P + "/auth/register", json={"display_name": "Siswa", "email": "s@example.org", "password": "secure-password-123", "school_id": 1})
     student = {"Authorization": "Bearer " + client.post(P + "/auth/login", json={"username": "s@example.org", "password": "secure-password-123"}).json()["access_token"]}
     assert client.post(P + f"/lessons/{lid2}/complete", headers=student).status_code == 200
     client.post(P + f"/admin/modules/{mid2}/unpublish", headers=admin)
@@ -51,8 +51,25 @@ def test_admin_creates_another_admin(client, auth):
     login = client.post(P + "/auth/login", json={"username": "pembina_dua", "password": "secure-password-123"})
     assert login.status_code == 200
     assert client.patch(P + f"/admin/users/{r.json()['id']}/active", headers=admin, json={"active": False}).status_code == 200
-    assert client.post(P + "/auth/login", json={"username": "pembina_dua", "password": "secure-password-123"}).status_code == 401
+    assert client.post(P + "/auth/login", json={"username": "pembina_dua", "password": "secure-password-123"}).status_code == 403  # nonaktif: pesan jelas setelah password benar
 
 
 def test_certificate_verification_is_public_and_minimal(client):
     assert client.get(P + "/certificates/verify/SIMULA-TIDAKADA").status_code == 404
+
+
+def test_material_with_student_progress_cannot_be_deleted(client, auth):
+    admin = auth("admin")
+    mid, lid = _module(client, admin, 9)
+    body = {"title": "Materi uji", "kind": "ARTICLE", "body": "Isi materi uji yang cukup panjang."}
+    used = client.post(P + f"/admin/lessons/{lid}/materials", headers=admin, json=body | {"position": 1}).json()["id"]
+    unused = client.post(P + f"/admin/lessons/{lid}/materials", headers=admin, json=body | {"position": 2}).json()["id"]
+    client.post(P + f"/admin/modules/{mid}/publish", headers=admin)
+    client.post(P + "/auth/register", json={"display_name": "Siswa", "email": "m@example.org", "password": "secure-password-123", "school_id": 1})
+    student = {"Authorization": "Bearer " + client.post(P + "/auth/login", json={"username": "m@example.org", "password": "secure-password-123"}).json()["access_token"]}
+    assert client.post(P + f"/materials/{used}/open", headers=student).status_code == 200
+    client.post(P + f"/admin/modules/{mid}/unpublish", headers=admin)
+    r = client.delete(P + f"/admin/materials/{used}", headers=admin)
+    assert r.status_code == 409 and "progres" in r.json()["detail"]
+    assert client.delete(P + f"/materials/{used}", headers=admin).status_code == 409
+    assert client.delete(P + f"/admin/materials/{unused}", headers=admin).status_code == 204

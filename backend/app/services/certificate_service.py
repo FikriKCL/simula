@@ -7,6 +7,7 @@ from sqlalchemy import func, or_, select
 
 from app.models import Certificate, Module, School, User
 
+from . import certificate_template
 from .common import ServiceError, add, records, require, transactional
 
 # Sertifikat baru menunggu persetujuan Admin Pusat sebelum bisa diunduh atau diverifikasi.
@@ -154,6 +155,34 @@ def pdf_bytes(certificate):
     c = canvas.Canvas(out, pagesize=(width, height))
     c.setTitle("Sertifikat Pembelajaran SIMULA")
     c.setAuthor("SIMULA")
+    template = certificate_template.image_path()
+    if template is not None:
+        # Template unggahan Admin Pusat: nama akun terdaftar ditulis di posisi yang diatur.
+        look = certificate_template.settings()
+        c.drawImage(str(template), 0, 0, width, height)
+        size = look["font_size"]
+        name_y = height * (1 - look["name_y"] / 100)
+        c.setFillColor(HexColor(look["color"]))
+        c.setFont("SimulaBold", size)
+        name = certificate.display_name
+        while size > 12 and c.stringWidth(name, "SimulaBold", size) > width * 0.8:
+            size -= 2  # nama panjang diperkecil agar tetap di dalam halaman
+        c.setFont("SimulaBold", size)
+        c.drawCentredString(width / 2, name_y - size * 0.35, name)
+        if look["show_details"]:
+            c.setFont("SimulaRegular", 13)
+            detail = f"{certificate.module_title} · Nilai {certificate.score}/100 · {certificate.issued_at:%d-%m-%Y}"
+            c.drawCentredString(width / 2, name_y - size * 0.35 - 30, detail)
+        code_text = f"Kode: {certificate.code} (cek keaslian di halaman /sertifikat SIMULA)"
+        code_width = c.stringWidth(code_text, "SimulaRegular", 8)
+        c.setFillColor(HexColor("#ffffff"))  # latar putih agar kode terbaca di atas desain apa pun
+        c.rect((width - code_width) / 2 - 6, 8, code_width + 12, 15, fill=1, stroke=0)
+        c.setFillColor(HexColor("#15334a"))
+        c.setFont("SimulaRegular", 8)
+        c.drawCentredString(width / 2, 12, code_text)
+        c.showPage()
+        c.save()
+        return out.getvalue()
     c.setFillColor(HexColor("#f5faff"))
     c.rect(0, 0, width, height, fill=1, stroke=0)
     c.setStrokeColor(HexColor("#369df5"))

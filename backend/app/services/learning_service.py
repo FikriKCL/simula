@@ -63,18 +63,18 @@ def progress(user, db):
     return [dict(row) for row in db.execute(query).mappings()]
 
 
-def attempts(limit, offset, user, db):
+def attempts(limit, offset, user, db, module_id=None):
     from app.models import Quiz
 
-    rows = db.execute(
+    query = (
         select(Attempt, Quiz.title, Quiz.kind, Module.title)
         .join(Quiz, Quiz.id == Attempt.quiz_id)
         .join(Module, Module.id == Quiz.module_id)
         .where(Attempt.user_id == user["id"])
-        .order_by(Attempt.id.desc())
-        .limit(limit)
-        .offset(offset)
     )
+    if module_id is not None:  # nilai pre/post-test di halaman level
+        query = query.where(Quiz.module_id == module_id)
+    rows = db.execute(query.order_by(Attempt.id.desc()).limit(limit).offset(offset))
     # Judul kuis/level ikut dikirim supaya riwayat nilai bisa dibaca siswa
     return [
         dict(records([a])[0], quiz_title=qt, quiz_kind=qk, module_title=mt)

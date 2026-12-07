@@ -133,7 +133,7 @@ def test_registration_review_preserves_existing_accounts(demo):
     config.registration_approval_required=True
     try:
         assert login(client) # Existing demo remains approved.
-        r=client.post("/api/v1/auth/register",json={"username":"pending_student","display_name":"Siswa Baru","password":"PasswordTesting123!"})
+        r=client.post("/api/v1/auth/register",json={"username":"pending_student","display_name":"Siswa Baru","password":"PasswordTesting123!","school_id":1})
         assert r.status_code==201,r.text
         uid=r.json()["id"]
         credentials={"username":"pending_student","password":"PasswordTesting123!"}
@@ -148,7 +148,7 @@ def test_registration_review_preserves_existing_accounts(demo):
         assert client.get("/api/v1/users/me",headers=token).status_code==200
         assert client.patch(f"/api/v1/admin/registrations/{uid}",headers=h,json={"status":"REJECTED"}).status_code==200
         assert client.get("/api/v1/users/me",headers=token).status_code==401
-        assert client.post("/api/v1/auth/login",json=credentials).status_code==401
+        assert client.post("/api/v1/auth/login",json=credentials).status_code==403  # menunggu persetujuan: pesan jelas setelah password benar
         assert client.patch(f"/api/v1/admin/registrations/{uid}",headers=h,json={"status":"PENDING"}).json()["registration_status"]=="PENDING"
         assert client.get("/api/v1/admin/registrations?status=PENDING",headers=h).json()["total"]==1
     finally:

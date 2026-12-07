@@ -25,6 +25,7 @@ import SoalView from "./components/SoalView";
 import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
 import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
+import { PasswordForm } from "@/components/PasswordForm";
 import { CertificatesView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
 import RightPanel from "@/components/RightPanel";
 
@@ -49,7 +50,8 @@ export default function AdminPage() {
   // Pembina hanya punya tab Siswa dan Laporan; tab lain (mis. awal "dashboard") jatuh ke Siswa.
   const tab: AdminTab = !account || central || INSTRUCTOR_TABS.includes(activeTab) ? activeTab : "siswa";
   const schools = useSchools(!!account, version);
-  const mySchool = account?.role === "INSTRUCTOR" ? schools.find((s) => s.id === account.school_id) : undefined;
+  const [pwOpen, setPwOpen] = useState(false);
+  const mySchool = account?.role === "INSTRUCTOR" ? schools.find((s) => s.id === account.school_id) ?? schools[0] : undefined;
   const {members,registrations,materials,questions}=useMemo(()=>data?mapWorkspace(data):{members:[],registrations:[],materials:[],questions:[]},[data]);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestion | null>(
     null
@@ -135,6 +137,7 @@ export default function AdminPage() {
 
   const handleSwitchTab = (tab: AdminTab) => {
     setActiveTab(tab);
+    setError(""); // galat aksi tab sebelumnya tidak relevan di tab baru
     setEditingQuestion(null);
     setIsCreatingQuestion(false);
   };
@@ -233,6 +236,7 @@ export default function AdminPage() {
                 <button
                   key={item.key}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => handleSwitchTab(item.key)}
                   className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-[16px] text-[12px] font-extrabold tracking-wider transition cursor-pointer ${
                     isActive
@@ -258,11 +262,25 @@ export default function AdminPage() {
             </div>
             {mySchool && (
               <p className="hidden md:block text-sm font-extrabold text-navy dark:text-white">
-                Pembina · {mySchool.name}
+                Pembina · {schools.length > 1 ? `${schools.length} sekolah` : mySchool.name}
               </p>
             )}
-            <div className="ml-auto"><RightPanel variant="bar" /></div>
+            <div className="ml-auto flex items-center gap-2">
+              <button type="button" aria-expanded={pwOpen} onClick={() => setPwOpen((v) => !v)}
+                className="cursor-pointer rounded-xl border border-line px-3 py-2 text-xs font-extrabold text-navy dark:text-white hover:bg-sky-wash dark:hover:bg-slate-800">
+                {pwOpen ? "Tutup" : "Ubah password"}
+              </button>
+              <RightPanel variant="bar" />
+            </div>
           </header>
+          {pwOpen && (
+            <section aria-label="Ubah password" className="w-full max-w-[1180px] mx-auto px-4 md:px-7 pb-3">
+              <div className="rounded-[18px] border-2 border-edge-soft dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <h2 className="text-sm font-black text-navy dark:text-white">Ubah password akun ini</h2>
+                <PasswordForm />
+              </div>
+            </section>
+          )}
 
           {/* DYNAMIC VIEW CONTENT */}
           <main aria-busy={busy} className="flex-1 w-full max-w-[1180px] mx-auto px-4 md:px-7 pt-1">
@@ -371,6 +389,7 @@ export default function AdminPage() {
               <button
                 key={item.key}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => handleSwitchTab(item.key)}
                 className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
                   isActive

@@ -3,8 +3,9 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models import School, User
+from app.models import User
 from app.security import bearer
+from app.services.school_service import instructor_school_ids
 
 
 def get_db(request: Request):
@@ -39,10 +40,11 @@ def current_user(token: str = Depends(bearer), db: Session = Depends(get_db)):
     user = db.get(User, uid)
     if not user or not user.active or user.registration_status != "APPROVED":
         raise HTTPException(401, "Akun tidak aktif. Hubungi admin SIMULA.")
-    # Admin Pusat dapat mengunci semua pembina satu sekolah dengan menonaktifkan sekolahnya.
-    if user.role == "INSTRUCTOR" and user.school_id is not None:
-        school = db.get(School, user.school_id)
-        if school is not None and not school.active:
+    # Admin Pusat mengunci pembina lewat sekolahnya; pembina tetap masuk bila masih punya sekolah aktif.
+    school_ids = None
+    if user.role == "INSTRUCTOR":
+        assigned, school_ids = instructor_school_ids(db, user)
+        if assigned and not school_ids:
             raise HTTPException(401, "Akses sekolah ini sedang dikunci. Hubungi Admin Pusat.")
     return {
         "id": user.id,
@@ -50,6 +52,8 @@ def current_user(token: str = Depends(bearer), db: Session = Depends(get_db)):
         "display_name": user.display_name,
         "role": user.role,
         "school_id": user.school_id,
+        "school_ids": school_ids,
+        "must_change_password": user.must_change_password,
         "xp": user.xp,
         "active": user.active,
         "email": user.email,
@@ -78,16 +82,16 @@ reviewer = roles("ADMIN", "REVIEWER")
 staff = roles("ADMIN", "INSTRUCTOR")
 
 
-def school_scope(user) -> int | None:
+def school_scope(user) -> list[int] | None:
     """Sekolah yang boleh diakses akun staf.
 
-    None berarti semua sekolah (Admin Pusat). Pembina selalu dibatasi ke sekolahnya;
+    None berarti semua sekolah (Admin Pusat). Pembina dibatasi ke sekolah aktif yang diberikan;
     pembina yang belum terhubung ke sekolah ditolak sampai Admin Pusat memilihkannya.
     """
     if user["role"] == "ADMIN":
         return None
     if user["role"] == "INSTRUCTOR":
-        if user.get("school_id") is None:
+        if not user.get("school_ids"):
             raise HTTPException(403, "Akun pembina belum terhubung ke sekolah. Hubungi Admin Pusat.")
-        return user["school_id"]
+        return user["school_ids"]
     raise HTTPException(403, "Tidak memiliki izin")

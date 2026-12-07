@@ -1,7 +1,7 @@
 P='/api/v1'
 
 def make_student(client,name='student'):
-    r=client.post(P+'/auth/register',json={'username':name,'display_name':'Pelajar','password':'secure-password-123','role':'ADMIN'})
+    r=client.post(P+'/auth/register',json={'username':name,'display_name':'Pelajar','password':'secure-password-123','role':'ADMIN','school_id':1})
     assert r.status_code==201,r.text
     assert r.json()['role']=='STUDENT'
     assert 'password_hash' not in r.json()
@@ -30,7 +30,7 @@ def test_auth_and_role_boundaries(client,auth):
     uid=client.get(P+'/users/me',headers=student).json()['id']
     assert client.patch(P+f'/admin/users/{uid}/active',headers=auth('admin'),json={'active':False}).status_code==200
     assert client.get(P+'/users/me',headers=student).status_code==401
-    assert client.post(P+'/auth/register',json={'username':'student','display_name':'Other','password':'secure-password-123'}).status_code==409
+    assert client.post(P+'/auth/register',json={'username':'student','display_name':'Other','password':'secure-password-123','school_id':1}).status_code==409
 
 def test_learning_quiz_badge_and_reports(client,auth):
     make_student(client)

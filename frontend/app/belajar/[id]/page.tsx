@@ -71,10 +71,12 @@ function QuizCard({
   quiz,
   locked,
   hint,
+  scores,
 }: {
   quiz: Quiz;
   locked: boolean;
   hint: string;
+  scores?: number[];
 }) {
   const post = quiz.kind === "POST";
   return (
@@ -96,6 +98,12 @@ function QuizCard({
           {locked && <LockIcon size={13} />}
           {hint}
         </p>
+        {!!scores?.length && (
+          <p className="mt-1 text-sm font-extrabold text-sky-dark">
+            {/* Pre-test: nilai percobaan pertama (pembanding); post-test: nilai terbaik. */}
+            {post ? `Nilai terbaik: ${Math.max(...scores)}` : `Nilai awal: ${scores[scores.length - 1]}`}
+          </p>
+        )}
       </div>
       {locked ? (
         <span className={`${btnBase} cursor-not-allowed bg-lock text-muted shadow-[0_4px_0_var(--lock-edge)]`}>
@@ -127,6 +135,9 @@ export default function ModulePage() {
   const path = useApiData<
     { id: number; levels: { id: number; level: number; title: string; status: string; posttests_passed: boolean }[] }[]
   >("/learning/path");
+  const attempts = useApiData<{ quiz_id: number; score: number }[]>(`/learning/attempts?module_id=${id}&limit=100`);
+  // Nilai per kuis (terbaru dulu, sesuai urutan API)
+  const scoresOf = (quizId: number) => attempts.data?.filter((a) => a.quiz_id === quizId).map((a) => a.score);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<number | null>(null);
   const [doneLessons, setDoneLessons] = useState<number[]>([]);
@@ -287,6 +298,7 @@ export default function ModulePage() {
                       quiz={q}
                       locked={false}
                       hint="Cek pengetahuan awalmu dulu."
+                      scores={scoresOf(q.id)}
                     />
                   </Step>
                 ))}
@@ -413,6 +425,7 @@ export default function ModulePage() {
                           ? "Lulus tes ini untuk membuka level berikutnya."
                           : "Buka dan tandai selesai semua materi di atas. Tes akhir terbuka otomatis."
                       }
+                      scores={scoresOf(q.id)}
                     />
                   </Step>
                 ))}

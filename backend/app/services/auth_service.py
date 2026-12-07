@@ -5,7 +5,7 @@ from app.models import User
 from app.security import DUMMY_HASH, hasher, token_for
 
 from .common import ServiceError
-from .school_service import active_school
+from .school_service import active_school, instructor_school_ids
 from .user_service import create_user, unique_username
 
 
@@ -15,8 +15,8 @@ def username_from_email(db, email):
 
 
 def register(data, db):
-    if data.school_id is not None:
-        active_school(db, data.school_id)
+    # Siswa wajib memilih sekolah asal: data pembina dan laporan dibatasi per sekolah
+    active_school(db, data.school_id)
     if not data.username:
         data.username = username_from_email(db, data.email)
     return create_user(data, "STUDENT", db, "PENDING" if settings().registration_approval_required else "APPROVED")
@@ -28,10 +28,20 @@ def login(data, db):
         select(User).where(or_(User.username == identifier, User.email == identifier))
     )
     valid = hasher.verify(data.password, user.password_hash if user else DUMMY_HASH)
-    if not user or not valid or not user.active:
+    if not user or not valid:
         raise ServiceError(401, "Username atau password salah")
-    if user.registration_status != "APPROVED":
-        raise ServiceError(403, "Pendaftaran belum disetujui atau telah ditolak")
+    # Status akun hanya dijelaskan setelah password benar, supaya tidak membocorkan akun orang lain.
+    if user.registration_status == "PENDING":
+        raise ServiceError(403, "Pendaftaran masih menunggu persetujuan pembina sekolah atau Admin Pusat.")
+    if user.registration_status == "REJECTED":
+        raise ServiceError(403, "Pendaftaran ditolak. Hubungi pembina sekolahmu.")
+    if not user.active:
+        raise ServiceError(403, "Akun sedang dinonaktifkan. Hubungi pembina sekolah atau Admin Pusat.")
+    # Sama dengan cek di current_user: token pembina sekolah terkunci tidak berguna, jadi tolak sejak login
+    if user.role == "INSTRUCTOR":
+        assigned, active = instructor_school_ids(db, user)
+        if assigned and not active:
+            raise ServiceError(403, "Akses sekolah ini sedang dikunci. Hubungi Admin Pusat.")
     return token_out(user.id)
 
 

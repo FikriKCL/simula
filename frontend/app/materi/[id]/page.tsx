@@ -352,7 +352,7 @@ export default function MaterialPage() {
                 <p className="font-heading text-[15px] font-extrabold">
                   {m.completed
                     ? "Hebat! Materi ini sudah selesai."
-                    : "Sudah selesai membaca?"}
+                    : m.kind === "VIDEO" ? "Sudah selesai menonton?" : "Sudah selesai membaca?"}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {m.module_id && (

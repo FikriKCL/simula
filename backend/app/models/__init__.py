@@ -3,11 +3,12 @@ from .chat import ChatMessage, ChatSession
 from .learning import Progress
 from .module import Lesson, Module
 from .quiz import Attempt, Question, Quiz
-from .school import School
+from .school import InstructorSchool, School
 from .user import User
 
 __all__ = [
     "School",
+    "InstructorSchool",
     "User",
     "Module",
     "Lesson",

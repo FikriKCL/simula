@@ -678,11 +678,14 @@ export default function QuizPage() {
             </span>
           </div>
           <h1 className="mt-6 font-heading text-[28px] font-extrabold">
-            {result.passed ? "Hebat, kamu lulus!" : "Belum lulus, ayo coba lagi!"}
+            {quiz?.kind === "PRE"
+              ? "Pre-test selesai!"
+              : result.passed ? "Hebat, kamu lulus!" : "Belum lulus, ayo coba lagi!"}
           </h1>
           <p className="mt-2 font-bold text-muted">
-            {correct} dari {result.feedback.length} jawaban benar. Nilai lulus{" "}
-            {run?.pass_score}
+            {correct} dari {result.feedback.length} jawaban benar.
+            {/* Pre-test mengukur pengetahuan awal, jadi tidak ada lulus/gagal. */}
+            {quiz?.kind === "PRE" ? " Nilai ini jadi pembanding hasil post-test nanti." : ` Nilai lulus ${run?.pass_score}`}
           </p>
           {(result.xp_awarded > 0 || result.certificate_id) && (
             <p className="mt-3 inline-block rounded-full bg-sky-soft px-4 py-1.5 font-heading text-sm font-extrabold text-sky-dark">
@@ -703,7 +706,7 @@ export default function QuizPage() {
                   : "Membuka level berikutnya…"}
             </p>
           )}
-          {!result.passed && (
+          {!result.passed && quiz?.kind !== "PRE" && (
             <p className="mt-4 font-semibold text-muted">
               Baca lagi materinya, lalu ulangi kuis. Nilai terbaikmu tetap tersimpan.
             </p>

@@ -1,8 +1,8 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
-from .auth import Register
+from .auth import Register, Trimmed
 
 
 class StaffCreate(Register):
@@ -24,6 +24,8 @@ class UserOut(BaseModel):
     xp: int
     active: bool = True
     registration_status: str = "APPROVED"  # PENDING bila pendaftaran butuh persetujuan admin
+    school_ids: list[int] | None = None  # pembina: semua sekolah aktif wewenangnya
+    must_change_password: bool = False  # password sementara buatan staf wajib diganti
 
 
 class UserState(BaseModel):
@@ -34,10 +36,14 @@ class SchoolAssign(BaseModel):
     school_id: int = Field(gt=0)
 
 
+class SchoolsAssign(BaseModel):
+    school_ids: list[Annotated[int, Field(gt=0)]] = Field(min_length=1, max_length=100)
+
+
 class StudentCreate(BaseModel):
     """Siswa didaftarkan pembina; password sementara dibuat server dan ditampilkan sekali."""
 
-    display_name: str = Field(min_length=2, max_length=100)
+    display_name: Trimmed = Field(min_length=2, max_length=100)
     username: str | None = Field(default=None, min_length=3, max_length=40, pattern=r"^[a-z0-9_]+$")
     email: EmailStr | None = None
     # Hanya dipakai Admin Pusat; pembina selalu mendaftarkan ke sekolahnya sendiri.

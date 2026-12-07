@@ -9,12 +9,13 @@ os.environ.setdefault(
 )
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from app.config import settings
 from app.database import Base, create_database
 from app.main import app
-from app.models import Topic, User
+from app.models import School, Topic, User
 from app.security import hasher
 
 
@@ -40,6 +41,10 @@ def client(monkeypatch):
                 ]
             )
             db.flush()
+            # Sekolah default untuk tes yang mendaftarkan siswa (id 1, school_id wajib saat daftar)
+            db.add(School(id=1, name="Sekolah Uji"))
+            db.flush()
+            db.execute(text("select setval(pg_get_serial_sequence('\"School\"', 'id'), 1)"))
             for username, role in [
                 ("admin", "ADMIN"),
                 ("reviewer", "REVIEWER"),

@@ -3,7 +3,7 @@ from io import BytesIO
 
 from sqlalchemy import and_, case, func, select
 
-from app.models import Attempt, Certificate, Quiz, School, User
+from app.models import Attempt, Certificate, InstructorSchool, Quiz, School, User
 
 from . import admin_service
 from .common import ServiceError
@@ -58,7 +58,7 @@ def evaluation(school_id, user, db):
 
 # ---------------------------------------------------------------------------
 # Laporan ringkasan sekolah, siswa, dan sertifikat (dashboard + ekspor Excel).
-# `scope` dari dependencies.school_scope: None = Admin Pusat, angka = sekolah pembina.
+# `scope` dari dependencies.school_scope: None = Admin Pusat, daftar id = sekolah pembina.
 # ---------------------------------------------------------------------------
 
 WIB = timezone(timedelta(hours=7))
@@ -67,8 +67,12 @@ NO_SCHOOL = "(Tanpa sekolah)"
 
 
 def _school_filter(scope, requested):
-    """Pembina selalu sekolahnya sendiri; Admin Pusat boleh memilih satu sekolah atau semua."""
-    return scope if scope is not None else requested
+    """Daftar id sekolah yang dilaporkan (None = semua); boleh dipersempit ke satu sekolah wewenang."""
+    if requested is None:
+        return scope
+    if scope is not None and requested not in scope:
+        raise ServiceError(403, "Sekolah ini bukan wewenang Anda")
+    return [requested]
 
 
 def _mean(values):
@@ -97,19 +101,19 @@ def _scores(db, user_ids):
 
 
 def collect(db, scope, requested_school=None):
-    school_id = _school_filter(scope, requested_school)
-    if school_id is not None and db.get(School, school_id) is None:
+    school_ids = _school_filter(scope, requested_school)
+    if requested_school is not None and db.get(School, requested_school) is None:
         raise ServiceError(404, "Sekolah tidak ditemukan")
     schools = {s.id: s for s in db.scalars(select(School).order_by(School.name, School.id))}
-    students = admin_service.members(db, "", 1_000_000, 0, school_id)["items"]
+    students = admin_service.members(db, "", 1_000_000, 0, school_ids)["items"]
     scores = _scores(db, [s["id"] for s in students])
     for s in students:
         s["school_name"] = schools[s["school_id"]].name if s["school_id"] in schools else NO_SCHOOL
         s["mean_pre"], s["mean_post"] = scores[s["id"]]
 
     certificates = select(Certificate, User.username, User.school_id).join(User, User.id == Certificate.user_id)
-    if school_id is not None:
-        certificates = certificates.where(User.school_id == school_id)
+    if school_ids is not None:
+        certificates = certificates.where(User.school_id.in_(school_ids))
     certs = []
     for cert, username, sid in db.execute(certificates.order_by(Certificate.issued_at.desc(), Certificate.id.desc())):
         certs.append({c.key: getattr(cert, c.key) for c in Certificate.__table__.columns} |
@@ -117,17 +121,19 @@ def collect(db, scope, requested_school=None):
                       "school_name": schools[sid].name if sid in schools else NO_SCHOOL})
 
     instructors = {}
-    for sid in db.scalars(select(User.school_id).where(User.role == "INSTRUCTOR", User.active.is_(True))):
-        instructors[sid] = instructors.get(sid, 0) + 1
+    for uid, sid in db.execute(select(User.id, User.school_id).where(User.role == "INSTRUCTOR", User.active.is_(True))):
+        instructors.setdefault(sid, set()).add(uid)
+    for uid, sid in db.execute(select(InstructorSchool.user_id, InstructorSchool.school_id).join(User, User.id == InstructorSchool.user_id).where(User.active.is_(True))):
+        instructors.setdefault(sid, set()).add(uid)
 
     summary = []
-    shown = [schools[school_id]] if school_id is not None else list(schools.values())
+    shown = [s for s in schools.values() if school_ids is None or s.id in school_ids]
     for school in shown:
         mine = [s for s in students if s["school_id"] == school.id]
         my_certs = [c for c in certs if c["school_id"] == school.id]
         summary.append({
             "school_id": school.id, "school_name": school.name, "city": school.city, "active": school.active,
-            "instructors": instructors.get(school.id, 0),
+            "instructors": len(instructors.get(school.id, ())),
             "students": len(mine),
             "active_students": sum(1 for s in mine if s["active"] and s["registration_status"] == "APPROVED"),
             "mean_progress": _mean([s["total_progress"] for s in mine]),

@@ -9,6 +9,7 @@ def make_student(client, name="student"):
             "display_name": "Pelajar",
             "password": "secure-password-123",
             "role": "ADMIN",
+            "school_id": 1,
         },
     )
     assert r.status_code == 201, r.text
@@ -94,6 +95,7 @@ def test_auth_and_role_boundaries(client, auth):
                 "username": "student",
                 "display_name": "Other",
                 "password": "secure-password-123",
+                "school_id": 1,
             },
         ).status_code
         == 409

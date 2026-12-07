@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useState, type FormEvent } from "react";
-import { api, downloadFile, errorMessage, type CertificateStatus, type School, type StaffRole } from "@/lib/api";
+import { api, assetUrl, downloadFile, errorMessage, type CertificateStatus, type School, type StaffRole } from "@/lib/api";
 import type { Account, Member, Page } from "../backend-types";
 import { btnPrimary, btnSoft, card, field, type Run } from "./AdminExtras";
 
@@ -60,8 +60,9 @@ function SchoolPicker({ schools, value, onChange, allLabel = "Semua sekolah" }: 
   );
 }
 
+/** Sekolah wewenang akun staf: Admin Pusat semua, pembina hanya yang diberikan Admin Pusat. */
 export function useSchools(enabled: boolean, key = 0) {
-  return useApi<School[]>(enabled ? "/schools?limit=100" : null, key).data ?? [];
+  return useApi<School[]>(enabled ? "/school/schools" : null, key).data ?? [];
 }
 
 type Credential = { display_name: string; username: string; temporary_password: string };
@@ -103,7 +104,18 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
   const [adding, setAdding] = useState<number | null>(null);
   const [pembina, setPembina] = useState(NEW_INSTRUCTOR);
   const [formError, setFormError] = useState("");
+  const [access, setAccess] = useState<{ id: number; ids: number[] } | null>(null);
   const refresh = () => setVersion((v) => v + 1);
+
+  function saveAccess() {
+    if (!access) return;
+    if (!access.ids.length) return setFormError("Pilih minimal satu sekolah.");
+    setFormError("");
+    run(() => api(`/admin/users/${access.id}/schools`, { method: "PUT", body: JSON.stringify({ school_ids: access.ids }) }),
+      "Akses sekolah pembina disimpan.")
+      .then(() => setAccess(null))
+      .catch((err) => setFormError(errorMessage(err)));
+  }
 
   async function addSchool(e: FormEvent) {
     e.preventDefault();
@@ -157,11 +169,13 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
   }
 
   const unassigned = instructors.filter((a) => !a.school_id);
+  // Pembina dengan beberapa sekolah muncul di tiap sekolah; panel aksesnya cukup sekali.
+  const firstSchool = (a: Account) => (schools ?? []).find((o) => (a.school_ids ?? [a.school_id]).includes(o.id))?.id;
   return (
     <div className="space-y-4">
       <section className={card}>
         <h2 className={title}>Sekolah dan pembina</h2>
-        <p className={muted}>Setiap siswa dan pembina terikat ke satu sekolah. Mengunci sekolah mencabut akses semua pembinanya.</p>
+        <p className={muted}>Setiap siswa terikat ke satu sekolah. Pembina bisa diberi akses beberapa sekolah lewat tombol Akses sekolah. Mengunci sekolah mencabut akses pembina ke sekolah itu.</p>
         <form onSubmit={addSchool} noValidate className="mt-3 grid gap-2 md:grid-cols-[1fr_200px_auto]">
           <input aria-label="Nama sekolah" placeholder="Nama sekolah" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input aria-label="Kota" placeholder="Kota (opsional)" className={field} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
@@ -187,7 +201,7 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
       )}
 
       {(schools ?? []).map((s) => {
-        const mine = instructors.filter((a) => a.school_id === s.id);
+        const mine = instructors.filter((a) => (a.school_ids ?? [a.school_id]).includes(s.id));
         return (
           <section key={s.id} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -220,11 +234,39 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
             {mine.length > 0 && (
               <ul className="mt-2 divide-y divide-edge-soft dark:divide-slate-800">
                 {mine.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-sm font-semibold text-slate-ink dark:text-slate-200">
-                      {a.display_name} <span className={muted}>@{a.username}{a.active ? "" : " · nonaktif"}</span>
-                    </span>
-                    <button type="button" className={btnSoft} onClick={() => toggleInstructor(a)}>{a.active ? "Nonaktifkan" : "Aktifkan"}</button>
+                  <li key={a.id} className="py-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-slate-ink dark:text-slate-200">
+                        {a.display_name} <span className={muted}>@{a.username}{a.active ? "" : " · nonaktif"}
+                          {(a.school_ids?.length ?? 1) > 1 ? ` · ${a.school_ids!.length} sekolah` : ""}</span>
+                      </span>
+                      <div className="flex gap-2">
+                        <button type="button" className={btnSoft} aria-expanded={access?.id === a.id}
+                          onClick={() => { setFormError(""); setAccess(access?.id === a.id ? null : { id: a.id, ids: a.school_ids ?? (a.school_id ? [a.school_id] : []) }); }}>
+                          Akses sekolah
+                        </button>
+                        <button type="button" className={btnSoft} onClick={() => toggleInstructor(a)}>{a.active ? "Nonaktifkan" : "Aktifkan"}</button>
+                      </div>
+                    </div>
+                    {access?.id === a.id && firstSchool(a) === s.id && (
+                      <fieldset className="mt-2 rounded-[14px] border-[1.5px] border-edge-soft dark:border-slate-700 p-3">
+                        <legend className="px-1 text-xs font-extrabold text-navy dark:text-white">Sekolah yang boleh dikelola {a.display_name}</legend>
+                        <div className="grid gap-1 sm:grid-cols-2">
+                          {(schools ?? []).map((o) => (
+                            <label key={o.id} className="flex items-center gap-2 text-xs font-semibold text-slate-ink dark:text-slate-200">
+                              <input type="checkbox" checked={access.ids.includes(o.id)}
+                                onChange={(e) => setAccess({ id: a.id, ids: e.target.checked ? [...access.ids, o.id] : access.ids.filter((x) => x !== o.id) })} />
+                              {o.name}{o.active === false ? " (dikunci)" : ""}
+                            </label>
+                          ))}
+                        </div>
+                        {formError && <p role="alert" className="mt-2 text-xs font-bold text-red-strong">{formError}</p>}
+                        <div className="mt-2 flex justify-end gap-2">
+                          <button type="button" className={btnSoft} onClick={() => setAccess(null)}>Batal</button>
+                          <button type="button" className={btnPrimary} onClick={saveAccess}>Simpan akses</button>
+                        </div>
+                      </fieldset>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -243,7 +285,8 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
 const PAGE = 50;
 
 export function StudentsView({ role, schools, notify }: { role: StaffRole; schools: School[]; notify: (m: string) => void }) {
-  const central = role === "ADMIN";
+  // Admin Pusat dan pembina beberapa sekolah memilih sekolah tujuan.
+  const central = role === "ADMIN" || schools.length > 1;
   const [schoolId, setSchoolId] = useState("");
   const [q, setQ] = useState("");
   const [offset, setOffset] = useState(0);
@@ -326,7 +369,7 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
           {central && " Pilih satu sekolah untuk mendaftarkan atau mengimpor siswa."}
         </p>
         {central && (
-          <div className="mt-3"><SchoolPicker schools={schools} value={schoolId} onChange={(v) => { setSchoolId(v); setOffset(0); }} allLabel="Semua sekolah" /></div>
+          <div className="mt-3"><SchoolPicker schools={schools} value={schoolId} onChange={(v) => { setSchoolId(v); setOffset(0); setMessage(""); }} allLabel="Semua sekolah" /></div>
         )}
         <form onSubmit={addStudent} noValidate className="mt-3 grid gap-2 md:grid-cols-[1fr_180px_1fr_auto]">
           <input aria-label="Nama siswa" placeholder="Nama siswa" className={field} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
@@ -394,6 +437,106 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
 }
 
 /* ------------------------------------------------------------------ */
+/* Template sertifikat (Admin Pusat saja)                              */
+/* ------------------------------------------------------------------ */
+
+type TemplateLook = { name_y: number; font_size: number; color: string; show_details: boolean };
+type TemplateInfo = { template: boolean; image_url: string | null; settings: TemplateLook };
+
+/** Unggah gambar template; nama akun siswa ditulis otomatis di posisi yang diatur. */
+function CertificateTemplate({ notify }: { notify: (m: string) => void }) {
+  const [version, setVersion] = useState(0);
+  const { data, error } = useApi<TemplateInfo>("/admin/certificate-template", version);
+  const [draft, setDraft] = useState<TemplateLook | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const look = draft ?? data?.settings;
+
+  async function act(action: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    setMessage("");
+    try {
+      await action();
+      notify(done);
+      setDraft(null);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setMessage(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function upload(file: File | undefined) {
+    if (!file) return;
+    const body = new FormData();
+    body.append("file", file);
+    act(() => api("/admin/certificate-template", { method: "POST", body }), "Template sertifikat diunggah.");
+  }
+
+  function remove() {
+    if (!window.confirm("Hapus template? Sertifikat kembali memakai desain bawaan SIMULA.")) return;
+    act(() => api("/admin/certificate-template", { method: "DELETE" }), "Template dihapus.");
+  }
+
+  return (
+    <section className={card}>
+      <h2 className={title}>Template sertifikat</h2>
+      <p className={muted}>
+        Unggah desain sertifikat mendatar (PNG/JPG/WebP, mis. A4 3508×2480 piksel) dengan ruang kosong untuk nama.
+        Nama akun siswa ditulis otomatis; kode verifikasi kecil selalu dicetak di tepi bawah.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label className={`${btnSoft} relative`}>
+          {data?.template ? "Ganti template" : "Unggah template"}
+          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
+            className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        <button type="button" className={btnSoft} disabled={busy}
+          onClick={() => act(() => downloadFile("/admin/certificate-template/preview", "contoh-sertifikat.pdf"), "Contoh PDF diunduh.")}>
+          Unduh contoh PDF
+        </button>
+        {data?.template && <button type="button" className={btnSoft} disabled={busy} onClick={remove}>Hapus template</button>}
+      </div>
+      {data?.template && look && (
+        <div className="mt-3 grid gap-3 md:grid-cols-[1fr_260px]">
+          <div className="relative overflow-hidden rounded-[12px] border border-edge-soft dark:border-slate-700" style={{ containerType: "inline-size" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- gambar unggahan dari API */}
+            <img src={assetUrl(data.image_url)} alt="Template sertifikat" className="block w-full" />
+            <p aria-hidden className="absolute inset-x-0 -translate-y-1/2 text-center font-black"
+              style={{ top: `${look.name_y}%`, color: look.color, fontSize: `calc(${look.font_size} / 842 * 100cqw)` }}>
+              Nama Siswa Contoh
+            </p>
+          </div>
+          <div className="grid content-start gap-2">
+            <label className={muted}>Posisi nama dari atas: {look.name_y}%
+              <input type="range" min={5} max={95} step={0.5} value={look.name_y} className="w-full"
+                onChange={(e) => setDraft({ ...look, name_y: Number(e.target.value) })} />
+            </label>
+            <label className={muted}>Ukuran huruf: {look.font_size} pt
+              <input type="range" min={12} max={96} value={look.font_size} className="w-full"
+                onChange={(e) => setDraft({ ...look, font_size: Number(e.target.value) })} />
+            </label>
+            <label className={`${muted} flex items-center gap-2`}>Warna nama
+              <input type="color" value={look.color} onChange={(e) => setDraft({ ...look, color: e.target.value })} />
+            </label>
+            <label className={`${muted} flex items-center gap-2`}>
+              <input type="checkbox" checked={look.show_details} onChange={(e) => setDraft({ ...look, show_details: e.target.checked })} />
+              Tulis level, nilai, dan tanggal di bawah nama
+            </label>
+            <button type="button" className={btnPrimary} disabled={busy || !draft}
+              onClick={() => act(() => api("/admin/certificate-template/settings", { method: "PUT", body: JSON.stringify(look) }), "Pengaturan template disimpan.")}>
+              Simpan pengaturan
+            </button>
+          </div>
+        </div>
+      )}
+      <Notice error={message || error} />
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Persetujuan sertifikat (Admin Pusat saja)                           */
 /* ------------------------------------------------------------------ */
 
@@ -447,6 +590,8 @@ export function CertificatesView({ schools, notify }: { schools: School[]; notif
 
   const reset = (fn: () => void) => { fn(); setOffset(0); setSelected([]); };
   return (
+    <div className="space-y-4">
+    <CertificateTemplate notify={notify} />
     <section className={card}>
       <h2 className={title}>Persetujuan sertifikat</h2>
       <p className={muted}>Sertifikat baru bisa diunduh siswa dan diverifikasi publik setelah disetujui Admin Pusat.</p>
@@ -480,7 +625,7 @@ export function CertificatesView({ schools, notify }: { schools: School[]; notif
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <label className="flex min-w-0 items-start gap-2">
               {c.status === "PENDING" && (
-                <input type="checkbox" className="mt-1" aria-label={`Pilih ${c.display_name}`} checked={selected.includes(c.id)}
+                <input type="checkbox" className="mt-1" aria-label={`Pilih ${c.display_name}, ${c.module_title}`} checked={selected.includes(c.id)}
                   onChange={(e) => setSelected(e.target.checked ? [...selected, c.id] : selected.filter((id) => id !== c.id))} />
               )}
               <span className="min-w-0">
@@ -508,6 +653,7 @@ export function CertificatesView({ schools, notify }: { schools: School[]; notif
         </div>
       )}
     </section>
+    </div>
   );
 }
 
@@ -526,7 +672,7 @@ type Summary = {
 };
 
 export function ReportsView({ role, schools }: { role: StaffRole; schools: School[] }) {
-  const central = role === "ADMIN";
+  const central = role === "ADMIN" || schools.length > 1;
   const [schoolId, setSchoolId] = useState("");
   const query = central && schoolId ? `?school_id=${schoolId}` : "";
   const { data, error, loading } = useApi<Summary>(`/reports/summary${query}`);

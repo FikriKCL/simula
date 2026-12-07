@@ -39,6 +39,7 @@ export type Account = {
   xp: number;
   role?: string;
   school_id?: number | null;
+  school_ids?: number[];
 };
 export type Member = Account & {
   progress: Record<string, number>;

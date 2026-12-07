@@ -4,12 +4,13 @@ from typing import Literal
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 
 from .assets import AssetUrl
+from .auth import Trimmed
 
 from .quiz import QuestionOut
 
 
 class TopicEdit(BaseModel):
-    name: str = Field(min_length=2, max_length=100)
+    name: Trimmed = Field(min_length=2, max_length=100)
     position: int = Field(default=1, gt=0)
 
 
@@ -140,7 +141,7 @@ class PasswordChange(BaseModel):
 
 
 class ProfileEdit(BaseModel):
-    display_name: str = Field(min_length=2, max_length=100)
+    display_name: Trimmed = Field(min_length=2, max_length=100)
     avatar_url: HttpUrl | None = None
     locale: Literal["id", "en"] = "id"
     theme: Literal["light", "dark", "system"] = "light"

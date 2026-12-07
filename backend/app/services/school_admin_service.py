@@ -1,6 +1,6 @@
 """Operasi Admin Cabang (pembina): siswa sekolahnya sendiri. Admin Pusat boleh semua sekolah.
 
-`scope` berasal dari dependencies.school_scope: None = Admin Pusat, angka = sekolah pembina.
+`scope` berasal dari dependencies.school_scope: None = Admin Pusat, daftar id = sekolah pembina.
 """
 
 import re
@@ -33,19 +33,30 @@ _HEADERS = {
 
 
 def target_school(db, scope, requested):
-    """Pembina selalu memakai sekolahnya sendiri; Admin Pusat wajib memilih sekolah."""
-    return active_school(db, scope if scope is not None else requested).id
+    """Sekolah tujuan akun baru: pembina dengan satu sekolah otomatis; selain itu wajib memilih."""
+    if scope is not None:
+        if requested is None and len(scope) == 1:
+            requested = scope[0]
+        elif requested is None:
+            raise ServiceError(422, "Pilih sekolah tujuan dulu")
+        elif requested not in scope:
+            raise ServiceError(403, "Sekolah ini bukan wewenang Anda")
+    return active_school(db, requested).id
 
 
 def view_school(scope, requested):
-    """Filter daftar: pembina selalu sekolahnya; Admin Pusat boleh memilih satu sekolah (None = semua)."""
-    return scope if scope is not None else requested
+    """Filter daftar (daftar id, None = semua). Pembina hanya sekolahnya; boleh mempersempit ke satu."""
+    if requested is None:
+        return scope
+    if scope is not None and requested not in scope:
+        raise ServiceError(403, "Sekolah ini bukan wewenang Anda")
+    return [requested]
 
 
 def scoped_student(db, uid, scope, lock=False):
     query = select(User).where(User.id == uid, User.role == "STUDENT")
     if scope is not None:
-        query = query.where(User.school_id == scope)
+        query = query.where(User.school_id.in_(scope))
     if lock:
         query = query.with_for_update()
     return require(db.scalar(query), "Siswa tidak ditemukan")
@@ -121,6 +132,7 @@ def create_students(db, school_id, rows, first_line=1):
                 role="STUDENT",
                 school_id=school_id,
                 registration_status="APPROVED",
+                must_change_password=True,
             ),
         )
         created[index] = {"id": user.id, "username": user.username, "display_name": user.display_name,
@@ -170,5 +182,6 @@ def reset_student_password(db, uid, scope):
     student = scoped_student(db, uid, scope, lock=True)
     temporary = secrets.token_urlsafe(9)
     student.password_hash = hasher.hash(temporary)
+    student.must_change_password = True
     db.flush()
     return {"id": student.id, "temporary_password": temporary}

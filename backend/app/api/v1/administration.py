@@ -1,11 +1,15 @@
 from io import BytesIO
 from typing import Literal
 from uuid import uuid4
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from PIL import Image, UnidentifiedImageError
 from app.dependencies import admin, get_db
-from app.schemas.administration import CertificateBulkApprove, CertificateDecision, RegistrationDecision
-from app.services import certificate_service
+from app.schemas.administration import (CertificateBulkApprove, CertificateDecision, CertificateTemplateSettings,
+                                        RegistrationDecision)
+from app.services import certificate_service, certificate_template
 from app.services import admin_service as service
 from app.uploads import upload_root
 
@@ -38,6 +42,35 @@ def certificates(status: Literal["PENDING", "APPROVED", "REJECTED"] | None = Non
 @router.post("/certificates/approve")
 def approve_certificates(data: CertificateBulkApprove, user=Depends(admin), db=Depends(get_db)):
     return certificate_service.approve_many(db, data.ids, user)
+
+@router.get("/certificate-template")
+def certificate_template_info():
+    return certificate_template.info()
+
+@router.post("/certificate-template")
+async def certificate_template_upload(file: UploadFile = File(...)):
+    try:
+        raw = await file.read(certificate_template.MAX_BYTES + 1)
+    finally:
+        await file.close()
+    return certificate_template.save_image(raw)
+
+@router.put("/certificate-template/settings")
+def certificate_template_settings(data: CertificateTemplateSettings):
+    return certificate_template.save_settings(data.model_dump())
+
+@router.delete("/certificate-template")
+def certificate_template_delete():
+    return certificate_template.remove()
+
+@router.get("/certificate-template/preview")
+def certificate_template_preview():
+    # Contoh dengan nama panjang supaya Admin Pusat bisa mengecek posisi dan ukuran nama.
+    sample = SimpleNamespace(display_name="Siti Aminah Rahmawati Putri", module_title="Contoh Level",
+                             quiz_title="Post-test", score=90, code="CONTOH-0000",
+                             issued_at=datetime.now(timezone.utc))
+    return Response(certificate_service.pdf_bytes(sample), media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="contoh-sertifikat.pdf"', "Cache-Control": "no-store"})
 
 @router.patch("/certificates/{cid}")
 def decide_certificate(cid: int, data: CertificateDecision, user=Depends(admin), db=Depends(get_db)):
