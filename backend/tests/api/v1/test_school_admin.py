@@ -44,14 +44,29 @@ def setup(client, auth):
     return admin, a, b, auth("pembina_a"), auth("pembina_b")
 
 
+def test_instructor_created_first_then_placed(client, auth):
+    admin = auth("admin")
+    body = {"username": "tanpa_sekolah", "display_name": "Pembina", "password": PASSWORD, "role": "INSTRUCTOR"}
+    # Sekolah yang tidak ada ditolak; tanpa sekolah boleh (ditempatkan nanti di halaman Pembina/Sekolah).
+    assert client.post(P + "/admin/users", headers=admin, json=body | {"school_id": 999}).status_code == 422
+    r = client.post(P + "/admin/users", headers=admin, json=body)
+    assert r.status_code == 201, r.text
+    uid = r.json()["id"]
+    pembina = auth("tanpa_sekolah")
+    assert client.get(P + "/school/students", headers=pembina).status_code == 403
+    a, b = make_school(client, admin, "SD Satu"), make_school(client, admin, "SD Dua")
+    r = client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [a, b]})
+    assert r.status_code == 200 and r.json()["school_ids"] == [a, b]
+    assert client.get(P + "/school/students", headers=pembina).status_code == 200
+    # Lepas dari semua sekolah: kembali tanpa sekolah dan ditolak lagi.
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": []}).json()["school_ids"] == []
+    assert client.get(P + "/school/students", headers=pembina).status_code == 403
+    # Pembina tidak bisa menempatkan dirinya sendiri.
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=pembina, json={"school_ids": [a]}).status_code == 403
+
+
 def test_instructor_needs_active_school(client, auth):
     admin = auth("admin")
-    r = client.post(
-        P + "/admin/users",
-        headers=admin,
-        json={"username": "tanpa_sekolah", "display_name": "Pembina", "password": PASSWORD, "role": "INSTRUCTOR"},
-    )
-    assert r.status_code == 422
     # Akun pembina lama tanpa sekolah ditolak di rute sekolah sampai dihubungkan.
     assert client.get(P + "/school/students", headers=auth("teacher")).status_code == 403
     school = make_school(client, admin, "SD Gamma")
@@ -136,7 +151,7 @@ def test_central_admin_assigns_many_schools(client, auth):
     # Cabut sekolah b: kembali hanya sekolah a (yang dikunci) sehingga akses terkunci.
     assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [a]}).status_code == 200
     assert client.get(P + "/school/students", headers=pembina_a).status_code == 401
-    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": []}).status_code == 422
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [999]}).status_code == 422
 
 
 def test_temporary_password_must_be_changed(client, auth):

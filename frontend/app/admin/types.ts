@@ -1,7 +1,7 @@
 export type AdminTab =
   | "dashboard" | "pendaftaran" | "level" | "materi" | "soal"
   // Admin bertingkat
-  | "sekolah" | "siswa" | "sertifikat" | "laporan";
+  | "sekolah" | "pembina" | "siswa" | "sertifikat" | "laporan";
 
 export interface MemberProgress {
   id: string;

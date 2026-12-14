@@ -26,7 +26,7 @@ import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
 import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
 import { PasswordForm } from "@/components/PasswordForm";
-import { CertificatesView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
+import { CertificatesView, InstructorsView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
 import RightPanel from "@/components/RightPanel";
 
 const INSTRUCTOR_TABS: AdminTab[] = ["siswa", "laporan"];
@@ -166,8 +166,8 @@ export default function AdminPage() {
       key: "level",
       label: "LEVEL",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M4 19h4v-5H4v5Zm6 0h4V9h-4v10Zm6 0h4V4h-4v15Z" fill={active ? "#E5252A" : "currentColor"} opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M4 19h4v-5H4v5Zm6 0h4V9h-4v10Zm6 0h4V4h-4v15Z" fill={active ? "#E5252A" : "currentColor"} />
         </svg>
       ),
     },
@@ -185,8 +185,17 @@ export default function AdminPage() {
       key: "sekolah",
       label: "SEKOLAH",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
+      key: "pembina",
+      label: "PEMBINA",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M12 14l-1.5 3 1.5 4 1.5-4z" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -194,8 +203,8 @@ export default function AdminPage() {
       key: "siswa",
       label: "SISWA",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -203,8 +212,8 @@ export default function AdminPage() {
       key: "sertifikat",
       label: "SERTIFIKAT",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.5 13.5 7 22l5-3 5 3-1.5-8.5" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.5 13.5 7 22l5-3 5 3-1.5-8.5" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -212,8 +221,8 @@ export default function AdminPage() {
       key: "laporan",
       label: "LAPORAN",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-4" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-4" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -221,7 +230,7 @@ export default function AdminPage() {
   const byKey = new Map(centralNav.map((item) => [item.key, item]));
   // Admin Pusat: semua menu. Pembina (Admin Cabang): hanya siswa dan laporan sekolahnya.
   const navOrder: AdminTab[] = central
-    ? ["dashboard", "pendaftaran", "sekolah", "siswa", "level", "materi", "soal", "sertifikat", "laporan"]
+    ? ["dashboard", "pendaftaran", "pembina", "sekolah", "siswa", "level", "materi", "soal", "sertifikat", "laporan"]
     : account ? INSTRUCTOR_TABS : [];
   const navItems = navOrder.map((key) => byKey.get(key)!);
 
@@ -378,8 +387,11 @@ export default function AdminPage() {
               />
             )}
 
+            {tab === "pembina" && central && (
+              <InstructorsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} />
+            )}
             {tab === "sekolah" && central && (
-              <SchoolsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} />
+              <SchoolsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} onGoto={() => handleSwitchTab("pembina")} />
             )}
             {tab === "siswa" && account && <StudentsView role={account.role} schools={schools} notify={showToast} />}
             {tab === "sertifikat" && central && <CertificatesView schools={schools} notify={showToast} />}

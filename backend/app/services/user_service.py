@@ -58,8 +58,9 @@ def me(user):
 
 
 def staff_create(data, user, db):
-    # Pembina dan siswa wajib punya sekolah aktif; Admin Pusat/reviewer tidak terikat sekolah.
-    if data.role in SCHOOL_ROLES:
+    # Siswa wajib punya sekolah aktif; pembina boleh dibuat dulu lalu ditempatkan di halaman Pembina/Sekolah.
+    # Admin Pusat/reviewer tidak terikat sekolah.
+    if data.role in SCHOOL_ROLES and not (data.role == "INSTRUCTOR" and data.school_id is None):
         active_school(db, data.school_id)
     else:
         data.school_id = None

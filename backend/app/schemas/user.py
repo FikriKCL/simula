@@ -37,7 +37,8 @@ class SchoolAssign(BaseModel):
 
 
 class SchoolsAssign(BaseModel):
-    school_ids: list[Annotated[int, Field(gt=0)]] = Field(min_length=1, max_length=100)
+    # Kosong = pembina dilepas dari semua sekolah (akses sekolah ditolak sampai ditempatkan lagi).
+    school_ids: list[Annotated[int, Field(gt=0)]] = Field(max_length=100)
 
 
 class StudentCreate(BaseModel):

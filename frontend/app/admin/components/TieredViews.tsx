@@ -92,30 +92,147 @@ function Credentials({ items, onClose }: { items: Credential[]; onClose: () => v
 }
 
 /* ------------------------------------------------------------------ */
-/* Sekolah dan pembina (Admin Pusat)                                   */
+/* Pembina dan sekolah (Admin Pusat)                                   */
 /* ------------------------------------------------------------------ */
 
-const NEW_INSTRUCTOR = { display_name: "", username: "", password: "" };
+const NEW_INSTRUCTOR = { display_name: "", username: "", email: "", password: "", school_id: "" };
+const schoolIdsOf = (a: Account) => a.school_ids ?? (a.school_id ? [a.school_id] : []);
 
-export function SchoolsView({ instructors, run }: { instructors: Account[]; run: Run }) {
+/** Simpan seluruh daftar sekolah pembina (kosong = belum ditempatkan). */
+function placeInstructor(run: Run, a: Account, ids: number[], message: string) {
+  return run(() => api(`/admin/users/${a.id}/schools`, { method: "PUT", body: JSON.stringify({ school_ids: ids }) }), message);
+}
+
+function toggleInstructor(run: Run, a: Account) {
+  if (a.active && !window.confirm(`Nonaktifkan ${a.display_name}? Pembina ini tidak bisa masuk sampai diaktifkan lagi.`)) return;
+  run(() => api(`/admin/users/${a.id}/active`, { method: "PATCH", body: JSON.stringify({ active: !a.active }) }),
+    a.active ? "Pembina dinonaktifkan." : "Pembina diaktifkan.").catch(() => {});
+}
+
+/** Halaman Pembina (Admin Pusat): buat akun pembina, lalu tentukan sekolah tempat ia ditugaskan. */
+export function InstructorsView({ instructors, run }: { instructors: Account[]; run: Run }) {
+  const { data: schools, error, loading } = useApi<School[]>("/schools?limit=100");
+  const [form, setForm] = useState(NEW_INSTRUCTOR);
+  const [formError, setFormError] = useState("");
+  const [editing, setEditing] = useState<{ id: number; ids: number[] } | null>(null);
+  const [editError, setEditError] = useState("");
+  const [query, setQuery] = useState("");
+  const schoolName = (id: number) => schools?.find((s) => s.id === id)?.name ?? `Sekolah #${id}`;
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    if (form.display_name.trim().length < 2) return setFormError("Nama minimal 2 karakter.");
+    if (!/^[a-z0-9_]{3,40}$/.test(form.username)) return setFormError("Username 3–40 karakter: huruf kecil, angka, atau _.");
+    if (form.password.length < 10) return setFormError("Password minimal 10 karakter.");
+    setFormError("");
+    try {
+      await run(() => api("/admin/users", {
+        method: "POST",
+        body: JSON.stringify({
+          display_name: form.display_name.trim(), username: form.username, password: form.password,
+          email: form.email.trim() || null, role: "INSTRUCTOR", school_id: form.school_id ? Number(form.school_id) : null,
+        }),
+      }), form.school_id ? "Pembina dibuat dan ditempatkan." : "Pembina dibuat. Tempatkan di sekolah lewat tombol Atur sekolah.");
+      setForm(NEW_INSTRUCTOR);
+    } catch (err) {
+      setFormError(errorMessage(err));
+    }
+  }
+
+  function save(a: Account) {
+    if (!editing) return;
+    if (!editing.ids.length && !window.confirm(`Lepas ${a.display_name} dari semua sekolah? Pembina ini tidak bisa mengelola siswa sampai ditempatkan lagi.`)) return;
+    setEditError("");
+    placeInstructor(run, a, editing.ids, "Sekolah pembina disimpan.")
+      .then(() => setEditing(null))
+      .catch((err) => setEditError(errorMessage(err)));
+  }
+
+  const q = query.trim().toLowerCase();
+  const shown = instructors.filter((a) => !q || `${a.display_name} ${a.username} ${a.email ?? ""}`.toLowerCase().includes(q));
+  return (
+    <div className="space-y-4">
+      <section className={card}>
+        <h2 className={title}>Buat pembina</h2>
+        <p className={muted}>Sekolah boleh dikosongkan lalu diatur nanti, di sini atau di halaman Sekolah. Pembina wajib mengganti password awal saat pertama masuk lewat halaman Masuk Admin.</p>
+        <form onSubmit={create} noValidate className="mt-3 grid gap-2 md:grid-cols-3">
+          <input aria-label="Nama pembina" placeholder="Nama pembina" className={field} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
+          <input aria-label="Username pembina" placeholder="username" autoComplete="off" className={field} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value.toLowerCase() })} />
+          <input aria-label="Email pembina" type="email" placeholder="Email (opsional)" autoComplete="off" className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input aria-label="Password awal pembina" type="password" autoComplete="new-password" placeholder="Password awal (min. 10)" className={field} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <select aria-label="Sekolah pembina" className={field} value={form.school_id} onChange={(e) => setForm({ ...form, school_id: e.target.value })}>
+            <option value="">Tempatkan nanti</option>
+            {(schools ?? []).filter((s) => s.active !== false).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <button className={btnPrimary}>Buat pembina</button>
+          {formError && <p role="alert" className="md:col-span-3 text-xs font-bold text-red-strong">{formError}</p>}
+        </form>
+        <Notice error={error} loading={loading} />
+      </section>
+
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className={title}>Daftar pembina ({instructors.length})</h2>
+          <input aria-label="Cari pembina" placeholder="Cari nama, username, email…" className={`${field} md:w-64`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        {!shown.length && <p className={`mt-3 ${muted}`}>{instructors.length ? "Tidak ada pembina yang cocok." : "Belum ada pembina."}</p>}
+        <ul className="mt-2 divide-y divide-edge-soft dark:divide-slate-800">
+          {shown.map((a) => {
+            const ids = schoolIdsOf(a);
+            const open = editing?.id === a.id;
+            return (
+              <li key={a.id} className="py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-extrabold text-slate-ink dark:text-slate-200">
+                      {a.display_name} <span className={muted}>@{a.username}{a.email ? ` · ${a.email}` : ""}</span>{" "}
+                      {!a.active && <span className={`${badge} bg-red-tint text-red-strong`}>Nonaktif</span>}
+                    </p>
+                    <p className={muted}>{ids.length ? ids.map(schoolName).join(", ") : "Belum ditempatkan di sekolah"}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" className={btnSoft} aria-expanded={open}
+                      onClick={() => { setEditError(""); setEditing(open ? null : { id: a.id, ids }); }}>
+                      Atur sekolah
+                    </button>
+                    <button type="button" className={btnSoft} onClick={() => toggleInstructor(run, a)}>{a.active ? "Nonaktifkan" : "Aktifkan"}</button>
+                  </div>
+                </div>
+                {open && (
+                  <fieldset className="mt-2 rounded-[14px] border-[1.5px] border-edge-soft dark:border-slate-700 p-3">
+                    <legend className="px-1 text-xs font-extrabold text-navy dark:text-white">Sekolah tempat {a.display_name} ditugaskan</legend>
+                    <div className="grid gap-1 sm:grid-cols-2">
+                      {(schools ?? []).map((o) => (
+                        <label key={o.id} className="flex items-center gap-2 text-xs font-semibold text-slate-ink dark:text-slate-200">
+                          <input type="checkbox" checked={editing.ids.includes(o.id)}
+                            onChange={(e) => setEditing({ id: a.id, ids: e.target.checked ? [...editing.ids, o.id] : editing.ids.filter((x) => x !== o.id) })} />
+                          {o.name}{o.active === false ? " (dikunci)" : ""}
+                        </label>
+                      ))}
+                    </div>
+                    {editError && <p role="alert" className="mt-2 text-xs font-bold text-red-strong">{editError}</p>}
+                    <div className="mt-2 flex justify-end gap-2">
+                      <button type="button" className={btnSoft} onClick={() => setEditing(null)}>Batal</button>
+                      <button type="button" className={btnPrimary} onClick={() => save(a)}>Simpan sekolah</button>
+                    </div>
+                  </fieldset>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** Halaman Sekolah (Admin Pusat): kelola sekolah dan pilih pembina (dari halaman Pembina) yang ditempatkan di tiap sekolah. */
+export function SchoolsView({ instructors, run, onGoto }: { instructors: Account[]; run: Run; onGoto: () => void }) {
   const [version, setVersion] = useState(0);
   const { data: schools, error, loading } = useApi<School[]>("/schools?limit=100", version);
   const [form, setForm] = useState({ name: "", city: "" });
-  const [adding, setAdding] = useState<number | null>(null);
-  const [pembina, setPembina] = useState(NEW_INSTRUCTOR);
   const [formError, setFormError] = useState("");
-  const [access, setAccess] = useState<{ id: number; ids: number[] } | null>(null);
   const refresh = () => setVersion((v) => v + 1);
-
-  function saveAccess() {
-    if (!access) return;
-    if (!access.ids.length) return setFormError("Pilih minimal satu sekolah.");
-    setFormError("");
-    run(() => api(`/admin/users/${access.id}/schools`, { method: "PUT", body: JSON.stringify({ school_ids: access.ids }) }),
-      "Akses sekolah pembina disimpan.")
-      .then(() => setAccess(null))
-      .catch((err) => setFormError(errorMessage(err)));
-  }
 
   async function addSchool(e: FormEvent) {
     e.preventDefault();
@@ -138,70 +255,34 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
       .catch(() => {});
   }
 
-  async function addInstructor(e: FormEvent, schoolId: number) {
-    e.preventDefault();
-    if (!/^[a-z0-9_]{3,40}$/.test(pembina.username)) return setFormError("Username 3–40 karakter: huruf kecil, angka, atau _.");
-    if (pembina.display_name.trim().length < 2) return setFormError("Nama minimal 2 karakter.");
-    if (pembina.password.length < 10) return setFormError("Password minimal 10 karakter.");
-    setFormError("");
-    try {
-      await run(() => api("/admin/users", {
-        method: "POST",
-        body: JSON.stringify({ ...pembina, display_name: pembina.display_name.trim(), role: "INSTRUCTOR", school_id: schoolId }),
-      }), "Akun pembina dibuat.");
-      setPembina(NEW_INSTRUCTOR);
-      setAdding(null);
-    } catch (err) {
-      setFormError(errorMessage(err));
-    }
+  function place(s: School, value: string) {
+    const a = instructors.find((x) => x.id === Number(value));
+    if (!a) return;
+    placeInstructor(run, a, [...schoolIdsOf(a), s.id], `${a.display_name} ditempatkan di ${s.name}.`).catch(() => {});
   }
 
-  function toggleInstructor(a: Account) {
-    if (a.active && !window.confirm(`Nonaktifkan ${a.display_name}? Pembina ini tidak bisa masuk sampai diaktifkan lagi.`)) return;
-    run(() => api(`/admin/users/${a.id}/active`, { method: "PATCH", body: JSON.stringify({ active: !a.active }) }),
-      a.active ? "Pembina dinonaktifkan." : "Pembina diaktifkan.").catch(() => {});
+  function release(s: School, a: Account) {
+    if (!window.confirm(`Lepas ${a.display_name} dari ${s.name}? Pembina ini tidak bisa lagi mengelola siswa sekolah ini.`)) return;
+    placeInstructor(run, a, schoolIdsOf(a).filter((x) => x !== s.id), `${a.display_name} dilepas dari ${s.name}.`).catch(() => {});
   }
 
-  function assign(a: Account, schoolId: string) {
-    if (!schoolId) return;
-    run(() => api(`/admin/users/${a.id}/school`, { method: "PATCH", body: JSON.stringify({ school_id: Number(schoolId) }) }),
-      "Pembina dihubungkan ke sekolah.").catch(() => {});
-  }
-
-  const unassigned = instructors.filter((a) => !a.school_id);
-  // Pembina dengan beberapa sekolah muncul di tiap sekolah; panel aksesnya cukup sekali.
-  const firstSchool = (a: Account) => (schools ?? []).find((o) => (a.school_ids ?? [a.school_id]).includes(o.id))?.id;
   return (
     <div className="space-y-4">
       <section className={card}>
-        <h2 className={title}>Sekolah dan pembina</h2>
-        <p className={muted}>Setiap siswa terikat ke satu sekolah. Pembina bisa diberi akses beberapa sekolah lewat tombol Akses sekolah. Mengunci sekolah mencabut akses pembina ke sekolah itu.</p>
+        <h2 className={title}>Sekolah</h2>
+        <p className={muted}>Setiap siswa terikat ke satu sekolah. Pilih pembina untuk tiap sekolah dari daftar di halaman Pembina; satu pembina boleh ditugaskan di beberapa sekolah. Mengunci sekolah mencabut akses pembina ke sekolah itu.</p>
         <form onSubmit={addSchool} noValidate className="mt-3 grid gap-2 md:grid-cols-[1fr_200px_auto]">
           <input aria-label="Nama sekolah" placeholder="Nama sekolah" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input aria-label="Kota" placeholder="Kota (opsional)" className={field} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
           <button className={btnPrimary}>Tambah sekolah</button>
         </form>
-        {adding === null && formError && <p role="alert" className="mt-2 text-xs font-bold text-red-strong">{formError}</p>}
+        {formError && <p role="alert" className="mt-2 text-xs font-bold text-red-strong">{formError}</p>}
         <Notice error={error} loading={loading} />
       </section>
 
-      {unassigned.length > 0 && (
-        <section className={card}>
-          <h2 className={title}>Pembina belum punya sekolah ({unassigned.length})</h2>
-          <p className={muted}>Akun ini ditolak di halaman sekolah sampai dihubungkan.</p>
-          <ul className="mt-2 divide-y divide-edge-soft dark:divide-slate-800">
-            {unassigned.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="text-sm font-extrabold text-slate-ink dark:text-slate-200">{a.display_name} <span className={muted}>@{a.username}</span></span>
-                <SchoolPicker schools={(schools ?? []).filter((s) => s.active !== false)} value="" allLabel="Pilih sekolah…" onChange={(v) => assign(a, v)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {(schools ?? []).map((s) => {
-        const mine = instructors.filter((a) => (a.school_ids ?? [a.school_id]).includes(s.id));
+        const mine = instructors.filter((a) => schoolIdsOf(a).includes(s.id));
+        const others = instructors.filter((a) => !schoolIdsOf(a).includes(s.id));
         return (
           <section key={s.id} className={card}>
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -212,61 +293,31 @@ export function SchoolsView({ instructors, run }: { instructors: Account[]; run:
                 </h3>
                 <p className={muted}>{s.city || "Kota belum diisi"} · {mine.length} pembina</p>
               </div>
-              <div className="flex gap-2">
-                <button type="button" className={btnSoft} onClick={() => { setAdding(adding === s.id ? null : s.id); setFormError(""); setPembina(NEW_INSTRUCTOR); }}>
-                  Tambah pembina
-                </button>
+              <div className="flex flex-wrap gap-2">
+                {others.length > 0 ? (
+                  <select aria-label={`Tempatkan pembina di ${s.name}`} className={`${field} md:w-56`} value="" onChange={(e) => place(s, e.target.value)}>
+                    <option value="">Tempatkan pembina…</option>
+                    {others.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.display_name} (@{a.username}){schoolIdsOf(a).length ? "" : " · belum ditempatkan"}{a.active ? "" : " · nonaktif"}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <button type="button" className={btnSoft} onClick={onGoto}>Buat pembina</button>
+                )}
                 <button type="button" className={btnSoft} onClick={() => lock(s)}>{s.active === false ? "Buka kunci" : "Kunci"}</button>
               </div>
             </div>
-            {adding === s.id && (
-              <form onSubmit={(e) => addInstructor(e, s.id)} noValidate className="mt-3 grid gap-2 md:grid-cols-3">
-                <input aria-label="Nama pembina" placeholder="Nama pembina" className={field} value={pembina.display_name} onChange={(e) => setPembina({ ...pembina, display_name: e.target.value })} />
-                <input aria-label="Username pembina" placeholder="username" autoComplete="off" className={field} value={pembina.username} onChange={(e) => setPembina({ ...pembina, username: e.target.value.toLowerCase() })} />
-                <input aria-label="Password awal pembina" type="password" autoComplete="new-password" placeholder="Password awal (min. 10)" className={field} value={pembina.password} onChange={(e) => setPembina({ ...pembina, password: e.target.value })} />
-                {formError && <p role="alert" className="md:col-span-3 text-xs font-bold text-red-strong">{formError}</p>}
-                <div className="md:col-span-3 flex justify-end gap-2">
-                  <button type="button" className={btnSoft} onClick={() => setAdding(null)}>Batal</button>
-                  <button className={btnPrimary}>Simpan pembina</button>
-                </div>
-              </form>
-            )}
             {mine.length > 0 && (
               <ul className="mt-2 divide-y divide-edge-soft dark:divide-slate-800">
                 {mine.map((a) => (
-                  <li key={a.id} className="py-2">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-sm font-semibold text-slate-ink dark:text-slate-200">
-                        {a.display_name} <span className={muted}>@{a.username}{a.active ? "" : " · nonaktif"}
-                          {(a.school_ids?.length ?? 1) > 1 ? ` · ${a.school_ids!.length} sekolah` : ""}</span>
-                      </span>
-                      <div className="flex gap-2">
-                        <button type="button" className={btnSoft} aria-expanded={access?.id === a.id}
-                          onClick={() => { setFormError(""); setAccess(access?.id === a.id ? null : { id: a.id, ids: a.school_ids ?? (a.school_id ? [a.school_id] : []) }); }}>
-                          Akses sekolah
-                        </button>
-                        <button type="button" className={btnSoft} onClick={() => toggleInstructor(a)}>{a.active ? "Nonaktifkan" : "Aktifkan"}</button>
-                      </div>
-                    </div>
-                    {access?.id === a.id && firstSchool(a) === s.id && (
-                      <fieldset className="mt-2 rounded-[14px] border-[1.5px] border-edge-soft dark:border-slate-700 p-3">
-                        <legend className="px-1 text-xs font-extrabold text-navy dark:text-white">Sekolah yang boleh dikelola {a.display_name}</legend>
-                        <div className="grid gap-1 sm:grid-cols-2">
-                          {(schools ?? []).map((o) => (
-                            <label key={o.id} className="flex items-center gap-2 text-xs font-semibold text-slate-ink dark:text-slate-200">
-                              <input type="checkbox" checked={access.ids.includes(o.id)}
-                                onChange={(e) => setAccess({ id: a.id, ids: e.target.checked ? [...access.ids, o.id] : access.ids.filter((x) => x !== o.id) })} />
-                              {o.name}{o.active === false ? " (dikunci)" : ""}
-                            </label>
-                          ))}
-                        </div>
-                        {formError && <p role="alert" className="mt-2 text-xs font-bold text-red-strong">{formError}</p>}
-                        <div className="mt-2 flex justify-end gap-2">
-                          <button type="button" className={btnSoft} onClick={() => setAccess(null)}>Batal</button>
-                          <button type="button" className={btnPrimary} onClick={saveAccess}>Simpan akses</button>
-                        </div>
-                      </fieldset>
-                    )}
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                    <span className="text-sm font-semibold text-slate-ink dark:text-slate-200">
+                      {a.display_name} <span className={muted}>@{a.username}{a.active ? "" : " · nonaktif"}
+                        {schoolIdsOf(a).length > 1 ? ` · ${schoolIdsOf(a).length} sekolah` : ""}</span>
+                    </span>
+                    <button type="button" className={btnSoft} aria-label={`Lepas ${a.display_name} dari ${s.name}`} onClick={() => release(s, a)}>Lepas</button>
                   </li>
                 ))}
               </ul>
