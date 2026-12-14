@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/app/import_modules.py": {
-    "mtime": 1796465794.4583185,
-    "seen": 1796467586.7382913,
-    "ast_hash": "7695902cf105df51c34e236e84dbd7c9",
+    "mtime": 1797219893.8234055,
+    "seen": 1797220218.7486463,
+    "ast_hash": "3b053f6d92cd7c39ba4aba44966cd07c",
     "semantic_hash": ""
   },
   "backend/app/main.py": {
@@ -558,10 +558,10 @@
     "semantic_hash": ""
   },
   "chatbot/chunk_and_embed.py": {
-    "mtime": 1793436728.43125,
-    "seen": 1796467586.738527,
-    "ast_hash": "f157c97eafa9634425f4c5d0e1d013dd",
-    "semantic_hash": "f157c97eafa9634425f4c5d0e1d013dd"
+    "mtime": 1797219609.7467341,
+    "seen": 1797220218.7559824,
+    "ast_hash": "7abf1a1a1afc1bdab2482cd9447f66e5",
+    "semantic_hash": ""
   },
   "chatbot/complete_embeddings.py": {
     "mtime": 1791288025.4024212,
@@ -570,10 +570,10 @@
     "semantic_hash": "ce41d5288e463a6feafe4d35a8035d34"
   },
   "chatbot/extract_scanned_materials.py": {
-    "mtime": 1793436728.4345956,
-    "seen": 1796467586.738533,
-    "ast_hash": "c153a092a4307f6fbc5fa4b6337922f9",
-    "semantic_hash": "c153a092a4307f6fbc5fa4b6337922f9"
+    "mtime": 1797219609.7467341,
+    "seen": 1797220218.7561576,
+    "ast_hash": "41fa0b95725cd0e7acf005ec9f5b1a1e",
+    "semantic_hash": ""
   },
   "chatbot/extract_siaga_bencana.py": {
     "mtime": 1791288025.9188132,
@@ -1137,6 +1137,54 @@
     "mtime": 1796635379.397033,
     "seen": 1796636305.5693302,
     "ast_hash": "f1215b8596b27e380d5f20c434c8a329",
+    "semantic_hash": ""
+  },
+  "backend/tests/services/test_import_book.py": {
+    "mtime": 1797219935.8641493,
+    "seen": 1797220218.7549791,
+    "ast_hash": "9f033ac8a865729840aaef44ee535707",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/eval_chatbot.py": {
+    "mtime": 1797174575.1478949,
+    "seen": 1797220218.7561395,
+    "ast_hash": "77cd00d0bf837913e821a68738b610a4",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/eval_chatbot_v2.py": {
+    "mtime": 1797174776.285813,
+    "seen": 1797220218.7561429,
+    "ast_hash": "e65d4305763e1965f977c68f9d0b6eab",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/eval_judged_v2.json": {
+    "mtime": 1797175478.5613217,
+    "seen": 1797220218.7561462,
+    "ast_hash": "09a8c4d0e101a4f0ad81a05a4ccbfc25",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/eval_out.json": {
+    "mtime": 1797174575.156587,
+    "seen": 1797220218.7561483,
+    "ast_hash": "eaca0640af26f2e03a87a7ce2b7d1241",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/eval_out_v2.json": {
+    "mtime": 1797175383.7292137,
+    "seen": 1797220218.7561502,
+    "ast_hash": "00c44c00c3f7b1cf9aa9c3112db49c45",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/judge_v2.py": {
+    "mtime": 1797175478.407918,
+    "seen": 1797220218.7561524,
+    "ast_hash": "0c9e95e6fed2cb191c16b0867611cab7",
+    "semantic_hash": ""
+  },
+  "chatbot/evaluasi/questions_v2.json": {
+    "mtime": 1797174769.037501,
+    "seen": 1797220218.7561543,
+    "ast_hash": "ff5e4fb4c7690229ae61c0004f47c09e",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

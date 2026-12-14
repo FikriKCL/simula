@@ -66,6 +66,9 @@ DOCUMENTS = [
      "title": "PANDUAN FASILITATOR AYO SIAGA BENCANA (PMR MADYA)"},
     {"pdf": "Panduan Fasilitator Ayo Siaga Bencana WIra.pdf", "output": "18_fasilitator_ayo_siaga_bencana_wira.md",
      "title": "PANDUAN FASILITATOR AYO SIAGA BENCANA (PMR WIRA)"},
+    # Buku peserta RSPS: sebagian teks berupa gambar/kurva (tabel IMT, 4 dimensi sehat)
+    {"pdf": "Buku PMI - Remaja Sehat Peduli Sesama (PMR).pdf", "output": "19_remaja_sehat_peduli_sesama.md",
+     "title": "BUKU REMAJA SEHAT PEDULI SESAMA: KEBERSIHAN DAN KESEHATAN UNTUK PMR"},
 ]
 
 PROMPT = (
