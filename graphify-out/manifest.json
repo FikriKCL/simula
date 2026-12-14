@@ -228,9 +228,9 @@
     "semantic_hash": "6d5bec33721dd0b9014d91942a4c25d1"
   },
   "backend/app/schemas/auth.py": {
-    "mtime": 1796633133.0846725,
-    "seen": 1796634166.8370194,
-    "ast_hash": "e57d910e4351c281287ed07c4803afc3",
+    "mtime": 1797221473.4412327,
+    "seen": 1797221638.4931214,
+    "ast_hash": "bc60c86c3882a578abebacb45a2e91aa",
     "semantic_hash": ""
   },
   "backend/app/schemas/badge.py": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/auth_service.py": {
-    "mtime": 1796635654.0897884,
-    "seen": 1796636305.5359342,
-    "ast_hash": "ad7a0e6af90cf4056f5c4912cddc198f",
+    "mtime": 1797221465.19363,
+    "seen": 1797221638.4944906,
+    "ast_hash": "23a194e3971347fae35c5a2fad378729",
     "semantic_hash": ""
   },
   "backend/app/services/badge_service.py": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_registration.py": {
-    "mtime": 1796633143.7721019,
-    "seen": 1796634166.8405817,
-    "ast_hash": "43fbca554048c6b9e20f7b932db51583",
+    "mtime": 1797221490.6942735,
+    "seen": 1797221638.4978194,
+    "ast_hash": "e06f772c1f856bcbba00aef18ea566ee",
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_workflows.py": {
@@ -774,9 +774,9 @@
     "semantic_hash": "34d4e98176cad7188f5cd1e0de1ea88a"
   },
   "frontend/app/login/page.tsx": {
-    "mtime": 1796465794.5532236,
-    "seen": 1796467586.738667,
-    "ast_hash": "c458f127de1a1312e237d417c8a12f9c",
+    "mtime": 1797221456.0087688,
+    "seen": 1797221638.5051184,
+    "ast_hash": "e5c4b73696703e5011ca9620a5a6fc5f",
     "semantic_hash": ""
   },
   "frontend/app/materi/[id]/page.tsx": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "frontend/components/AuthGate.tsx": {
-    "mtime": 1796635379.5225022,
-    "seen": 1796636305.566728,
-    "ast_hash": "ed1f1364facebec07ed5b3d0fe7070cb",
+    "mtime": 1797221456.0127847,
+    "seen": 1797221638.505989,
+    "ast_hash": "f5013d73ae5e11e4549de598f1ee4a9b",
     "semantic_hash": ""
   },
   "frontend/components/ChatNavButton.tsx": {
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "frontend/components/RightPanel.tsx": {
-    "mtime": 1796465794.5715847,
-    "seen": 1796467586.7387323,
-    "ast_hash": "f1cf18d28a475c05a8387111d48ee1f3",
+    "mtime": 1797221456.0117745,
+    "seen": 1797221638.507909,
+    "ast_hash": "1048931256922d4b42a3d307684c0e1c",
     "semantic_hash": ""
   },
   "frontend/components/Sidebar.tsx": {
@@ -930,9 +930,9 @@
     "semantic_hash": "6c4307ffa009658f5c97f5629094c0c2"
   },
   "frontend/lib/api.ts": {
-    "mtime": 1796465794.5715847,
-    "seen": 1796467586.7387478,
-    "ast_hash": "5f594ab28b90e58edb4aa7375ccf7132",
+    "mtime": 1797221456.009777,
+    "seen": 1797221638.5085917,
+    "ast_hash": "56e8b62c21a22728274407c3f1e779fd",
     "semantic_hash": ""
   },
   "frontend/lib/chat/constants.ts": {
@@ -1185,6 +1185,18 @@
     "mtime": 1797174769.037501,
     "seen": 1797220218.7561543,
     "ast_hash": "ff5e4fb4c7690229ae61c0004f47c09e",
+    "semantic_hash": ""
+  },
+  "frontend/app/admin/login/page.tsx": {
+    "mtime": 1797221456.0087688,
+    "seen": 1797221638.5026498,
+    "ast_hash": "5d2e17b2bdacc0e028267c2aab6cdace",
+    "semantic_hash": ""
+  },
+  "frontend/components/LoginScreen.tsx": {
+    "mtime": 1797221456.0076485,
+    "seen": 1797221638.506977,
+    "ast_hash": "b8ce1378067e9fb847e5ccb8940f83de",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

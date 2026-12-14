@@ -140,9 +140,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(SERVER_MESSAGE, response.status);
   }
 }
+/** Halaman masuk sesuai area: admin/pembina punya halaman masuk sendiri. */
+export const loginPath = (pathname: string) => (/^\/admin(\/|$)/.test(pathname) ? "/admin/login" : "/login");
 export function logout() {
   sessionStorage.removeItem("simula-token");
-  window.location.replace("/login");
+  window.location.replace(loginPath(window.location.pathname));
 }
 /** Unduh file dari API (dengan token login) dan simpan dengan nama `filename`. */
 export async function downloadFile(path: string, filename: string) {

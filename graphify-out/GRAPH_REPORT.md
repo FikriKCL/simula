@@ -1,17 +1,17 @@
 # Graph Report - simula  (2026-12-14)
 
 ## Corpus Check
-- 197 files · ~146,731 words
+- 199 files · ~147,136 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 4, .example 1, .toml 1)
 
 ## Summary
-- 595 nodes · 957 edges · 92 communities (27 shown, 65 thin omitted)
+- 681 nodes · 1133 edges · 91 communities (24 shown, 67 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 240,202 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d21f3a74`
+- Built from commit: `4c78e88b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,14 +20,14 @@
 - MateriView.tsx
 - transactional
 - Quiz Page
-- administration.py
+- decide_certificate
 - content.py
-- post
+- administration.py
 - pdf_bytes
-- daftar/page.tsx
-- AdminPage
-- admin/page.tsx
+- LoginScreen.tsx
 - TieredViews.tsx
+- admin/page.tsx
+- RightPanel.tsx
 - AI Chatbot RAG & Guardrail
 - belajar/[id]/page.tsx
 - chunk_and_embed.py
@@ -36,39 +36,38 @@
 - test_certificate_approval.py
 - materi/page.tsx
 - import_modules.py
-- AuthGate.tsx
-- backend-types.ts
-- CertificatesView
-- approve_many
-- StudentsView
+- profil/page.tsx
+- api.ts
+- certificate_template.py
+- auth.py
+- certificates
 - test_admin_tools.py
 - ApiState
-- CertificateTemplate
 - MateriView
 
 ## God Nodes (most connected - your core abstractions)
-1. `StudentsView()` - 13 edges
-2. `ApiState()` - 13 edges
-3. `useApiData()` - 13 edges
-4. `SchoolsView()` - 12 edges
-5. `AdminPage()` - 12 edges
-6. `QuizPage()` - 12 edges
-7. `CertificatesView()` - 11 edges
-8. `import_topic()` - 10 edges
-9. `PasswordForm()` - 8 edges
-10. `build_chunks()` - 8 edges
+1. `api()` - 18 edges
+2. `RightPanel()` - 14 edges
+3. `errorMessage()` - 14 edges
+4. `StudentsView()` - 13 edges
+5. `ApiState()` - 13 edges
+6. `useApiData()` - 13 edges
+7. `SchoolsView()` - 12 edges
+8. `AdminPage()` - 12 edges
+9. `QuizPage()` - 12 edges
+10. `LoginScreen()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `AdminPage()` --calls--> `StudentsView()`  [EXTRACTED]
-  frontend/app/admin/page.tsx → frontend/app/admin/components/TieredViews.tsx
-- `AdminPage()` --calls--> `remove()`  [EXTRACTED]
-  frontend/app/admin/page.tsx → frontend/app/admin/components/TieredViews.tsx
-- `AdminPage()` --calls--> `CertificatesView()`  [EXTRACTED]
-  frontend/app/admin/page.tsx → frontend/app/admin/components/TieredViews.tsx
-- `download()` --calls--> `downloadable()`  [EXTRACTED]
-  backend/app/api/v1/content.py → backend/app/services/certificate_service.py
-- `decide_certificate()` --calls--> `decide()`  [EXTRACTED]
-  backend/app/api/v1/administration.py → backend/app/services/certificate_service.py
+- `AdminLoginPage()` --calls--> `LoginScreen()`  [EXTRACTED]
+  frontend/app/admin/login/page.tsx → frontend/components/LoginScreen.tsx
+- `LoginPage()` --calls--> `LoginScreen()`  [EXTRACTED]
+  frontend/app/login/page.tsx → frontend/components/LoginScreen.tsx
+- `LoginScreen()` --calls--> `api()`  [EXTRACTED]
+  frontend/components/LoginScreen.tsx → frontend/lib/api.ts
+- `LoginScreen()` --calls--> `isStaff()`  [EXTRACTED]
+  frontend/components/LoginScreen.tsx → frontend/lib/api.ts
+- `submit()` --calls--> `errorMessage()`  [EXTRACTED]
+  frontend/components/LoginScreen.tsx → frontend/lib/api.ts
 
 ## Import Cycles
 - None detected.
@@ -76,51 +75,47 @@
 ## Hyperedges (group relationships)
 - **RAG knowledge base pipeline** — readme_rag_chatbot, readme_chunk_and_embed_pipeline, readme_knowledge_base, readme_pgvector_seed, readme_guardrail_layers [EXTRACTED 1.00]
 
-## Communities (92 total, 65 thin omitted)
+## Communities (91 total, 67 thin omitted)
 
 ### Community 4 - "certificate_service.py"
-Cohesion: 0.15
-Nodes (6): certificates(), decide(), downloadable(), owned(), queue(), _review()
+Cohesion: 0.18
+Nodes (6): approve_many(), certificates(), decide(), downloadable(), owned(), _review()
 
 ### Community 5 - "MateriView.tsx"
 Cohesion: 0.07
 Nodes (4): CATEGORIES, MaterialTabFilter, MateriViewProps, TYPE_LABEL
 
 ### Community 6 - "transactional"
-Cohesion: 0.24
-Nodes (7): certificate_template_settings(), create_material(), edit_material(), create_material(), delete_material(), edit_material(), editable_admin_module()
+Cohesion: 0.16
+Nodes (11): certificate_template_delete(), certificate_template_settings(), create_material(), delete_material(), delete_module(), edit_material(), create_material(), delete_material() (+3 more)
 
 ### Community 8 - "Quiz Page"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (28): Answer, AnswerArea(), AreaProps, backendType, Check, Chip(), correctLabel(), ImageGrid() (+20 more)
 
-### Community 9 - "administration.py"
-Cohesion: 0.19
-Nodes (6): certificate_template_delete(), decide_certificate(), decision(), delete_material(), delete_module(), delete_module()
-
 ### Community 10 - "content.py"
-Cohesion: 0.06
-Nodes (24): bank(), catalogue(), certificates(), check_answer(), completed(), detail(), material_create(), material_delete() (+16 more)
+Cohesion: 0.07
+Nodes (24): bank(), catalogue(), certificates(), check_answer(), completed(), detail(), download(), material_create() (+16 more)
 
-### Community 13 - "post"
-Cohesion: 0.29
-Nodes (6): certificate_template_upload(), publish_module(), unpublish_module(), upload_image(), publish_module(), unpublish_module()
+### Community 13 - "administration.py"
+Cohesion: 0.15
+Nodes (7): approve_certificates(), certificate_template_upload(), publish_module(), unpublish_module(), upload_image(), publish_module(), unpublish_module()
 
 ### Community 14 - "pdf_bytes"
 Cohesion: 0.22
-Nodes (6): certificate_pdf(), certificate_template_preview(), download(), approver_name(), pdf_bytes(), review_pdf()
+Nodes (5): certificate_pdf(), certificate_template_preview(), approver_name(), pdf_bytes(), review_pdf()
 
-### Community 15 - "daftar/page.tsx"
-Cohesion: 0.25
-Nodes (5): Cloud(), EyeIcon(), HeroPanel(), RegisterPage(), Sparkle()
+### Community 15 - "LoginScreen.tsx"
+Cohesion: 0.12
+Nodes (18): AdminLoginPage(), Cloud(), EyeIcon(), HeroPanel(), RegisterPage(), Sparkle(), LoginPage(), Cloud() (+10 more)
 
-### Community 19 - "AdminPage"
-Cohesion: 0.15
-Nodes (8): ReportsView(), exportExcel(), SchoolPicker(), SchoolsView(), today(), useApi(), useSchools(), AdminPage()
+### Community 19 - "TieredViews.tsx"
+Cohesion: 0.05
+Nodes (47): Account, AdminTab, BankQuestion, ContentTree, Lesson, Material, Member, Module (+39 more)
 
-### Community 23 - "TieredViews.tsx"
-Cohesion: 0.11
-Nodes (9): Credential, NEW_INSTRUCTOR, QueueItem, SchoolSummary, STATUS_LABEL, STATUS_STYLE, Summary, TemplateInfo (+1 more)
+### Community 23 - "RightPanel.tsx"
+Cohesion: 0.09
+Nodes (18): Account, Bounds, clamp(), getInitials(), MobileAccountMenu(), PIKO_TIPS, ProfileChip(), readStoredHeight() (+10 more)
 
 ### Community 25 - "AI Chatbot RAG & Guardrail"
 Cohesion: 0.28
@@ -128,11 +123,11 @@ Nodes (8): Knowledge Base Build Pipeline (extract_text, OCR scanned, chunk_and_e
 
 ### Community 42 - "belajar/[id]/page.tsx"
 Cohesion: 0.13
-Nodes (5): kindStyle, ModulePage(), Quiz, QuizCard(), Step()
+Nodes (8): kindStyle, ModulePage(), Quiz, QuizCard(), Step(), assetUrl(), MaterialCard, ModuleDetail
 
 ### Community 46 - "chunk_and_embed.py"
-Cohesion: 0.05
-Nodes (29): _dir(), image_path(), info(), _pdf_to_png(), remove(), save_image(), save_settings(), settings() (+21 more)
+Cohesion: 0.08
+Nodes (19): build_chunks(), clean_heading(), embed_hash(), embedding_text(), heuristic_level(), is_front_matter(), is_garbage(), is_likely_heading() (+11 more)
 
 ### Community 53 - "Root Package"
 Cohesion: 0.67
@@ -151,36 +146,28 @@ Cohesion: 0.08
 Nodes (12): actStyle, artByKey, badge, Item, Kind, Sort, sortOptions, Tab (+4 more)
 
 ### Community 75 - "import_modules.py"
-Cohesion: 0.09
-Nodes (18): clean_text(), ensure_level(), ensure_quizzes(), import_all(), import_book(), import_topic(), imported(), lesson_intro() (+10 more)
+Cohesion: 0.07
+Nodes (22): clean_text(), ensure_level(), ensure_quizzes(), import_all(), import_book(), import_topic(), imported(), lesson_intro() (+14 more)
 
-### Community 77 - "AuthGate.tsx"
-Cohesion: 0.18
-Nodes (4): AuthGate(), GateShell(), PasswordForm(), nextConfig
+### Community 77 - "api.ts"
+Cohesion: 0.11
+Nodes (25): AuthGate(), GateShell(), PasswordForm(), handleLogout(), api(), API_URL, ApiError, downloadCertificate() (+17 more)
 
-### Community 78 - "backend-types.ts"
+### Community 78 - "certificate_template.py"
 Cohesion: 0.15
-Nodes (12): Account, AdminTab, BankQuestion, ContentTree, Lesson, Material, Member, Module (+4 more)
+Nodes (10): _dir(), image_path(), info(), _pdf_to_png(), remove(), save_image(), save_settings(), settings() (+2 more)
 
-### Community 79 - "CertificatesView"
-Cohesion: 0.70
-Nodes (5): CertificatesView(), act(), approve(), reapprove(), reject()
-
-### Community 81 - "StudentsView"
-Cohesion: 0.43
-Nodes (8): Credentials(), StudentsView(), act(), addStudent(), decide(), importFile(), reset(), toggle()
+### Community 80 - "auth.py"
+Cohesion: 0.27
+Nodes (3): Login, Register, TokenOut
 
 ### Community 82 - "test_admin_tools.py"
 Cohesion: 0.43
 Nodes (4): _module(), test_delete_level_only_when_draft_and_unused(), test_material_with_student_progress_cannot_be_deleted(), test_workspace_lists_archived_questions_and_admins()
 
 ### Community 86 - "ApiState"
-Cohesion: 0.12
-Nodes (11): embed(), MaterialPage(), PageReader(), MateriPage(), toItem(), ProfilPage(), ApiState(), useApiData() (+3 more)
-
-### Community 87 - "CertificateTemplate"
-Cohesion: 0.60
-Nodes (5): CertificateTemplate(), act(), remove(), upload(), Notice()
+Cohesion: 0.11
+Nodes (12): embed(), MaterialPage(), PageReader(), MateriPage(), toItem(), ProfilPage(), ApiState(), useApiData() (+4 more)
 
 ### Community 91 - "MateriView"
 Cohesion: 0.67
@@ -188,23 +175,23 @@ Nodes (3): categoryName(), MateriView(), tabOf()
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `Docker Compose setup (db pgvector, migrate, api)`, `Backend .env configuration (JWT_SECRET, ADMIN_PASSWORD, GEMINI_API_KEY)`, `SIMULA - Sistem Pembelajaran PMR Mula`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 280 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **65 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 307 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **67 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ApiState()` connect `ApiState` to `Quiz Page`, `belajar/[id]/page.tsx`, `materi/page.tsx`, `profil/page.tsx`, `AdminPage`, `admin/page.tsx`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `errorMessage()` connect `LoginScreen.tsx` to `MateriView.tsx`, `Quiz Page`, `belajar/[id]/page.tsx`, `profil/page.tsx`, `api.ts`, `TieredViews.tsx`, `admin/page.tsx`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **What connects `Docker Compose setup (db pgvector, migrate, api)`, `Backend .env configuration (JWT_SECRET, ADMIN_PASSWORD, GEMINI_API_KEY)`, `SIMULA - Sistem Pembelajaran PMR Mula` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MateriView.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
-- **Why does `StudentsView()` connect `StudentsView` to `AdminPage`, `admin/page.tsx`, `CertificateTemplate`, `TieredViews.tsx`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `api()` connect `api.ts` to `Quiz Page`, `belajar/[id]/page.tsx`, `profil/page.tsx`, `LoginScreen.tsx`, `TieredViews.tsx`, `admin/page.tsx`, `RightPanel.tsx`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `Quiz Page` be split into smaller, more focused modules?**
-  _Cohesion score 0.07926829268292683 - nodes in this community are weakly interconnected._
-- **Why does `SchoolsView()` connect `AdminPage` to `admin/page.tsx`, `CertificateTemplate`, `TieredViews.tsx`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+  _Cohesion score 0.08819345661450925 - nodes in this community are weakly interconnected._
+- **Why does `ApiState()` connect `ApiState` to `Quiz Page`, `belajar/[id]/page.tsx`, `materi/page.tsx`, `profil/page.tsx`, `api.ts`, `TieredViews.tsx`, `admin/page.tsx`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Should `content.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06183574879227053 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07317073170731707 - nodes in this community are weakly interconnected._

@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { api, isStaff, refreshSession } from "@/lib/api";
+import { api, isStaff, loginPath, refreshSession } from "@/lib/api";
 import { LoadingScreen } from "./Loading";
 import { PikoMascot } from "./PikoMascot";
 import { PasswordForm } from "./PasswordForm";
@@ -45,7 +45,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, []);
   const protectedPage =
-    /^\/(dashboard|materi|profil|belajar|kuis|admin)(\/|$)/.test(pathname);
+    pathname !== "/admin/login" && /^\/(dashboard|materi|profil|belajar|kuis|admin)(\/|$)/.test(pathname);
   if (!protectedPage) return children;
   if (state === "loading")
     return (
@@ -83,7 +83,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
         <Link
           className="inline-flex w-full items-center justify-center rounded-xl border-2 border-line bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
-          href={`/login?next=${encodeURIComponent(pathname)}`}
+          href={`${loginPath(pathname)}?next=${encodeURIComponent(pathname)}`}
         >
           Buka halaman masuk
         </Link>

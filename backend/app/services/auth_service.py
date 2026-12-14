@@ -42,6 +42,11 @@ def login(data, db):
         assigned, active = instructor_school_ids(db, user)
         if assigned and not active:
             raise ServiceError(403, "Akses sekolah ini sedang dikunci. Hubungi Admin Pusat.")
+    staff = user.role in ("ADMIN", "INSTRUCTOR")
+    if data.portal == "admin" and not staff:
+        raise ServiceError(403, "Ini halaman masuk Admin Pusat dan pembina. Peserta masuk lewat halaman Masuk peserta.")
+    if data.portal == "peserta" and staff:
+        raise ServiceError(403, "Akun admin atau pembina masuk lewat halaman Masuk Admin.")
     return token_out(user.id)
 
 

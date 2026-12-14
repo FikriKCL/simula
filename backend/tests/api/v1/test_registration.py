@@ -91,3 +91,21 @@ def test_user_changes_own_password(client):
     assert client.post(P + "/users/me/password", headers=h, json={"current_password": form["password"], "new_password": "pendek"}).status_code == 422
     assert client.post(P + "/users/me/password", headers=h, json={"current_password": form["password"], "new_password": "password-baru-123"}).status_code == 200
     assert client.post(P + "/auth/login", json={"username": "ganti@example.org", "password": "password-baru-123"}).status_code == 200
+
+
+def test_login_portal_separates_students_and_staff(client, auth):
+    auth("admin")  # pastikan akun admin uji ada
+    body = {"username": "admin", "password": "secure-password-123"}
+    r = client.post(P + "/auth/login", json=body | {"portal": "peserta"})
+    assert r.status_code == 403 and "Masuk Admin" in r.json()["detail"]
+    assert client.post(P + "/auth/login", json=body | {"portal": "admin"}).status_code == 200
+    assert client.post(P + "/auth/login", json=body).status_code == 200  # tanpa portal tetap bisa (API)
+    made = client.post(P + "/school/students", headers=auth("admin"),
+                       json={"display_name": "Peserta Portal", "school_id": 1}).json()
+    student = {"username": made["username"], "password": made["temporary_password"]}
+    assert client.post(P + "/auth/login", json=student | {"portal": "peserta"}).status_code == 200
+    r = client.post(P + "/auth/login", json=student | {"portal": "admin"})
+    assert r.status_code == 403 and "Peserta masuk" in r.json()["detail"]
+    # Password salah tetap 401: portal tidak membocorkan peran akun.
+    assert client.post(P + "/auth/login", json=student | {"password": "salah-sekali-123", "portal": "admin"}).status_code == 401
+    assert client.post(P + "/auth/login", json=body | {"portal": "guru"}).status_code == 422
