@@ -483,13 +483,14 @@ function CertificateTemplate({ notify }: { notify: (m: string) => void }) {
     <section className={card}>
       <h2 className={title}>Template sertifikat</h2>
       <p className={muted}>
-        Unggah desain sertifikat mendatar (PNG/JPG/WebP, mis. A4 3508×2480 piksel) dengan ruang kosong untuk nama.
-        Nama akun siswa ditulis otomatis; kode verifikasi kecil selalu dicetak di tepi bawah.
+        Unggah desain sertifikat mendatar (PDF halaman pertama, atau gambar PNG/JPG/WebP mis. A4 3508×2480 piksel) dengan ruang
+        kosong untuk nama. File Word disimpan sebagai PDF dulu. Nama akun siswa ditulis otomatis; kode verifikasi kecil selalu
+        dicetak di tepi bawah. Template bisa diganti kapan saja; tanpa template dipakai desain bawaan SIMULA.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <label className={`${btnSoft} relative`}>
           {data?.template ? "Ganti template" : "Unggah template"}
-          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
+          <input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.docx" disabled={busy}
             className="absolute inset-0 opacity-0 cursor-pointer" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
         </label>
         <button type="button" className={btnSoft} disabled={busy}
@@ -581,11 +582,18 @@ export function CertificatesView({ schools, notify }: { schools: School[]; notif
     act(() => api("/admin/certificates/approve", { method: "POST", body: JSON.stringify({ ids }) }), `${ids.length} sertifikat disetujui.`);
   }
 
+  // Setujui ulang sertifikat yang pernah ditolak (persetujuan massal hanya untuk yang menunggu).
+  function reapprove(c: QueueItem) {
+    if (!window.confirm(`Setujui sertifikat ${c.display_name} yang sebelumnya ditolak?`)) return;
+    act(() => api(`/admin/certificates/${c.id}`, { method: "PATCH", body: JSON.stringify({ status: "APPROVED" }) }), "Sertifikat disetujui.");
+  }
+
   function reject(c: QueueItem) {
-    const note = window.prompt(`Alasan menolak sertifikat ${c.display_name} (akan dilihat siswa):`, c.note ?? "");
+    const revoke = c.status === "APPROVED";
+    const note = window.prompt(`Alasan ${revoke ? "mencabut" : "menolak"} sertifikat ${c.display_name} (akan dilihat siswa):`, c.note ?? "");
     if (note === null) return;
-    if (!note.trim()) return setMessage("Alasan penolakan wajib diisi.");
-    act(() => api(`/admin/certificates/${c.id}`, { method: "PATCH", body: JSON.stringify({ status: "REJECTED", note: note.trim() }) }), "Sertifikat ditolak.");
+    if (!note.trim()) return setMessage(`Alasan ${revoke ? "pencabutan" : "penolakan"} wajib diisi.`);
+    act(() => api(`/admin/certificates/${c.id}`, { method: "PATCH", body: JSON.stringify({ status: "REJECTED", note: note.trim() }) }), revoke ? "Sertifikat dicabut." : "Sertifikat ditolak.");
   }
 
   const reset = (fn: () => void) => { fn(); setOffset(0); setSelected([]); };
@@ -639,8 +647,11 @@ export function CertificatesView({ schools, notify }: { schools: School[]; notif
               </span>
             </label>
             <div className="flex gap-2">
-              {c.status !== "APPROVED" && <button type="button" className={btnPrimary} disabled={busy} onClick={() => approve([c.id])}>Setujui</button>}
-              {c.status !== "REJECTED" && <button type="button" className={btnSoft} disabled={busy} onClick={() => reject(c)}>Tolak</button>}
+              <button type="button" className={btnSoft} disabled={busy} aria-label={`Unduh PDF sertifikat ${c.display_name}`}
+                onClick={() => act(() => downloadFile(`/admin/certificates/${c.id}/pdf`, `${c.code}.pdf`), "PDF sertifikat diunduh.")}>Unduh PDF</button>
+              {c.status === "PENDING" && <button type="button" className={btnPrimary} disabled={busy} onClick={() => approve([c.id])}>Setujui</button>}
+              {c.status === "REJECTED" && <button type="button" className={btnPrimary} disabled={busy} onClick={() => reapprove(c)}>Setujui</button>}
+              {c.status !== "REJECTED" && <button type="button" className={btnSoft} disabled={busy} onClick={() => reject(c)}>{c.status === "APPROVED" ? "Cabut" : "Tolak"}</button>}
             </div>
           </li>
         ))}

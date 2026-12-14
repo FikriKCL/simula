@@ -34,3 +34,23 @@ def test_template_upload_settings_preview_and_reset(client, auth, tmp_path, monk
     assert client.delete(P + "/admin/certificate-template", headers=admin).json()["template"] is False
     # Tanpa template kembali ke desain bawaan.
     assert client.get(P + "/admin/certificate-template/preview", headers=admin).content.startswith(b"%PDF-")
+
+
+def test_template_accepts_pdf_and_explains_word(client, auth, tmp_path, monkeypatch):
+    import pymupdf
+
+    monkeypatch.setattr("app.services.certificate_template.upload_root", lambda: tmp_path)
+    admin = auth("admin")
+    doc = pymupdf.open()
+    doc.new_page(width=842, height=595).insert_text((72, 72), "Desain sertifikat")
+    r = client.post(P + "/admin/certificate-template", headers=admin,
+                    files={"file": ("desain.pdf", doc.tobytes(), "application/pdf")})
+    assert r.status_code == 200 and r.json()["template"] is True, r.text
+    with Image.open(tmp_path / "sertifikat" / "template.png") as image:
+        assert image.width > image.height >= 2000  # dirender tajam untuk dicetak
+    broken = client.post(P + "/admin/certificate-template", headers=admin,
+                         files={"file": ("rusak.pdf", b"%PDF-1.7 rusak", "application/pdf")})
+    assert broken.status_code == 422
+    word = client.post(P + "/admin/certificate-template", headers=admin,
+                       files={"file": ("desain.docx", b"PK\x03\x04isi", "application/octet-stream")})
+    assert word.status_code == 422 and "PDF" in word.json()["detail"]

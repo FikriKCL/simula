@@ -210,7 +210,7 @@ def certificates(user=Depends(current_user), db=Depends(get_db)):
 def download(cid: int, user=Depends(current_user), db=Depends(get_db)):
     certificate = cert.downloadable(cid, user, db)
     return Response(
-        cert.pdf_bytes(certificate),
+        cert.pdf_bytes(certificate, cert.approver_name(db, certificate)),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="{certificate.code}.pdf"',

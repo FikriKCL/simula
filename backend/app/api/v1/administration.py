@@ -72,6 +72,13 @@ def certificate_template_preview():
     return Response(certificate_service.pdf_bytes(sample), media_type="application/pdf",
                     headers={"Content-Disposition": 'inline; filename="contoh-sertifikat.pdf"', "Cache-Control": "no-store"})
 
+@router.get("/certificates/{cid}/pdf")
+def certificate_pdf(cid: int, db=Depends(get_db)):
+    # Admin Pusat melihat sertifikat persis seperti yang akan diunduh siswa, sebelum menyetujui.
+    certificate, body = certificate_service.review_pdf(db, cid)
+    return Response(body, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="{certificate.code}.pdf"', "Cache-Control": "no-store"})
+
 @router.patch("/certificates/{cid}")
 def decide_certificate(cid: int, data: CertificateDecision, user=Depends(admin), db=Depends(get_db)):
     return certificate_service.decide(db, cid, data.status, data.note, user)

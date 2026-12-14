@@ -42,9 +42,29 @@ def info():
             "settings": settings()}
 
 
+def _pdf_to_png(raw):
+    """Halaman pertama PDF dirender jadi PNG (lebar ~3508 px, setara A4 300 dpi)."""
+    import pymupdf
+
+    try:
+        with pymupdf.open(stream=raw, filetype="pdf") as doc:
+            if doc.page_count < 1 or doc.needs_pass:
+                raise ValueError()
+            page = doc[0]
+            zoom = min(3508 / max(page.rect.width, page.rect.height), 6)
+            return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False).tobytes("png")
+    except (RuntimeError, ValueError):
+        raise ServiceError(422, "PDF tidak bisa dibaca. Pastikan tidak dikunci kata sandi")
+
+
 def save_image(raw):
     if len(raw) > MAX_BYTES:
         raise ServiceError(413, "Maksimal ukuran template 10 MB")
+    if raw.startswith(b"%PDF"):
+        raw = _pdf_to_png(raw)
+    elif raw.startswith(b"PK"):
+        # shortcut: Word/DOCX tidak dirender di server (butuh LibreOffice); minta diekspor ke PDF dulu.
+        raise ServiceError(422, "File Word belum didukung. Di Word pilih File > Simpan Sebagai > PDF, lalu unggah PDF-nya")
     try:
         with Image.open(BytesIO(raw)) as image:
             if image.format not in ("PNG", "JPEG", "WEBP") or image.width * image.height > 40_000_000:
@@ -55,7 +75,7 @@ def save_image(raw):
             # Simpan ulang sebagai PNG: buang metadata dan tolak berkas yang menyamar sebagai gambar.
             image.convert("RGB").save(_dir() / "template.png", "PNG")
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
-        raise ServiceError(422, "Gunakan gambar PNG, JPEG, atau WebP maksimal 40 megapiksel")
+        raise ServiceError(422, "Gunakan PDF atau gambar PNG, JPEG, WebP maksimal 40 megapiksel")
     return info()
 
 
