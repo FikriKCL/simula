@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "backend/app/bootstrap.py": {
-    "mtime": 1791158820.8042643,
-    "seen": 1796467586.738194,
-    "ast_hash": "dd395f3fa4476f5a3e695179e638e5dd",
+    "mtime": 1797523515.127918,
+    "seen": 1797523670.6901505,
+    "ast_hash": "5bbe27ed626d42cda247b518fdd391af",
     "semantic_hash": ""
   },
   "backend/app/config.py": {
@@ -1020,10 +1020,10 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1793597418.8677745,
-    "seen": 1796467586.7387967,
-    "ast_hash": "3427be3d7a799a3f493abea2ca99a749",
-    "semantic_hash": "3427be3d7a799a3f493abea2ca99a749"
+    "mtime": 1797523661.648082,
+    "seen": 1797523670.705782,
+    "ast_hash": "5c2aef4d8db7b5140536b98a8028cdf8",
+    "semantic_hash": ""
   },
   "backend/README.md": {
     "mtime": 1796465794.4402463,
@@ -1197,6 +1197,1488 @@
     "mtime": 1797221456.0076485,
     "seen": 1797221638.506977,
     "ast_hash": "b8ce1378067e9fb847e5ccb8940f83de",
+    "semantic_hash": ""
+  },
+  "setup-lokal.ps1": {
+    "mtime": 1797523531.6540098,
+    "seen": 1797523670.705694,
+    "ast_hash": "395916e266aa792d224111d91be0c972",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/e3c3185960de4f7aba8c5a1e771abb5e.webp": {
+    "mtime": 1795404969.0,
+    "seen": 1797523670.7063117,
+    "ast_hash": "5df61bca695e2d374b6b7c14c93a1966",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/001.jpg": {
+    "mtime": 1795356861.0,
+    "seen": 1797523670.7063134,
+    "ast_hash": "77ba06547c7df75a1703fb48b7ac67f0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/002.jpg": {
+    "mtime": 1795356861.0,
+    "seen": 1797523670.7063148,
+    "ast_hash": "4e8e15ae63e63b4fccfd21b05e118c13",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/003.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063158,
+    "ast_hash": "e1a2dea06111b0b9d8991f8ed4cce60e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/004.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063167,
+    "ast_hash": "07d5b7b3b12abfd11caaef9f502319a9",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/005.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063181,
+    "ast_hash": "ac5a8a1a46fbaed00a4a62a53dc45827",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/006.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063196,
+    "ast_hash": "ecfda4db7a7e2da18daf6d960d549724",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/007.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063212,
+    "ast_hash": "22067397f0768a9568f042eb0ccff37c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/008.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063227,
+    "ast_hash": "04e93ea6b48b35db5236974718190d78",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/009.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063236,
+    "ast_hash": "d576f05dfba6c03d8b2ae4ee58f23bfb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/010.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.706325,
+    "ast_hash": "2c1c606fa59e056a92fecc5b3d16ec7d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/011.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.706326,
+    "ast_hash": "332a046bba23865a09772c737eb997b7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/012.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063267,
+    "ast_hash": "5a313f8626c2c0e20818689392fc0cdf",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/013.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.706328,
+    "ast_hash": "3bc09839694cd1f3cc9e4691cd4ba99e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/014.jpg": {
+    "mtime": 1795356862.0,
+    "seen": 1797523670.7063289,
+    "ast_hash": "789ab69924e53438af22559a92331f5a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/015.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063298,
+    "ast_hash": "03c7a0cbd80eab354721478d7bd99009",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/016.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063308,
+    "ast_hash": "00d4139fb0c6d8a046b3deec52650ca4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/017.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.706332,
+    "ast_hash": "b62f70df6d4d197f7a1e774d3db02efa",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/018.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063327,
+    "ast_hash": "35d4ae63fe2259adf0c8fd2774bf970f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/019.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063336,
+    "ast_hash": "db2cb5a21e44e32d6408fc6e573b957a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/020.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063348,
+    "ast_hash": "45dc02048a63258678841fd53729680a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/021.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063355,
+    "ast_hash": "3a62d35662a116619a8f42be396034db",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/022.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063367,
+    "ast_hash": "3d64611efac13395c7741bafa3fd64fb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/023.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063377,
+    "ast_hash": "93ddbe2cb220f1a21db08ea67c591a5e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/024.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.706339,
+    "ast_hash": "5b98d22febe91d8c604ab4970c0428a5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/025.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063396,
+    "ast_hash": "7b20425a2327824181f49404c4bdc0e4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/026.jpg": {
+    "mtime": 1795356863.0,
+    "seen": 1797523670.7063403,
+    "ast_hash": "2b5c8831ab9b9b5d2e2f86e8a53ea04a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/027.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063413,
+    "ast_hash": "cc3682931db3153b9102a16677f52c8d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/028.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063425,
+    "ast_hash": "c46de46fc54dd9daa178646bcc6feb28",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/029.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063434,
+    "ast_hash": "4013d2032c9082f9429a05b3d179b570",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/030.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063444,
+    "ast_hash": "e70509f6d290002e237c9fb3a6fb710b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/031.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063453,
+    "ast_hash": "08044ae3ec5fd27fa3327b9bb91b1f88",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/032.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063463,
+    "ast_hash": "57ff4d3fb55391a9afb11857130ed1a6",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/033.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063475,
+    "ast_hash": "69134d473a19479a1b7b7538cf49820d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/034.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063487,
+    "ast_hash": "2a37e0eaa674bb679965a9b380c9c51e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/035.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063496,
+    "ast_hash": "293b2f25f50f2532f10b0f64c4d207a1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/036.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063508,
+    "ast_hash": "a2f4cd94b8ba53e47126d35ff7bab244",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/037.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063518,
+    "ast_hash": "b3b5faf012fac85bb3360e2d1ba55ad7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/038.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.706353,
+    "ast_hash": "efcbbc8a15abe81b751aafe8443c2c86",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/039.jpg": {
+    "mtime": 1795356864.0,
+    "seen": 1797523670.7063537,
+    "ast_hash": "968d8cc2b508a10580a7c90ca6a46d58",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/040.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063544,
+    "ast_hash": "80caf3c4157e9f7f17703d3cc00e44b7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/041.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063556,
+    "ast_hash": "2631e475f08457bcdc4dcfc825aa3009",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/042.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063565,
+    "ast_hash": "bc384f9370cda95780d514af7b517dfe",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/043.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063575,
+    "ast_hash": "5d005e792c1954f71856b66e1aa41fb8",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/044.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063582,
+    "ast_hash": "65d365cd03eaf618fd373e5199927a6c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/045.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063591,
+    "ast_hash": "0641a636016039eeed228c32362cf2ba",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/046.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.70636,
+    "ast_hash": "470eff8bac171b6ad2a11dabfc47c255",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/buku-materi/047.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063608,
+    "ast_hash": "727f7b28f99d598cc09b2d4e558d325a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-abrasi/001.jpg": {
+    "mtime": 1795356865.0,
+    "seen": 1797523670.7063618,
+    "ast_hash": "04534950360f9d6b819739181d0dc214",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-abrasi/002.jpg": {
+    "mtime": 1795356866.0,
+    "seen": 1797523670.706363,
+    "ast_hash": "0d688c03e733d5ae463aa181fa86b458",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-abrasi/003.jpg": {
+    "mtime": 1795356866.0,
+    "seen": 1797523670.706364,
+    "ast_hash": "d10cf07441a4972ce07424cd197204ee",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-angin-topan/001.jpg": {
+    "mtime": 1795356866.0,
+    "seen": 1797523670.7063649,
+    "ast_hash": "5255df9e7380de8bda52c1685b3d2334",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-angin-topan/002.jpg": {
+    "mtime": 1795356867.0,
+    "seen": 1797523670.7063656,
+    "ast_hash": "c5885306e493cb84b2c3ce43e9222cfa",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-angin-topan/003.jpg": {
+    "mtime": 1795356867.0,
+    "seen": 1797523670.7063668,
+    "ast_hash": "99bbfe0ed2bda952615cefe09abd4103",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-banjir/001.jpg": {
+    "mtime": 1795356867.0,
+    "seen": 1797523670.7063675,
+    "ast_hash": "2a2027f68813800a92290aed13948817",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-banjir/002.jpg": {
+    "mtime": 1795356867.0,
+    "seen": 1797523670.706369,
+    "ast_hash": "4cb224722728a048012fa346bb6fccbb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-banjir/003.jpg": {
+    "mtime": 1795356868.0,
+    "seen": 1797523670.7063699,
+    "ast_hash": "ce1e03849a29fcca9ad3b6e6f45a5e80",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gempa/001.jpg": {
+    "mtime": 1795356868.0,
+    "seen": 1797523670.706371,
+    "ast_hash": "2237fdffb8b7c91545a3183917355b5b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gempa/002.jpg": {
+    "mtime": 1795356868.0,
+    "seen": 1797523670.706372,
+    "ast_hash": "be38fa2fe87e629e67debf50f78fb07f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gempa/003.jpg": {
+    "mtime": 1795356869.0,
+    "seen": 1797523670.7063732,
+    "ast_hash": "c03a373128f662f24c812f59e3e45f7b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gempa/004.jpg": {
+    "mtime": 1795356869.0,
+    "seen": 1797523670.7063742,
+    "ast_hash": "14c8788cb680b82c6fdfcba84ffcd10d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gunung-meletus/001.jpg": {
+    "mtime": 1795356869.0,
+    "seen": 1797523670.7063751,
+    "ast_hash": "0515e8ad111134fb690cb7c721084958",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gunung-meletus/002.jpg": {
+    "mtime": 1795356869.0,
+    "seen": 1797523670.706376,
+    "ast_hash": "f0b201ce0360099c9b0436e1f38e9c8f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-gunung-meletus/003.jpg": {
+    "mtime": 1795356870.0,
+    "seen": 1797523670.7063773,
+    "ast_hash": "ddb905b819ed10b8b30b3d1b79a700ee",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kebakaran/001.jpg": {
+    "mtime": 1795356870.0,
+    "seen": 1797523670.706378,
+    "ast_hash": "d10ea470f4ed1d823df5160059ef1b51",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kebakaran/002.jpg": {
+    "mtime": 1795356870.0,
+    "seen": 1797523670.706379,
+    "ast_hash": "b6307e9b5e2ce5f8341df2c8fddc6a27",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kebakaran/003.jpg": {
+    "mtime": 1795356870.0,
+    "seen": 1797523670.70638,
+    "ast_hash": "72b9a429361bb3934581b7720c594e89",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kekeringan/001.jpg": {
+    "mtime": 1795356871.0,
+    "seen": 1797523670.7063808,
+    "ast_hash": "d6f3d4ced6c0183c8666ec079265f6f5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kekeringan/002.jpg": {
+    "mtime": 1795356871.0,
+    "seen": 1797523670.7063818,
+    "ast_hash": "c5be9ce82d815e9c19ff107354a7f279",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-kekeringan/003.jpg": {
+    "mtime": 1795356871.0,
+    "seen": 1797523670.7063825,
+    "ast_hash": "d1fc976be37520426f976ab6b3a715a0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-konflik-sosial/001.jpg": {
+    "mtime": 1795356872.0,
+    "seen": 1797523670.706384,
+    "ast_hash": "e367c4648b7e139b2177176ae9125775",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-konflik-sosial/002.jpg": {
+    "mtime": 1795356872.0,
+    "seen": 1797523670.7063847,
+    "ast_hash": "1dc1b7d25f10a5d7ccb5fadcb3b3b92c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-konflik-sosial/003.jpg": {
+    "mtime": 1795356872.0,
+    "seen": 1797523670.7063856,
+    "ast_hash": "5559932117d86cdd20d5eb795aa50a3c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-longsor/001.jpg": {
+    "mtime": 1795356872.0,
+    "seen": 1797523670.7063868,
+    "ast_hash": "26646d92a33aa8c47547dd0df1436da1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-longsor/002.jpg": {
+    "mtime": 1795356873.0,
+    "seen": 1797523670.7063875,
+    "ast_hash": "4997b6bb2b39e9aba496c0593799ac50",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-longsor/003.jpg": {
+    "mtime": 1795356873.0,
+    "seen": 1797523670.7063882,
+    "ast_hash": "330326571777755a87c3c20345cd2bd5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-perubahan-iklim/001.jpg": {
+    "mtime": 1795356873.0,
+    "seen": 1797523670.7063994,
+    "ast_hash": "2c6a656871b4e02fcd220265f3d5e370",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-perubahan-iklim/002.jpg": {
+    "mtime": 1795356873.0,
+    "seen": 1797523670.7064004,
+    "ast_hash": "fad03cdeb5d75345131b0dc37ee69bb3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/asb/komik/siaga-perubahan-iklim/003.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064016,
+    "ast_hash": "70e56a3104bb5b5e83e7b4e758c09894",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/001.jpg": {
+    "mtime": 1797219949.0,
+    "seen": 1797523670.7064025,
+    "ast_hash": "9593a86323135887ccf65d072f514669",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/002.jpg": {
+    "mtime": 1797219949.0,
+    "seen": 1797523670.7064033,
+    "ast_hash": "8c0d9bdd8f3bcc142e8fb6b5d751e885",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/003.jpg": {
+    "mtime": 1797219949.0,
+    "seen": 1797523670.7064042,
+    "ast_hash": "88c2430f915cde43dd927d426c4764a3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/004.jpg": {
+    "mtime": 1797219949.0,
+    "seen": 1797523670.7064054,
+    "ast_hash": "b66e4178d5f9c2ef4e18bb225823883f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/005.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064064,
+    "ast_hash": "b38dad2899fa0b672e627c1e8cc1ec92",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/006.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.706407,
+    "ast_hash": "0263cbca8b5532c4f82efbf199e9b11f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/007.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064083,
+    "ast_hash": "873668bd4b113d2d75413759211a7b3a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/008.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064095,
+    "ast_hash": "8040034cd377a7eae8aaa158e7447db2",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/009.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064102,
+    "ast_hash": "b3355afc07487faa6eb0a080f100f7e3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/010.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064118,
+    "ast_hash": "651fc6670373198236e0b7f42ee3350d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/011.jpg": {
+    "mtime": 1797219950.0,
+    "seen": 1797523670.7064126,
+    "ast_hash": "9ba1e839af2f8c02dd6d5b02f05f4b52",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/012.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.7064135,
+    "ast_hash": "22b941d865ff9a52a2c1af9850df8fe0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/013.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.7064142,
+    "ast_hash": "6a543ebcf0bccb36eb112d7fcba8c1aa",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/014.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.7064152,
+    "ast_hash": "ab3382002066772b6b1bcc93acf5c4a4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/015.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.7064164,
+    "ast_hash": "225f9928747c0291ec4e369405c20e4d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/016.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.706417,
+    "ast_hash": "389a923e1542a23f843237e656609f25",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/017.jpg": {
+    "mtime": 1797219951.0,
+    "seen": 1797523670.7064183,
+    "ast_hash": "d76b8019df1cb7a37aabf377c5c0aefb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/018.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.7064192,
+    "ast_hash": "d53d9122319a06c49aecae62d6adece4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/019.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.7064202,
+    "ast_hash": "7854a6641f4638cc6e03fe1d8baec09a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/020.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.7064211,
+    "ast_hash": "ff3426a8516289c19abc3058407f3e8a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/021.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.706422,
+    "ast_hash": "5dde6bae0560d29d50472473fd3e406f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/022.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.706423,
+    "ast_hash": "91971717a31eeb77f99b3c075b48544b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/023.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.706424,
+    "ast_hash": "d17c44a396fad46e5ae362283f337782",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/024.jpg": {
+    "mtime": 1797219952.0,
+    "seen": 1797523670.7064247,
+    "ast_hash": "62dae0d794506da4b7bea477c04fc332",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/025.jpg": {
+    "mtime": 1797219953.0,
+    "seen": 1797523670.706426,
+    "ast_hash": "34cdd103d7d77c4cac43cd14a1eb9717",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/buku/remaja-sehat-peduli-sesama/026.jpg": {
+    "mtime": 1797219953.0,
+    "seen": 1797523670.7064266,
+    "ast_hash": "fca3c9c91d120d843f041d239404e997",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/001.jpg": {
+    "mtime": 1795356858.0,
+    "seen": 1797523670.7064276,
+    "ast_hash": "4f16370db04fc15a3c59af7325cb2b38",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/002.jpg": {
+    "mtime": 1795356858.0,
+    "seen": 1797523670.7064285,
+    "ast_hash": "21be69f9d8db4afa7fe087e84001624e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/003.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064295,
+    "ast_hash": "5bb2a7b2a8773e0c053c0928c57e0d85",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/004.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064304,
+    "ast_hash": "c4c357090c62523ebd46e8f933f7a7f4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/005.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064314,
+    "ast_hash": "60b4789d77f35e33af39bda3cb40aa60",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/006.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064323,
+    "ast_hash": "f3d5cd276bb4ca79474bac5277d49819",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/007.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.706433,
+    "ast_hash": "1159af085a77f44a0cc79667404166b2",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/008.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.706434,
+    "ast_hash": "d36f6f97ef087ae10a24555cedbfad6c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/009.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064347,
+    "ast_hash": "f94aefc26156c46d4c370ecd6f738eb9",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/010.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.706436,
+    "ast_hash": "8e17e7c8f0b316e3d60920935b0ec407",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/011.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064369,
+    "ast_hash": "920b19e275824971f017c7f098f788f0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/012.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064376,
+    "ast_hash": "adbe4bc9403bb861b99e0adc971ff437",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/013.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064383,
+    "ast_hash": "dfdd8e267d57b96c7843d51366012f71",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/014.jpg": {
+    "mtime": 1795356859.0,
+    "seen": 1797523670.7064395,
+    "ast_hash": "ed41690a7d74b157657222f2de7aa400",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/015.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.7064402,
+    "ast_hash": "157ccf8f267930fb7eaa96ae9f1102d1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/016.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.7064416,
+    "ast_hash": "addae4203ee4b0d00564e4b36cfbce07",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/017.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.7064428,
+    "ast_hash": "12e855e73cbcac3f43a731840a08f7ea",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/018.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.7064435,
+    "ast_hash": "64d2357cb9eeb4979ac3000be08b6599",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/019.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.706445,
+    "ast_hash": "42c781eec1e8656e00938b04f5f12a86",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/020.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.706446,
+    "ast_hash": "7b48148567f7017dc1fe8d2eaa211443",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/buku-materi/021.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.706447,
+    "ast_hash": "a67a883ebc4996a6f1f468e8115f824d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/komik/pertolongan-pertama/001.jpg": {
+    "mtime": 1795356860.0,
+    "seen": 1797523670.7064476,
+    "ast_hash": "c325ce29e242fcc2997910b2b8dfe210",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/komik/pertolongan-pertama/002.jpg": {
+    "mtime": 1795356861.0,
+    "seen": 1797523670.7064483,
+    "ast_hash": "e4b2200bab6c36d0bad1a2f0c6dcf9f2",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/komik/pertolongan-pertama/003.jpg": {
+    "mtime": 1795356861.0,
+    "seen": 1797523670.7064495,
+    "ast_hash": "c8f1de7da602091e4d04fd8d58676115",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/pp/komik/pertolongan-pertama/004.jpg": {
+    "mtime": 1795356861.0,
+    "seen": 1797523670.7064502,
+    "ast_hash": "15bf22810f43193e656e9be199100e09",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/001.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064512,
+    "ast_hash": "c9a302eedf85642b7a9d995121969b47",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/002.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064521,
+    "ast_hash": "9f0c8e54b0d53ce8802a9377d4356e2b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/003.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.706453,
+    "ast_hash": "5c8ea5f3e0e9536182e0501ad6d6e800",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/004.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064538,
+    "ast_hash": "86661916dd578979c09e7168b50cf404",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/005.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064545,
+    "ast_hash": "07ecf9871b673323e6c86e734245bae5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/006.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064552,
+    "ast_hash": "f0ca8a67ac081cae136dddbf9b364a3f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/007.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064564,
+    "ast_hash": "484e892c1b920dd158aa3b9f813c948b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/008.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064571,
+    "ast_hash": "488cdcdf0f2dc2deecf238fca5a5c2b7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/009.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064579,
+    "ast_hash": "2c4db4bf524555c2f6e6b7df74c4ad4d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/010.jpg": {
+    "mtime": 1795356874.0,
+    "seen": 1797523670.7064586,
+    "ast_hash": "e4e043da4b7b9f3d414811d9c008fa3d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/011.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064598,
+    "ast_hash": "ae0026be94d3e683cba5bf93d3da8179",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/012.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064795,
+    "ast_hash": "fef3b80589a9f157b01b8af9e204e9e4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/013.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064805,
+    "ast_hash": "049e1624e925c6a75f8c9b49fbce74f7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/014.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064817,
+    "ast_hash": "b500fc61333fb5fadedc80dfdbd09ba2",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/015.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064824,
+    "ast_hash": "886826fb41182fd1cfbce3c4c53d9a3b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/016.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064834,
+    "ast_hash": "05af8ed41cb3cfac3f31e52678239616",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/017.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064846,
+    "ast_hash": "b091aead9607d673049e5d6b75dc20bb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/018.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064853,
+    "ast_hash": "dd3fc69d2047ef31c09cf194081582ef",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/019.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064862,
+    "ast_hash": "a79377daf25fe1a909ab1bb9eec8d5d5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/020.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.706487,
+    "ast_hash": "70557f9f4be84d8ae8e3e77d790cdacd",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/021.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.7064881,
+    "ast_hash": "89f8a02d55d04508fcaefe153cfaa986",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/022.jpg": {
+    "mtime": 1795356875.0,
+    "seen": 1797523670.706489,
+    "ast_hash": "e1ec2a2a911cde61da3b15fbd56621be",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/023.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.70649,
+    "ast_hash": "dcbe4669569152382c34fd316570f669",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/024.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.706491,
+    "ast_hash": "2f0f8c6bab2056bd708e2a36c3f60041",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/025.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064917,
+    "ast_hash": "2d13e10a9148b891ab7c7d6a7348b168",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/026.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064927,
+    "ast_hash": "d9010942ac8330b0f8234eb55b66c40a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/027.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064934,
+    "ast_hash": "f5b41245a637df96b6acf1885fd85409",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/028.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064946,
+    "ast_hash": "8184b71113cb8c01294e0542052f70c3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/029.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064953,
+    "ast_hash": "e60c700162795523ad346d3d7ca62f2e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/030.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.706496,
+    "ast_hash": "8352d4e06316198571d6c07eb5834062",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/031.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.706497,
+    "ast_hash": "92a0b5c8b9b7cc60cb47329974c70ef0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/032.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.706498,
+    "ast_hash": "8df05e3c0b883b3df182a4e76ad1d577",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/033.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064986,
+    "ast_hash": "3f643a3694ab499efe9b8fa4cc8a6f5d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/034.jpg": {
+    "mtime": 1795356876.0,
+    "seen": 1797523670.7064996,
+    "ast_hash": "89031fc966b938374d397576b3926773",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/035.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065003,
+    "ast_hash": "847ec5899986ffddc28c3caa53fa22a0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/036.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065015,
+    "ast_hash": "ba75e8ca34157f84de3377e63e109b95",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/037.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065022,
+    "ast_hash": "f6cc83709768aaab6a69cd19b48aaa1d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/038.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.706503,
+    "ast_hash": "06b17feba86cec998680f2ad6acec6c0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/039.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065039,
+    "ast_hash": "41c09ba8f069160e995782fd28d4048d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/040.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065048,
+    "ast_hash": "08e41a7c817fcab0e2bebfe8966f3eb3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/041.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065058,
+    "ast_hash": "e2dc869074bd19cb6b9d88786d613813",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/042.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065063,
+    "ast_hash": "7907818e62b863684aa05ca293b826d4",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/043.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065072,
+    "ast_hash": "939f2e09d2c8dde7c1624efd151e5356",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/044.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065084,
+    "ast_hash": "7e1943f2b9092c479a72eacb199dca31",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/045.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065094,
+    "ast_hash": "78b2eefba5845cbc0d5f22715e8a0607",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/046.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.70651,
+    "ast_hash": "a752e7214022bf2ab738def7f56b925b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/047.jpg": {
+    "mtime": 1795356877.0,
+    "seen": 1797523670.7065108,
+    "ast_hash": "a3bdf87df8508d030533e4f54c4ecc2c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/048.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.706512,
+    "ast_hash": "17912e3de01926e5f5f04f494ea3f02d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/049.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065127,
+    "ast_hash": "f4d391e3767b0c4bf1a0839184a74f9f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/050.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065134,
+    "ast_hash": "22d34130204ee42110fc73f3141cee22",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/051.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065141,
+    "ast_hash": "acedc7145ef75fb5063aacea716b05d0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/052.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065153,
+    "ast_hash": "f4306df4f41454a89555603efda76258",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/053.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065163,
+    "ast_hash": "b4e728927237c5d6939a1c9dadd38c61",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/054.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.706517,
+    "ast_hash": "ffda6b258fbeab5b720758226a266dda",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/055.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.706518,
+    "ast_hash": "3f95b33748e0f0072bbfbe29fdbaaab8",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/056.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.706519,
+    "ast_hash": "4e6ab9856c7eb792c762a01be71ddf6b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/057.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065198,
+    "ast_hash": "2dd5e2c8816a92a5e5a04a3eec368149",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/058.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065206,
+    "ast_hash": "1021e075cef1a135e2a79ce2d84f4366",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/059.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065213,
+    "ast_hash": "d22d7332a15d6c220ccb592b2aeea174",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/060.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.7065222,
+    "ast_hash": "2a22c9523fcafc61bb930121ba9f6a13",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/061.jpg": {
+    "mtime": 1795356878.0,
+    "seen": 1797523670.706523,
+    "ast_hash": "f338013f7e1348bd7cfaba0571895d61",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/062.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.706524,
+    "ast_hash": "7ec8911361bc5c77681ce4212cda99a0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/063.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065246,
+    "ast_hash": "d2d1187465554ab09a22696c150dcaaa",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/064.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065253,
+    "ast_hash": "b2095733ed9ba3348c2da4b65f8f8e2a",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/065.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065265,
+    "ast_hash": "1f902c8a7491d7d4c45b87e64ca75c38",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/066.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065272,
+    "ast_hash": "69f9d43df5d7cab41e95999dbe811239",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/067.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.706528,
+    "ast_hash": "bc38e663b57b0bc3e4fa93f64782ef4d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/068.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065287,
+    "ast_hash": "b0d787724fb700453a307e9687055726",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/069.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065296,
+    "ast_hash": "4173c65a3634dc1462cb8c227d1128cb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/070.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065303,
+    "ast_hash": "4ea6f54762887eee1bd1c61bcb1949f9",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/071.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065313,
+    "ast_hash": "0bd3466fecf417389b2ddd7c55e6aa90",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/072.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.706532,
+    "ast_hash": "eabe652ca98a668ce04433ce68bb3030",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/073.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.7065332,
+    "ast_hash": "41af063acd09c91dfe6e0f30881d10fe",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/074.jpg": {
+    "mtime": 1795356879.0,
+    "seen": 1797523670.706534,
+    "ast_hash": "784b9d709907a0965d0de99fcc6878f3",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/075.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065356,
+    "ast_hash": "2062f7b7012d5604cdd652b7d189c796",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/076.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065368,
+    "ast_hash": "6ca3de1db529df424414f40d087e66e1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/077.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065375,
+    "ast_hash": "60249b55615efdf26dcfc6fa64ee3b0d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/078.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065384,
+    "ast_hash": "4b1c3bb062e37a7f32c540ff3d9271f8",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/079.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065392,
+    "ast_hash": "105b8d5153db15a4b15ad37906f86e48",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/080.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065403,
+    "ast_hash": "f200e5dc494eab82f2f79ffba37faecc",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/081.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.706541,
+    "ast_hash": "e15fa59e1e42723d7bfa47617920fc89",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/082.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065418,
+    "ast_hash": "b6f89de34dc10704da69ef164e9625b1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/083.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065425,
+    "ast_hash": "212792fa884903f71f387b46fd573670",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/084.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065437,
+    "ast_hash": "1b35f94d74f82750a4caa8ab071916b6",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/085.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065444,
+    "ast_hash": "02ab5535bbcb6ecf82e439fb47d8045e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/buku-materi/086.jpg": {
+    "mtime": 1795356880.0,
+    "seen": 1797523670.7065454,
+    "ast_hash": "a190928956344dcaa82cbc1a95443fbd",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/cegah-penyakit-menular/001.jpg": {
+    "mtime": 1795356881.0,
+    "seen": 1797523670.7065465,
+    "ast_hash": "003ad06a4861a0d7509d20d762ca521f",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/cegah-penyakit-menular/002.jpg": {
+    "mtime": 1795356881.0,
+    "seen": 1797523670.7065477,
+    "ast_hash": "2def3b8e2f070e1b15dbbd4d3d6c4b3c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/cegah-penyakit-menular/003.jpg": {
+    "mtime": 1795356881.0,
+    "seen": 1797523670.7065485,
+    "ast_hash": "7073086db06f5f4bc55f8fd0c5d452f5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/hiv-dan-aids/001.jpg": {
+    "mtime": 1795356882.0,
+    "seen": 1797523670.7065494,
+    "ast_hash": "3b6a5c57968bcaea65a231710d434546",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/hiv-dan-aids/002.jpg": {
+    "mtime": 1795356882.0,
+    "seen": 1797523670.7065506,
+    "ast_hash": "b10c6af4eeede9c6aec7bdd977d2f363",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/hiv-dan-aids/003.jpg": {
+    "mtime": 1795356882.0,
+    "seen": 1797523670.7065516,
+    "ast_hash": "69f0d81fc0e07cbd1779ec99eb52ddb8",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesehatan-reproduksi/001.jpg": {
+    "mtime": 1795356882.0,
+    "seen": 1797523670.7065525,
+    "ast_hash": "c0593eae23f52b854b2f421986b4e8c2",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesehatan-reproduksi/002.jpg": {
+    "mtime": 1795356883.0,
+    "seen": 1797523670.7065537,
+    "ast_hash": "d8c7c53a6223cca03a6219da9ad08eac",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesehatan-reproduksi/003.jpg": {
+    "mtime": 1795356883.0,
+    "seen": 1797523670.7065544,
+    "ast_hash": "49b793e4a84a6afc654ed0e59e973b5b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesetaraan-gender/001.jpg": {
+    "mtime": 1795356883.0,
+    "seen": 1797523670.7065554,
+    "ast_hash": "5c37c4c58a4f51bdbf919cc8aaf70299",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesetaraan-gender/002.jpg": {
+    "mtime": 1795356883.0,
+    "seen": 1797523670.706556,
+    "ast_hash": "5d6ada1eb659e84aad56026bd2e2c547",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/kesetaraan-gender/003.jpg": {
+    "mtime": 1795356884.0,
+    "seen": 1797523670.7065573,
+    "ast_hash": "2e101b25cc29f2a574e65a2296c040ed",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/norma-sosial/001.jpg": {
+    "mtime": 1795356884.0,
+    "seen": 1797523670.7065582,
+    "ast_hash": "5e2aa2fbef006cc3b0da0bf1e25a472e",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/norma-sosial/002.jpg": {
+    "mtime": 1795356884.0,
+    "seen": 1797523670.7065592,
+    "ast_hash": "61ec729116c930f6b4b1a596832598e8",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/norma-sosial/003.jpg": {
+    "mtime": 1795356884.0,
+    "seen": 1797523670.70656,
+    "ast_hash": "fb3ffb0a512d50078e2bf640590aee3d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/peduli-sesama/001.jpg": {
+    "mtime": 1795356885.0,
+    "seen": 1797523670.7065609,
+    "ast_hash": "167a240e0e9398fb332085421bbe3a16",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/peduli-sesama/002.jpg": {
+    "mtime": 1795356885.0,
+    "seen": 1797523670.7065618,
+    "ast_hash": "d018c1b89b3e06e48277ad478ff8a679",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/peduli-sesama/003.jpg": {
+    "mtime": 1795356885.0,
+    "seen": 1797523670.7065625,
+    "ast_hash": "09702bd8f4a34eec3b4f243ac6da65e5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/perilaku-berisiko/001.jpg": {
+    "mtime": 1795356885.0,
+    "seen": 1797523670.7065632,
+    "ast_hash": "c6f1cd947d0a2ce505263ad66f217e33",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/perilaku-berisiko/002.jpg": {
+    "mtime": 1795356886.0,
+    "seen": 1797523670.7065644,
+    "ast_hash": "1bf166d4031986ad5c88fba74b6a1db0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/perilaku-berisiko/003.jpg": {
+    "mtime": 1795356886.0,
+    "seen": 1797523670.7065651,
+    "ast_hash": "9354f7e2c2979f5c1f4a7038311bb41d",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-napza-dan-miras/001.jpg": {
+    "mtime": 1795356886.0,
+    "seen": 1797523670.7065659,
+    "ast_hash": "a035e2a4bc70b8e4d7e0cbf34d83cb4c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-napza-dan-miras/002.jpg": {
+    "mtime": 1795356887.0,
+    "seen": 1797523670.7065668,
+    "ast_hash": "57278788591af10282f88d577b31cbdb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-napza-dan-miras/003.jpg": {
+    "mtime": 1795356887.0,
+    "seen": 1797523670.706568,
+    "ast_hash": "44aa32dc4902c76f733bf50cc2ce6fcf",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-rokok/001.jpg": {
+    "mtime": 1795356887.0,
+    "seen": 1797523670.706569,
+    "ast_hash": "0d3c6852be94900f2b954d555bdbd899",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-rokok/002.jpg": {
+    "mtime": 1795356887.0,
+    "seen": 1797523670.7065697,
+    "ast_hash": "e1f4a4d6097327a107d6a1ac9135fabb",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tolak-rokok/003.jpg": {
+    "mtime": 1795356888.0,
+    "seen": 1797523670.7065709,
+    "ast_hash": "53316686db6f1a3b16f8df7372bbad48",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tumbuh-kembang/001.jpg": {
+    "mtime": 1795356888.0,
+    "seen": 1797523670.7065716,
+    "ast_hash": "1caa373807214e1e5a42bcf7d3004678",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tumbuh-kembang/002.jpg": {
+    "mtime": 1795356888.0,
+    "seen": 1797523670.7065725,
+    "ast_hash": "f99072f3f14dead2cd05e47427da10ab",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/prs/komik/tumbuh-kembang/003.jpg": {
+    "mtime": 1795356888.0,
+    "seen": 1797523670.7065732,
+    "ast_hash": "aed26561ad7b47e9838cfd0073ccaab4",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

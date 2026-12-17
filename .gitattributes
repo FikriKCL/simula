@@ -1,0 +1,2 @@
+# Data dump PostgreSQL: akhir baris harus tetap LF supaya COPY tidak menyimpan \r di kolom terakhir.
+backend/konten/*.sql text eol=lf

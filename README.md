@@ -112,6 +112,18 @@ Sebelum memulai, pastikan perangkat Anda telah terpasang perangkat lunak berikut
 
 ## 🚀 Panduan Setup & Instalasi
 
+### Setup cepat (Windows, satu perintah)
+
+Butuh Docker Desktop (menyala) dan Node.js 22. Dari folder `simula`:
+
+```powershell
+.\setup-lokal.cmd
+```
+
+Skrip membuat `backend\.env`, menyalakan database dan API di Docker, meminta password untuk akun Admin Pusat `admin`, memuat konten belajar (level, materi, komik, soal) dari folder `backend\konten`, lalu membangun dan menyalakan web di http://localhost:3000. Akun, progres, dan sertifikat tidak ikut di repo. Aman dijalankan ulang.
+
+Untuk memperbarui konten di repo dari komputer yang kontennya paling lengkap, jalankan `backend\ekspor-konten.cmd`, lalu commit folder `backend\konten`.
+
 Langkah-langkah berikut direkomendasikan untuk mode pengembangan (*development mode*): **Database berjalan di Docker**, sedangkan **Backend** dan **Frontend** dijalankan di host lokal untuk kemudahan debugging dan hot-reloading.
 
 ### 1. Menjalankan Database PostgreSQL

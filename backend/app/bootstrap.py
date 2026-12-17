@@ -16,13 +16,8 @@ from app.security import hasher
 def main():
     load_dotenv()
     username = os.getenv("ADMIN_USERNAME", "admin")
-    password = os.getenv("ADMIN_PASSWORD") or getpass(
-        "Password admin (minimal 10 karakter): "
-    )
     if not re.fullmatch(r"[a-z0-9_]{3,40}", username):
         raise SystemExit("Username harus 3-40 huruf kecil, angka, atau underscore")
-    if not 10 <= len(password) <= 128 or password.startswith("replace-"):
-        raise SystemExit("Gunakan password kuat, 10-128 karakter; bukan nilai contoh")
     raw_email = os.getenv("ADMIN_EMAIL")
     email = (
         str(TypeAdapter(EmailStr).validate_python(raw_email)).lower()
@@ -32,9 +27,15 @@ def main():
     engine, factory = create_database()
     try:
         with factory.begin() as db:
+            # Cek dulu sebelum bertanya password: setup-lokal yang diulang tidak meminta password lagi.
             if db.scalar(select(User.id).where(User.username == username)):
                 print("Username sudah ada; akun tidak diubah")
             else:
+                password = os.getenv("ADMIN_PASSWORD") or getpass(
+                    "Password admin (minimal 10 karakter): "
+                )
+                if not 10 <= len(password) <= 128 or password.startswith("replace-"):
+                    raise SystemExit("Gunakan password kuat, 10-128 karakter; bukan nilai contoh")
                 db.add(
                     User(
                         username=username,
