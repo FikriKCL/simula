@@ -18,8 +18,9 @@ type Level = {
 
 const openBtn =
   "cursor-pointer bg-gold-soft shadow-[0_6px_0_var(--gold)] hover:-translate-y-[3px] hover:scale-105 active:translate-y-1 active:shadow-[0_2px_0_var(--gold)]";
+// Level terkunci tetap bisa dibuka untuk membaca materi; hanya kuisnya yang terkunci.
 const lockedBtn =
-  "cursor-not-allowed bg-lock shadow-[0_6px_0_var(--lock-edge)]";
+  "cursor-pointer bg-lock shadow-[0_6px_0_var(--lock-edge)] hover:-translate-y-[3px] active:translate-y-1 active:shadow-[0_2px_0_var(--lock-edge)]";
 
 export default function LevelPath({
   onOpen,
@@ -107,8 +108,8 @@ export default function LevelPath({
                   </span>
                 )}
                 <button
-                  disabled={locked}
-                  aria-label={`${level.label}: ${level.title}${locked ? " (terkunci)" : level.status === "done" ? " (selesai)" : ""}`}
+                  title={locked ? "Materi bisa dibaca. Kuis terbuka setelah level sebelumnya selesai." : undefined}
+                  aria-label={`${level.label}: ${level.title}${locked ? " (kuis terkunci)" : level.status === "done" ? " (selesai)" : ""}`}
                   onClick={() =>
                     onOpen ? onOpen(level.id) : router.push(`/belajar/${level.id}`)
                   }

@@ -204,7 +204,7 @@ export default function ModulePage() {
                 <LockIcon size={34} />
               </span>
               <h2 className="mt-6 font-heading text-xl font-extrabold">
-                Level ini masih terkunci
+                Level ini belum bisa dibuka
               </h2>
               <p className="mt-2 max-w-sm font-semibold text-muted">
                 {source.error}
@@ -285,8 +285,12 @@ export default function ModulePage() {
                   <Step key={q.id} mark="★" tone="blue">
                     <QuizCard
                       quiz={q}
-                      locked={false}
-                      hint="Cek pengetahuan awalmu dulu."
+                      locked={!!mod.quiz_locked}
+                      hint={
+                        mod.quiz_locked
+                          ? "Selesaikan level sebelumnya untuk membuka kuis ini. Materinya sudah bisa kamu baca."
+                          : "Cek pengetahuan awalmu dulu."
+                      }
                     />
                   </Step>
                 ))}
@@ -401,17 +405,19 @@ export default function ModulePage() {
                 {post.map((q, i) => (
                   <Step
                     key={q.id}
-                    mark={lessonsDone ? "★" : <LockIcon size={16} />}
-                    tone={lessonsDone ? "gold" : "lock"}
+                    mark={lessonsDone && !mod.quiz_locked ? "★" : <LockIcon size={16} />}
+                    tone={lessonsDone && !mod.quiz_locked ? "gold" : "lock"}
                     last={i === post.length - 1}
                   >
                     <QuizCard
                       quiz={q}
-                      locked={!lessonsDone}
+                      locked={!lessonsDone || !!mod.quiz_locked}
                       hint={
-                        lessonsDone
-                          ? "Lulus tes ini untuk membuka level berikutnya."
-                          : "Buka dan tandai selesai semua materi di atas. Tes akhir terbuka otomatis."
+                        mod.quiz_locked
+                          ? "Selesaikan level sebelumnya untuk membuka tes akhir ini."
+                          : lessonsDone
+                            ? "Lulus tes ini untuk membuka level berikutnya."
+                            : "Buka dan tandai selesai semua materi di atas. Tes akhir terbuka otomatis."
                       }
                     />
                   </Step>

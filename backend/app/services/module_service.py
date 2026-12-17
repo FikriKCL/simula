@@ -32,7 +32,12 @@ def unfinished_lessons(mid, uid):
     return select(Lesson.id).where(Lesson.module_id == mid, ~completed)
 
 
-def accessible_module(db, mid, user):
+def accessible_module(db, mid, user, check_level=False):
+    """Modul terbit yang boleh dibuka.
+
+    Materi selalu terbuka untuk dibaca (SRS 6.1 no. 8); kunci level (level sebelumnya harus
+    selesai) hanya berlaku untuk kuis, lewat check_level=True.
+    """
     module = require(db.get(Module, mid))
     if user["role"] in ("ADMIN", "REVIEWER") or (
         user["role"] == "INSTRUCTOR" and module.created_by == user["id"]
@@ -40,6 +45,8 @@ def accessible_module(db, mid, user):
         return module
     if module.status != "PUBLISHED":
         raise ServiceError(404, "Modul belum diterbitkan")
+    if not check_level:
+        return module
     has_lessons = exists(
         select(Lesson.id).where(Lesson.module_id == Module.id).correlate(Module)
     )
@@ -59,7 +66,7 @@ def accessible_module(db, mid, user):
         .limit(1)
     )
     if locked:
-        raise ServiceError(403, "Selesaikan materi level sebelumnya")
+        raise ServiceError(403, "Selesaikan level sebelumnya untuk membuka kuis ini")
     return module
 
 
@@ -99,6 +106,14 @@ def module_detail(mid, user, db):
     result["quizzes"] = records(
         db.scalars(select(Quiz).where(Quiz.module_id == mid).order_by(Quiz.id))
     )
+    # Materi selalu terbuka; tanda ini memberi tahu UI bahwa kuis level ini masih terkunci.
+    try:
+        accessible_module(db, mid, user, check_level=True)
+        result["quiz_locked"] = False
+    except ServiceError as error:
+        if error.status_code != 403:
+            raise
+        result["quiz_locked"] = True
     return result
 
 

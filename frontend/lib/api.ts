@@ -224,6 +224,8 @@ export type ModuleDetail = {
   description: string;
   lessons: { id: number; title: string; body: string }[];
   quizzes: { id: number; title: string; kind: string }[];
+  /** Level sebelumnya belum selesai: materi boleh dibaca, kuis belum. */
+  quiz_locked?: boolean;
 };
 export type QuizRun = {
   id: number;
