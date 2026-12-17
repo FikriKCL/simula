@@ -1061,12 +1061,6 @@
     "ast_hash": "771faa62feb60b7de901a397aebb29b0",
     "semantic_hash": "771faa62feb60b7de901a397aebb29b0"
   },
-  ".claude/launch.json": {
-    "mtime": 1796465794.435957,
-    "seen": 1796467586.738071,
-    "ast_hash": "0f1a697d8ac62cb047ba779d370c7abe",
-    "semantic_hash": ""
-  },
   "backend/app/api/v1/school_admin.py": {
     "mtime": 1796635104.7787144,
     "seen": 1796636305.525524,
