@@ -7,6 +7,11 @@ Folder sumber berisi sub-folder per topik (pp, asb, prs). Di tiap sub-folder:
 Tiap halaman PDF dirender jadi JPG di uploads/modul/.... Pembagian level (bagian buku, komik,
 kuis, badge) diatur di app.module_levels. Topik di REMOVED_TOPICS dihapus.
 Aman dijalankan ulang (idempoten).
+
+Buku bacaan tambahan (opsional, tidak wajib untuk lulus level) ditambahkan terpisah:
+
+    python -m app.import_modules --buku <file.pdf> <kode_topik> <level> "<judul>"
+    # contoh: python -m app.import_modules --buku "../chatbot/data/Buku PMI - Remaja Sehat Peduli Sesama (PMR).pdf" KR 3 "Remaja Sehat Peduli Sesama"
 """
 import os
 import re
@@ -45,6 +50,7 @@ TOPICS = {
 }
 REMOVED_TOPICS = ["PRS"]  # Topik demo "Perilaku Hidup Sehat", diganti Kesehatan Remaja.
 FIRST_POSITION = 10  # Materi hasil impor mulai posisi 10; posisi 1-9 untuk materi buatan admin.
+BOOK_POSITION = 50  # Buku bacaan tambahan; di atas posisi komik (10 + n), di bawah PARKED.
 PARKED = 100_000  # Posisi sementara saat materi dipindah antar level.
 ZOOM = 2.0  # A4 596pt -> ~1190px, tajam di layar retina kecil.
 # Judul materi demo dari app.seed yang dibuang dari modul berisi materi asli.
@@ -269,6 +275,35 @@ def import_topic(db, src, folder, base_url):
     db.flush()
 
 
+def import_book(db, pdf, code, level, name, base_url):
+    """Tambah/perbarui buku PDF sebagai bacaan tambahan di pelajaran pertama level tsb."""
+    module = db.scalar(select(Module).join(Topic, Module.topic_id == Topic.id)
+                       .where(Topic.code == code, Module.level == level))
+    if not module:
+        raise SystemExit(f"Level {level} topik {code} tidak ditemukan")
+    lesson = db.scalar(select(Lesson).where(Lesson.module_id == module.id).order_by(Lesson.position).limit(1))
+    if not lesson:
+        raise SystemExit(f"Level {level} topik {code} belum punya pelajaran")
+    # Judul tidak berawalan "Buku Materi " agar tidak ikut diparkir/dihapus oleh import_topic.
+    title = f"Buku Bacaan {name}"
+    pages, texts, url = render(Path(pdf), upload_root() / "modul" / "buku" / slug(name), base_url, title, keep_pdf=True)
+    row = db.scalar(select(Material).where(Material.lesson_id == lesson.id, Material.title == title))
+    if not row:
+        last = db.scalar(select(Material.position).where(
+            Material.lesson_id == lesson.id, Material.position >= BOOK_POSITION, Material.position < PARKED)
+            .order_by(Material.position.desc()).limit(1))
+        row = Material(lesson_id=lesson.id, position=(last or BOOK_POSITION - 1) + 1, title=title)
+        db.add(row)
+    row.kind, row.url, row.pages, row.page_count = "PDF", url, pages, len(pages)
+    row.body = clean_text("\n".join(texts)) or title
+    row.thumbnail_url, row.thumbnail_key = pages[0]["image_url"], "heart"
+    row.meta, row.required = f"{len(pages)} halaman · bacaan tambahan", False
+    row.video_provider = row.video_id = row.duration_seconds = None
+    db.flush()
+    print(f"{code} L{level}: '{title}' ({len(pages)} halaman, posisi {row.position})")
+    return row
+
+
 def import_all(db, source, base_url):
     for code in REMOVED_TOPICS:
         remove_topic(db, code)
@@ -286,7 +321,8 @@ def import_all(db, source, base_url):
 
 
 def main():
-    if len(sys.argv) != 2:
+    book = sys.argv[1:2] == ["--buku"]
+    if len(sys.argv) != (6 if book else 2):
         raise SystemExit(__doc__)
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     # Kosong = path relatif (/uploads/...), frontend menyusun alamat lengkap dari NEXT_PUBLIC_API_URL
@@ -294,7 +330,11 @@ def main():
     engine, factory = create_database()
     try:
         with factory.begin() as db:
-            import_all(db, Path(sys.argv[1]).resolve(), base_url.rstrip("/"))
+            if book:
+                pdf, code, level, name = sys.argv[2:]
+                import_book(db, Path(pdf).resolve(), code, int(level), name, base_url.rstrip("/"))
+            else:
+                import_all(db, Path(sys.argv[1]).resolve(), base_url.rstrip("/"))
     finally:
         engine.dispose()
 

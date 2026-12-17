@@ -26,7 +26,8 @@ def progress(user=Depends(current_user), db=Depends(get_db)):
 def attempts(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    module_id: int | None = Query(None, gt=0),
     user=Depends(current_user),
     db=Depends(get_db),
 ):
-    return service.attempts(limit, offset, user, db)
+    return service.attempts(limit, offset, user, db, module_id)

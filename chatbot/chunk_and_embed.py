@@ -124,6 +124,11 @@ FILES = [
         "doc_title": "Panduan Fasilitator Ayo Siaga Bencana (PMR Wira)",
         "category": "kesiapsiagaan_bencana",
     },
+    {
+        "filename": "19_remaja_sehat_peduli_sesama.md",
+        "doc_title": "Buku Remaja Sehat Peduli Sesama (Kebersihan dan Kesehatan PMR)",
+        "category": "sanitasi_kesehatan",
+    },
 ]
 
 # Sections that never answer a learner's question

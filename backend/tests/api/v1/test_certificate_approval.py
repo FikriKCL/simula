@@ -88,3 +88,27 @@ def test_queue_filters_and_bulk_approve(client, auth):
     # Yang sudah disetujui tidak diproses ulang.
     assert client.post(P + "/admin/certificates/approve", headers=admin, json={"ids": [cid]}).json()["approved"] == []
     assert client.get(P + "/admin/certificates?status=PENDING", headers=admin).json()["total"] == 0
+
+
+def test_pdf_uses_account_name_and_only_admin_issues_or_revokes(client, auth):
+    import pymupdf
+
+    student, _, cid, school = passed_post_test(client, auth)
+    admin = auth("admin")
+    client.post(P + "/admin/users", headers=admin, json={
+        "username": "pembina_pdf", "display_name": "Pembina", "password": PASSWORD,
+        "role": "INSTRUCTOR", "school_id": school})
+    # Admin Pusat bisa memeriksa PDF sebelum menyetujui; pembina tidak.
+    preview = client.get(P + f"/admin/certificates/{cid}/pdf", headers=admin)
+    assert preview.status_code == 200 and preview.headers["content-type"] == "application/pdf"
+    assert client.get(P + f"/admin/certificates/{cid}/pdf", headers=auth("pembina_pdf")).status_code == 403
+
+    assert client.patch(P + f"/admin/certificates/{cid}", headers=admin, json={"status": "APPROVED"}).status_code == 200
+    pdf = client.get(P + f"/certificates/{cid}/download", headers=student)
+    text = pymupdf.open(stream=pdf.content, filetype="pdf")[0].get_text()
+    assert "Raka Lulus" in text and "Disetujui oleh" in text and "admin" in text
+
+    # Dicabut Admin Pusat: siswa tidak bisa mengunduh lagi.
+    assert client.patch(P + f"/admin/certificates/{cid}", headers=admin,
+                        json={"status": "REJECTED", "note": "Dicabut untuk uji"}).status_code == 200
+    assert client.get(P + f"/certificates/{cid}/download", headers=student).status_code == 409

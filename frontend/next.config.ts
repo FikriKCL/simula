@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Repo punya package-lock.json di root dan di frontend; tetapkan root agar Next tidak menebak.
+  turbopack: { root: __dirname },
 };
 
 export default nextConfig;

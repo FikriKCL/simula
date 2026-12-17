@@ -59,6 +59,8 @@ def material_delete(aid, user, db):
     material = require(db.get(Material, aid))
     lesson = require(db.get(Lesson, material.lesson_id))
     module_for_edit(db, lesson.module_id, user)
+    if db.scalar(select(MaterialProgress.id).where(MaterialProgress.material_id == aid).limit(1)):
+        raise ServiceError(409, "Materi ini sudah dibuka siswa. Ubah isinya saja agar progres siswa tetap aman")
     db.delete(material)
     db.flush()
 

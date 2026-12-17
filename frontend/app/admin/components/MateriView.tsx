@@ -461,6 +461,7 @@ export default function MateriView({
                         type="button"
                         onClick={() => openEditEditor(item)}
                         title="Ubah materi"
+                        aria-label={`Ubah ${item.title}`}
                         className="w-8 h-8 rounded-[10px] border border-edge dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 text-slate-ink dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <PencilIcon className="w-3.5 h-3.5" />
@@ -469,6 +470,7 @@ export default function MateriView({
                         type="button"
                         onClick={() => onDeleteMaterial(item.id)}
                         title="Hapus materi"
+                        aria-label={`Hapus ${item.title}`}
                         className="w-8 h-8 rounded-[10px] border border-edge dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-red-tint text-red-strong flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <TrashIcon className="w-3.5 h-3.5" />
@@ -509,7 +511,7 @@ export default function MateriView({
                 <button
                   type="button"
                   onClick={() => openEditEditor(item)}
-                  aria-label="Ubah materi"
+                  aria-label={`Ubah ${item.title}`}
                   className="w-8 h-8 rounded-[10px] border border-edge dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-ink flex items-center justify-center"
                 >
                   <PencilIcon className="w-3.5 h-3.5" />
@@ -517,7 +519,7 @@ export default function MateriView({
                 <button
                   type="button"
                   onClick={() => onDeleteMaterial(item.id)}
-                  aria-label="Hapus materi"
+                  aria-label={`Hapus ${item.title}`}
                   className="w-8 h-8 rounded-[10px] border border-edge dark:border-slate-700 bg-white dark:bg-slate-800 text-red-strong flex items-center justify-center"
                 >
                   <TrashIcon className="w-3.5 h-3.5" />

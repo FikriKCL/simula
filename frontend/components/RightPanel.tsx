@@ -8,7 +8,7 @@ import { IndonesiaFlagIcon, MoonIcon, SunIcon } from "./Icons";
 import { PikoAvatar } from "./PikoAvatar";
 import { PikoCard, PIKO_CARD_HIDE_BELOW } from "./PikoCard";
 import type { PikoMood } from "./PikoMascot";
-import { api } from "../lib/api";
+import { api, logout } from "../lib/api";
 import { useTheme } from "../lib/useTheme";
 
 /* ============================================================
@@ -80,8 +80,7 @@ function storeHeight(value: number | null) {
 }
 
 function handleLogout() {
-  sessionStorage.removeItem("simula-token");
-  window.location.replace("/login");
+  logout();
 }
 
 function getInitials(name: string | undefined) {

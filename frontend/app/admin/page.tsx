@@ -7,7 +7,7 @@ import {
   QuizQuestion,
   RegistrationStatus,
 } from "./types";
-import { api, errorMessage, type StaffRole } from "@/lib/api";
+import { api, ApiError, errorMessage, type StaffRole } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import ApiState from "@/components/ApiState";
 import {mapWorkspace, type Workspace} from "./adapter";
@@ -25,7 +25,8 @@ import SoalView from "./components/SoalView";
 import SoalEditView from "./components/SoalEditView";
 import LevelView from "./components/LevelView";
 import { AdminAccounts, ArchivedQuestions } from "./components/AdminExtras";
-import { CertificatesView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
+import { PasswordForm } from "@/components/PasswordForm";
+import { CertificatesView, InstructorsView, ReportsView, SchoolsView, StudentsView, useSchools } from "./components/TieredViews";
 import RightPanel from "@/components/RightPanel";
 
 const INSTRUCTOR_TABS: AdminTab[] = ["siswa", "laporan"];
@@ -49,7 +50,8 @@ export default function AdminPage() {
   // Pembina hanya punya tab Siswa dan Laporan; tab lain (mis. awal "dashboard") jatuh ke Siswa.
   const tab: AdminTab = !account || central || INSTRUCTOR_TABS.includes(activeTab) ? activeTab : "siswa";
   const schools = useSchools(!!account, version);
-  const mySchool = account?.role === "INSTRUCTOR" ? schools.find((s) => s.id === account.school_id) : undefined;
+  const [pwOpen, setPwOpen] = useState(false);
+  const mySchool = account?.role === "INSTRUCTOR" ? schools.find((s) => s.id === account.school_id) ?? schools[0] : undefined;
   const {members,registrations,materials,questions}=useMemo(()=>data?mapWorkspace(data):{members:[],registrations:[],materials:[],questions:[]},[data]);
   const [editingQuestion, setEditingQuestion] = useState<QuizQuestion | null>(
     null
@@ -91,7 +93,12 @@ export default function AdminPage() {
   const handleDeleteMaterial=async(id:string)=>{
     const m=materials.find(v=>v.id===id);const withdraw=m?.moduleStatus==="PUBLISHED";
     if(!window.confirm(withdraw?"Hapus materi ini dan tarik seluruh modul dari publikasi ke DRAFT?":"Hapus materi ini?"))return;
-    try{await mutate(()=>api(`/admin/materials/${id}?withdraw=${withdraw}`,{method:"DELETE"}),"Materi dihapus.");}catch{}
+    // Materi yang sudah dibuka siswa: server minta konfirmasi kedua (force) karena progres bacanya ikut terhapus.
+    const remove=(force:boolean)=>api(`/admin/materials/${id}?withdraw=${withdraw}&force=${force}`,{method:"DELETE"});
+    try{await mutate(async()=>{try{return await remove(false);}catch(e){
+      if(!(e instanceof ApiError&&e.status===409&&/sudah dibuka siswa/.test(e.message)))throw e;
+      if(!window.confirm("Materi ini sudah dibuka siswa. Progres baca materi ini ikut terhapus (nilai kuis tetap aman). Tetap hapus?"))throw new Error("Penghapusan dibatalkan.");
+      return remove(true);}},"Materi dihapus.");}catch{}
   };
 
   const handleCreateQuestion = () => {
@@ -135,6 +142,7 @@ export default function AdminPage() {
 
   const handleSwitchTab = (tab: AdminTab) => {
     setActiveTab(tab);
+    setError(""); // galat aksi tab sebelumnya tidak relevan di tab baru
     setEditingQuestion(null);
     setIsCreatingQuestion(false);
   };
@@ -158,8 +166,8 @@ export default function AdminPage() {
       key: "level",
       label: "LEVEL",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M4 19h4v-5H4v5Zm6 0h4V9h-4v10Zm6 0h4V4h-4v15Z" fill={active ? "#E5252A" : "currentColor"} opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M4 19h4v-5H4v5Zm6 0h4V9h-4v10Zm6 0h4V4h-4v15Z" fill={active ? "#E5252A" : "currentColor"} />
         </svg>
       ),
     },
@@ -177,8 +185,17 @@ export default function AdminPage() {
       key: "sekolah",
       label: "SEKOLAH",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+    },
+    {
+      key: "pembina",
+      label: "PEMBINA",
+      renderIcon: (active) => (
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M12 14l-1.5 3 1.5 4 1.5-4z" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -186,8 +203,8 @@ export default function AdminPage() {
       key: "siswa",
       label: "SISWA",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -195,8 +212,8 @@ export default function AdminPage() {
       key: "sertifikat",
       label: "SERTIFIKAT",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.5 13.5 7 22l5-3 5 3-1.5-8.5" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10M8.5 13.5 7 22l5-3 5 3-1.5-8.5" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -204,8 +221,8 @@ export default function AdminPage() {
       key: "laporan",
       label: "LAPORAN",
       renderIcon: (active) => (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" aria-hidden="true">
-          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-4" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity={active ? 1 : 0.7} />
+        <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0 text-navy dark:text-slate-200" fill="none" aria-hidden="true">
+          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3M12 17v-6M16 17v-4" stroke={active ? "#E5252A" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
     },
@@ -213,7 +230,7 @@ export default function AdminPage() {
   const byKey = new Map(centralNav.map((item) => [item.key, item]));
   // Admin Pusat: semua menu. Pembina (Admin Cabang): hanya siswa dan laporan sekolahnya.
   const navOrder: AdminTab[] = central
-    ? ["dashboard", "pendaftaran", "sekolah", "siswa", "level", "materi", "soal", "sertifikat", "laporan"]
+    ? ["dashboard", "pendaftaran", "pembina", "sekolah", "siswa", "level", "materi", "soal", "sertifikat", "laporan"]
     : account ? INSTRUCTOR_TABS : [];
   const navItems = navOrder.map((key) => byKey.get(key)!);
 
@@ -233,6 +250,7 @@ export default function AdminPage() {
                 <button
                   key={item.key}
                   type="button"
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => handleSwitchTab(item.key)}
                   className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-[16px] text-[12px] font-extrabold tracking-wider transition cursor-pointer ${
                     isActive
@@ -258,11 +276,26 @@ export default function AdminPage() {
             </div>
             {mySchool && (
               <p className="hidden md:block text-sm font-extrabold text-navy dark:text-white">
-                Pembina · {mySchool.name}
+                Pembina · {schools.length > 1 ? `${schools.length} sekolah` : mySchool.name}
               </p>
             )}
-            <div className="ml-auto"><RightPanel variant="bar" /></div>
+            {/* Layar sempit: sisakan ruang untuk tombol menu akun yang melayang di kanan atas */}
+            <div className="ml-auto flex items-center gap-2 max-[1100px]:mr-12">
+              <button type="button" aria-expanded={pwOpen} onClick={() => setPwOpen((v) => !v)}
+                className="cursor-pointer rounded-xl border border-line px-3 py-2 text-xs font-extrabold text-navy dark:text-white hover:bg-sky-wash dark:hover:bg-slate-800">
+                {pwOpen ? "Tutup" : "Ubah password"}
+              </button>
+              <RightPanel variant="bar" />
+            </div>
           </header>
+          {pwOpen && (
+            <section aria-label="Ubah password" className="w-full max-w-[1180px] mx-auto px-4 md:px-7 pb-3">
+              <div className="rounded-[18px] border-2 border-edge-soft dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <h2 className="text-sm font-black text-navy dark:text-white">Ubah password akun ini</h2>
+                <PasswordForm />
+              </div>
+            </section>
+          )}
 
           {/* DYNAMIC VIEW CONTENT */}
           <main aria-busy={busy} className="flex-1 w-full max-w-[1180px] mx-auto px-4 md:px-7 pt-1">
@@ -354,8 +387,11 @@ export default function AdminPage() {
               />
             )}
 
+            {tab === "pembina" && central && (
+              <InstructorsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} />
+            )}
             {tab === "sekolah" && central && (
-              <SchoolsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} />
+              <SchoolsView instructors={(data?.admins ?? []).filter((a) => a.role === "INSTRUCTOR")} run={mutate} onGoto={() => handleSwitchTab("pembina")} />
             )}
             {tab === "siswa" && account && <StudentsView role={account.role} schools={schools} notify={showToast} />}
             {tab === "sertifikat" && central && <CertificatesView schools={schools} notify={showToast} />}
@@ -371,15 +407,16 @@ export default function AdminPage() {
               <button
                 key={item.key}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => handleSwitchTab(item.key)}
-                className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[64px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
+                className={`flex flex-1 shrink-0 flex-col items-center justify-center gap-1 min-w-[76px] py-1.5 px-1 rounded-[16px] transition cursor-pointer ${
                   isActive
                     ? "bg-red-tint border-[1.5px] border-red-strong text-red-strong"
                     : "text-slate-muted dark:text-slate-400 border-[1.5px] border-transparent"
                 }`}
               >
                 {item.renderIcon(isActive)}
-                <span className="max-w-full truncate text-xs font-extrabold tracking-wide leading-none uppercase">
+                <span className="max-w-full whitespace-nowrap text-[11px] font-extrabold tracking-wide leading-none uppercase">
                   {({ dashboard: "Beranda", pendaftaran: "Akun", sertifikat: "Sertif" } as Record<string, string>)[item.key] ?? item.label}
                 </span>
               </button>

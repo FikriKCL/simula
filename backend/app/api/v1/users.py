@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from app import schemas as out
 from app.dependencies import admin, current_user, get_db
 from app.schemas import StaffCreate, UserState
-from app.schemas.user import SchoolAssign
+from app.schemas.user import SchoolAssign, SchoolsAssign
 from app.schemas.content import PasswordChange
 from app.services import user_service as service
 
@@ -31,6 +31,12 @@ def user_state(uid: int, data: UserState, user=Depends(admin), db=Depends(get_db
 def user_school(uid: int, data: SchoolAssign, user=Depends(admin), db=Depends(get_db)):
     # Admin Pusat memindahkan pembina/siswa ke sekolah lain, atau menghubungkan akun lama.
     return service.set_school(uid, data.school_id, user, db)
+
+
+@router.put("/admin/users/{uid}/schools", tags=["Admin"])
+def instructor_schools(uid: int, data: SchoolsAssign, user=Depends(admin), db=Depends(get_db)):
+    # Admin Pusat memberi pembina akses ke beberapa sekolah sekaligus.
+    return service.set_instructor_schools(uid, data.school_ids, db)
 
 
 @router.post("/admin/users/{uid}/password", tags=["Admin"])

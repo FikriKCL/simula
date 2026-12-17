@@ -44,14 +44,29 @@ def setup(client, auth):
     return admin, a, b, auth("pembina_a"), auth("pembina_b")
 
 
+def test_instructor_created_first_then_placed(client, auth):
+    admin = auth("admin")
+    body = {"username": "tanpa_sekolah", "display_name": "Pembina", "password": PASSWORD, "role": "INSTRUCTOR"}
+    # Sekolah yang tidak ada ditolak; tanpa sekolah boleh (ditempatkan nanti di halaman Pembina/Sekolah).
+    assert client.post(P + "/admin/users", headers=admin, json=body | {"school_id": 999}).status_code == 422
+    r = client.post(P + "/admin/users", headers=admin, json=body)
+    assert r.status_code == 201, r.text
+    uid = r.json()["id"]
+    pembina = auth("tanpa_sekolah")
+    assert client.get(P + "/school/students", headers=pembina).status_code == 403
+    a, b = make_school(client, admin, "SD Satu"), make_school(client, admin, "SD Dua")
+    r = client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [a, b]})
+    assert r.status_code == 200 and r.json()["school_ids"] == [a, b]
+    assert client.get(P + "/school/students", headers=pembina).status_code == 200
+    # Lepas dari semua sekolah: kembali tanpa sekolah dan ditolak lagi.
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": []}).json()["school_ids"] == []
+    assert client.get(P + "/school/students", headers=pembina).status_code == 403
+    # Pembina tidak bisa menempatkan dirinya sendiri.
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=pembina, json={"school_ids": [a]}).status_code == 403
+
+
 def test_instructor_needs_active_school(client, auth):
     admin = auth("admin")
-    r = client.post(
-        P + "/admin/users",
-        headers=admin,
-        json={"username": "tanpa_sekolah", "display_name": "Pembina", "password": PASSWORD, "role": "INSTRUCTOR"},
-    )
-    assert r.status_code == 422
     # Akun pembina lama tanpa sekolah ditolak di rute sekolah sampai dihubungkan.
     assert client.get(P + "/school/students", headers=auth("teacher")).status_code == 403
     school = make_school(client, admin, "SD Gamma")
@@ -63,9 +78,10 @@ def test_instructor_needs_active_school(client, auth):
 
 def test_instructor_manages_only_own_school(client, auth):
     admin, a, b, pembina_a, pembina_b = setup(client, auth)
-    # school_id dari body diabaikan untuk pembina: siswa selalu masuk sekolah pembina.
-    r = client.post(P + "/school/students", headers=pembina_a,
-                    json={"display_name": "Siti Aminah", "school_id": b})
+    # Sekolah di luar wewenang ditolak; tanpa school_id siswa masuk sekolah satu-satunya pembina.
+    assert client.post(P + "/school/students", headers=pembina_a,
+                       json={"display_name": "Siti Aminah", "school_id": b}).status_code == 403
+    r = client.post(P + "/school/students", headers=pembina_a, json={"display_name": "Siti Aminah"})
     assert r.status_code == 201, r.text
     student = r.json()
     assert student["username"] == "siti_aminah" and student["temporary_password"]
@@ -111,7 +127,44 @@ def test_central_admin_must_pick_school(client, auth):
     # Admin Pusat bisa memfilter per sekolah; pembina tidak bisa melihat sekolah lain lewat filter.
     assert client.get(P + f"/school/students?school_id={a + 1}", headers=admin).json()["total"] == 0
     assert client.get(P + f"/school/members?school_id={a}", headers=admin).json()["total"] == 1
-    assert client.get(P + f"/school/students?school_id={a}", headers=auth("pembina_b")).json()["total"] == 0
+    assert client.get(P + f"/school/students?school_id={a}", headers=auth("pembina_b")).status_code == 403
+
+
+def test_central_admin_assigns_many_schools(client, auth):
+    admin, a, b, pembina_a, _ = setup(client, auth)
+    client.post(P + "/school/students", headers=admin, json={"display_name": "Budi Beta", "school_id": b})
+    uid = client.get(P + "/users/me", headers=pembina_a).json()["id"]
+    assert client.get(P + "/school/students", headers=pembina_a).json()["total"] == 0
+    r = client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [a, b]})
+    assert r.status_code == 200 and r.json()["school_ids"] == [a, b], r.text
+    assert [s["id"] for s in client.get(P + "/school/schools", headers=pembina_a).json()] == [a, b]
+    assert client.get(P + "/school/students", headers=pembina_a).json()["total"] == 1
+    assert client.get(P + f"/school/students?school_id={a}", headers=pembina_a).json()["total"] == 0
+    # Dua sekolah: pembina wajib memilih sekolah tujuan.
+    assert client.post(P + "/school/students", headers=pembina_a, json={"display_name": "Cici"}).status_code == 422
+    assert client.post(P + "/school/students", headers=pembina_a,
+                       json={"display_name": "Cici", "school_id": b}).status_code == 201
+    # Satu sekolah dikunci: pembina tetap masuk, hanya melihat sekolah aktif.
+    client.patch(P + f"/schools/{a}", headers=admin, json={"active": False})
+    assert [s["id"] for s in client.get(P + "/school/schools", headers=pembina_a).json()] == [b]
+    assert client.post(P + "/auth/login", json={"username": "pembina_a", "password": PASSWORD}).status_code == 200
+    # Cabut sekolah b: kembali hanya sekolah a (yang dikunci) sehingga akses terkunci.
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [a]}).status_code == 200
+    assert client.get(P + "/school/students", headers=pembina_a).status_code == 401
+    assert client.put(P + f"/admin/users/{uid}/schools", headers=admin, json={"school_ids": [999]}).status_code == 422
+
+
+def test_temporary_password_must_be_changed(client, auth):
+    _, _, _, pembina_a, _ = setup(client, auth)
+    created = client.post(P + "/school/students", headers=pembina_a, json={"display_name": "Dewi Lestari"}).json()
+    token = client.post(P + "/auth/login", json={"username": created["username"],
+                                                 "password": created["temporary_password"]}).json()["access_token"]
+    student = {"Authorization": "Bearer " + token}
+    assert client.get(P + "/users/me", headers=student).json()["must_change_password"] is True
+    r = client.post(P + "/users/me/password", headers=student,
+                    json={"current_password": created["temporary_password"], "new_password": "password-baru-123"})
+    assert r.status_code == 200, r.text
+    assert client.get(P + "/users/me", headers=student).json()["must_change_password"] is False
 
 
 def test_import_is_all_or_nothing(client, auth):
@@ -138,12 +191,16 @@ def test_import_is_all_or_nothing(client, auth):
 
 def test_locked_school_blocks_instructor_and_registration(client, auth):
     admin, a, b, pembina_a, pembina_b = setup(client, auth)
-    assert {s["id"] for s in client.get(P + "/schools/public").json()} == {a, b}
+    assert {s["id"] for s in client.get(P + "/schools/public").json()} == {1, a, b}  # 1 = sekolah uji default
     r = client.patch(P + f"/schools/{a}", headers=admin, json={"active": False})
     assert r.status_code == 200 and r.json()["active"] is False
     assert client.get(P + "/school/students", headers=pembina_a).status_code == 401
     assert client.get(P + "/school/students", headers=pembina_b).status_code == 200
-    assert [s["id"] for s in client.get(P + "/schools/public").json()] == [b]
+    login = client.post(P + "/auth/login", json={"username": "pembina_a", "password": PASSWORD})
+    assert login.status_code == 403 and "dikunci" in login.json()["detail"]
+    assert client.post(P + "/auth/login", json={"username": "pembina_b", "password": PASSWORD}).status_code == 200
+    public = [s["id"] for s in client.get(P + "/schools/public").json()]
+    assert b in public and a not in public
     r = client.post(P + "/auth/register", json={"username": "siswa_baru", "display_name": "Siswa Baru",
                                                 "password": PASSWORD, "school_id": a})
     assert r.status_code == 422

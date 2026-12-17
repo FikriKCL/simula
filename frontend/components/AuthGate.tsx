@@ -2,15 +2,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { api, isStaff, refreshSession } from "@/lib/api";
+import { api, isStaff, loginPath, refreshSession } from "@/lib/api";
 import { LoadingScreen } from "./Loading";
 import { PikoMascot } from "./PikoMascot";
+import { PasswordForm } from "./PasswordForm";
 export default function AuthGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [state, setState] = useState<
     "loading" | "signed-in" | "guest" | "error"
   >("loading");
   const [role, setRole] = useState("");
+  const [mustChange, setMustChange] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
@@ -21,10 +23,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         if (active) setState("guest");
       });
     else
-      api<{ role: string }>("/users/me")
+      api<{ role: string; must_change_password?: boolean }>("/users/me")
         .then((user) => {
           if (active) {
             setRole(user.role);
+            setMustChange(!!user.must_change_password);
             setState("signed-in");
           }
         })
@@ -42,7 +45,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, []);
   const protectedPage =
-    /^\/(dashboard|materi|profil|belajar|kuis|admin)(\/|$)/.test(pathname);
+    pathname !== "/admin/login" && /^\/(dashboard|materi|profil|belajar|kuis|admin)(\/|$)/.test(pathname);
   if (!protectedPage) return children;
   if (state === "loading")
     return (
@@ -80,7 +83,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
 
         <Link
           className="inline-flex w-full items-center justify-center rounded-xl border-2 border-line bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
-          href={`/login?next=${encodeURIComponent(pathname)}`}
+          href={`${loginPath(pathname)}?next=${encodeURIComponent(pathname)}`}
         >
           Buka halaman masuk
         </Link>
@@ -91,6 +94,17 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           </Link>
         </p>
       </main>
+    );
+  // Password sementara dari admin/pembina wajib diganti sebelum memakai aplikasi.
+  if (mustChange)
+    return (
+      <GateShell>
+        <h1 className="font-heading text-2xl font-extrabold">Ganti password dulu</h1>
+        <p className="my-3 font-semibold text-muted">
+          Akun ini memakai password sementara. Buat password baru yang hanya kamu ketahui.
+        </p>
+        <PasswordForm className="grid gap-3" onDone={() => setMustChange(false)} />
+      </GateShell>
     );
   if (pathname.startsWith("/admin") && !isStaff(role))
     return (

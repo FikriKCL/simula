@@ -13,6 +13,7 @@ def test_material_run_snapshot_certificate_and_profile(client, auth):
             "display_name": "Raka",
             "password": "secure-password-123",
             "email": "raka@example.org",
+            "school_id": 1,
         },
     )
     assert r.status_code == 201, r.text

@@ -1,13 +1,13 @@
 import re
 import secrets
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
-from app.models import User
+from app.models import InstructorSchool, School, User
 from app.security import hasher
 
 from .common import ServiceError, add, record, require, transactional
-from .school_service import active_school
+from .school_service import active_school, instructor_school_ids
 
 # Peran yang selalu terikat ke satu sekolah.
 SCHOOL_ROLES = ("STUDENT", "INSTRUCTOR")
@@ -25,7 +25,7 @@ def unique_username(db, seed):
 
 
 @transactional
-def create_user(data, role, db, registration_status="APPROVED"):
+def create_user(data, role, db, registration_status="APPROVED", must_change_password=False):
     if db.scalar(select(User.id).where(User.username == data.username)):
         raise ServiceError(409, "Username sudah terdaftar")
     if data.email and db.scalar(
@@ -42,6 +42,7 @@ def create_user(data, role, db, registration_status="APPROVED"):
             school_id=data.school_id,
             role=role,
             registration_status=registration_status,
+            must_change_password=must_change_password,
         ),
     )
     # Always serialize through an allow-list to keep password_hash private.
@@ -57,12 +58,14 @@ def me(user):
 
 
 def staff_create(data, user, db):
-    # Pembina dan siswa wajib punya sekolah aktif; Admin Pusat/reviewer tidak terikat sekolah.
-    if data.role in SCHOOL_ROLES:
+    # Siswa wajib punya sekolah aktif; pembina boleh dibuat dulu lalu ditempatkan di halaman Pembina/Sekolah.
+    # Admin Pusat/reviewer tidak terikat sekolah.
+    if data.role in SCHOOL_ROLES and not (data.role == "INSTRUCTOR" and data.school_id is None):
         active_school(db, data.school_id)
     else:
         data.school_id = None
-    return create_user(data, data.role, db)
+    # Password awal diketahui Admin Pusat, jadi pemilik akun wajib menggantinya.
+    return create_user(data, data.role, db, must_change_password=True)
 
 
 @transactional
@@ -73,6 +76,26 @@ def set_school(uid, school_id, user, db):
     account.school_id = active_school(db, school_id).id
     db.flush()
     return {"id": account.id, "school_id": account.school_id}
+
+
+@transactional
+def set_instructor_schools(uid, school_ids, db):
+    """Atur semua sekolah pembina: sekolah pertama jadi sekolah utama, sisanya akses tambahan."""
+    account = require(db.get(User, uid))
+    if account.role != "INSTRUCTOR":
+        raise ServiceError(409, "Hanya pembina yang bisa diberi akses beberapa sekolah")
+    ids = list(dict.fromkeys(school_ids))
+    for sid in ids:
+        if db.get(School, sid) is None:
+            raise ServiceError(422, "Sekolah tidak ditemukan")
+    if account.school_id not in ids:
+        account.school_id = ids[0] if ids else None
+    db.execute(delete(InstructorSchool).where(InstructorSchool.user_id == uid))
+    for sid in ids:
+        if sid != account.school_id:
+            db.add(InstructorSchool(user_id=uid, school_id=sid))
+    db.flush()
+    return {"id": account.id, "school_id": account.school_id, "school_ids": instructor_school_ids(db, account)[0]}
 
 
 @transactional
@@ -95,6 +118,7 @@ def reset_password(uid, user, db):
         raise ServiceError(403, "Password admin lain tidak dapat diatur ulang dari sini")
     temporary = secrets.token_urlsafe(9)
     account.password_hash = hasher.hash(temporary)
+    account.must_change_password = True
     db.flush()
     return {"id": account.id, "temporary_password": temporary}
 
@@ -105,5 +129,6 @@ def change_password(data, user, db):
     if not hasher.verify(data.current_password, account.password_hash):
         raise ServiceError(400, "Password lama salah")
     account.password_hash = hasher.hash(data.new_password)
+    account.must_change_password = False
     db.flush()
     return {"changed": True}

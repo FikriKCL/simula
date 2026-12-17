@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.models import School
+from app.models import InstructorSchool, School
 
 from .common import ServiceError, add, record, records, require, transactional
 
@@ -25,6 +25,25 @@ def active_school(db, school_id):
     if school is None or not school.active:
         raise ServiceError(422, "Sekolah tidak ditemukan atau sedang tidak aktif")
     return school
+
+
+def instructor_school_ids(db, user):
+    """(semua, aktif) id sekolah pembina: sekolah utama + akses tambahan dari Admin Pusat."""
+    ids = set(db.scalars(select(InstructorSchool.school_id).where(InstructorSchool.user_id == user.id)))
+    if user.school_id is not None:
+        ids.add(user.school_id)
+    if not ids:
+        return [], []
+    active = set(db.scalars(select(School.id).where(School.id.in_(ids), School.active.is_(True))))
+    return sorted(ids), sorted(active)
+
+
+def staff_schools(db, scope):
+    """Sekolah yang boleh dipilih akun staf (pembina: miliknya; Admin Pusat: semua)."""
+    query = select(School).order_by(School.name, School.id)
+    if scope is not None:
+        query = query.where(School.id.in_(scope))
+    return [{"id": s.id, "name": s.name, "city": s.city, "active": s.active} for s in db.scalars(query)]
 
 
 @transactional
