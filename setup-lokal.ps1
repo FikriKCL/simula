@@ -75,7 +75,8 @@ if ($load) {
 
 Write-Step 'Menyiapkan web'
 Set-Location $frontend
-if (-not (Test-Path node_modules)) {
+# Cek program next, bukan foldernya saja: node_modules yang terpasang setengah tetap ada tapi tidak bisa build
+if (-not (Test-Path node_modules\.bin\next.cmd)) {
   npm ci
   Assert-Ok 'npm ci'
 }
