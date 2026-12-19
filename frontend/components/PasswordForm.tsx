@@ -46,7 +46,8 @@ export function PasswordForm({ onDone, className = "grid gap-3 sm:grid-cols-3" }
           />
         </label>
       ))}
-      <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
+      {/* col-span-full, bukan col-span-3: di grid satu kolom (gerbang password) col-span-3 menambah kolom implisit dan form melebar keluar kartu */}
+      <div className="col-span-full flex flex-wrap items-center gap-3">
         <button
           disabled={busy}
           className="cursor-pointer rounded-[12px] bg-brand px-5 py-2.5 font-heading text-sm font-extrabold text-white shadow-[0_3px_0_var(--red-shadow)] disabled:opacity-60"
