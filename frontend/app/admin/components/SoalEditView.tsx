@@ -189,7 +189,7 @@ export default function SoalEditView({
   };
 
   const handleAddOption = () => {
-    if (options.length >= 6) return;
+    if (options.length >= 7) return;
     const newId = `opt-${Date.now()}`;
     setOptions((prev) => [...prev, { id: newId, text: "" }]);
   };
@@ -739,7 +739,7 @@ export default function SoalEditView({
           <button
             type="button"
             disabled={
-              options.length >= 6 ||
+              options.length >= 7 ||
               saving ||
               uploading ||
               selectedType === "Benar / salah"

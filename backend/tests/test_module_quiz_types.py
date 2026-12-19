@@ -17,3 +17,15 @@ def test_every_topic_has_each_question_type_and_valid_bank():
                     for url in item.get("images", []):
                         assert (Path("app") / url.lstrip("/")).is_file(), url
         assert types == {"TRUE_FALSE", "ORDERING", "MATCHING", "IMAGE_CHOICE"}, code
+
+
+def test_ordering_allows_seven_options_but_not_eight():
+    import pytest
+    from pydantic import ValidationError
+
+    prinsip = ["Kemanusiaan", "Kesamaan", "Kenetralan", "Kemandirian", "Kesukarelaan", "Kesatuan", "Kesemestaan"]
+    QuestionCreate(question_type="ORDERING", prompt="Urutkan 7 Prinsip Dasar.", options=prinsip,
+                   correct_index=0, explanation="Urutan prinsip dasar.")
+    with pytest.raises(ValidationError):
+        QuestionCreate(question_type="ORDERING", prompt="Urutkan.", options=prinsip + ["Lainnya"],
+                       correct_index=0, explanation="Terlalu banyak pilihan.")

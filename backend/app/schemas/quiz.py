@@ -9,12 +9,12 @@ from .assets import AssetUrl
 class QuestionCreate(BaseModel):
     # ORDERING: options disimpan dalam urutan benar. MATCHING: left_items[i] berpasangan dengan options[i].
     question_type: Literal["SINGLE_CHOICE", "IMAGE_CHOICE", "TRUE_FALSE", "ORDERING", "MATCHING"] = "SINGLE_CHOICE"
-    left_items: list[str] = Field(default_factory=list, max_length=6)
-    left_images: list[AssetUrl | None] = Field(default_factory=list, max_length=6)
+    left_items: list[str] = Field(default_factory=list, max_length=7)
+    left_images: list[AssetUrl | None] = Field(default_factory=list, max_length=7)
     image_url: AssetUrl | None = None
-    option_images: list[AssetUrl | None] = Field(default_factory=list, max_length=6)
+    option_images: list[AssetUrl | None] = Field(default_factory=list, max_length=7)
     prompt: str = Field(min_length=3, max_length=2000)
-    options: list[str] = Field(min_length=2, max_length=6)
+    options: list[str] = Field(min_length=2, max_length=7)
     correct_index: int = Field(ge=0)
     explanation: str = Field(min_length=3, max_length=2000)
 
