@@ -3,6 +3,7 @@
 Dipakai oleh app.import_modules. Soal diambil dari Buku Materi PMI (PMR Mula).
 Format soal: (pertanyaan, [pilihan], indeks_benar, penjelasan).
 """
+from app.module_kk import KK1_POST, KK1_PRE, KK2_POST, KK2_PRE, KK3_POST, KK3_PRE
 from app.module_quizzes import ASB_POST, ASB_PRE, KR_POST, KR_PRE, PP_POST, PP_PRE
 
 
@@ -256,6 +257,20 @@ LEVELS = {
                   ("Pelindung Sebaya", "Menjaga diri dari HIV, penyakit menular, rokok, dan napza, "
                                        "serta menjadi pendidik sebaya."),
                   "Pelajari HIV dan AIDS, hepatitis-B, TBC, rokok, alkohol, napza, dan Pendidikan Remaja Sebaya."),
+        ],
+    },
+    "KK": {
+        "name": "Kesehatan dan Kebersihan",
+        "levels": [
+            level("Kenali Bersih dan Sehat", (1, 10), ["Hidup Bersih dan Sehat"], KK1_PRE, KK1_POST,
+                  ("Sahabat Bersih", "Paham arti bersih dan sehat, empat dimensi sehat, dan gizi seimbang."),
+                  "Kenali arti kebersihan dan kesehatan, empat dimensi sehat, kebersihan diri, zat gizi, dan IMT."),
+            level("Gaya Hidup Bersih dan Sehat", (11, 15), ["Olahraga dan Gaya Hidup Sehat"], KK2_PRE, KK2_POST,
+                  ("Penggerak Hidup Sehat", "Rajin bergerak, menolak rokok, dan menjaga MCK serta sampah keluarga."),
+                  "Pelajari olahraga, menolak rokok dan alkohol, bersepeda, MCK, sampah, dan pencegahan penyakit."),
+            level("Bersih, Sehat, dan Peduli", (16, 22), ["Rumah dan Lingkungan"], KK3_PRE, KK3_POST,
+                  ("Duta Bersih dan Sehat", "Membentuk kebiasaan baik di rumah, sekolah, dan lingkungan."),
+                  "Bentuk kebiasaan baik untuk diri, keluarga, sekolah, dan lingkungan, serta kenali Tri Bakti dan 7 Prinsip."),
         ],
     },
 }

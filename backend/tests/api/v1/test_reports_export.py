@@ -74,6 +74,7 @@ def test_export_has_three_sheets_and_safe_cells(client, auth):
     assert 'filename="laporan-simula-' in r.headers["content-disposition"]
     book = load_workbook(BytesIO(r.content))
     assert book.sheetnames == ["Ringkasan Sekolah", "Siswa", "Sertifikat"]
+    assert all(sheet.auto_filter.ref and sheet.auto_filter.ref.startswith("A1:") for sheet in book)
 
     schools = list(book["Ringkasan Sekolah"].iter_rows(min_row=2, values_only=True))
     assert [row[0] for row in schools] == ["SD Alpha"]

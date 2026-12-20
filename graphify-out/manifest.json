@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "backend/app/api/v1/administration.py": {
-    "mtime": 1797220489.0797598,
-    "seen": 1797220723.7917686,
-    "ast_hash": "cee414c60c703b337da1d6d27b644ccd",
+    "mtime": 1797785718.324216,
+    "seen": 1797786312.2371495,
+    "ast_hash": "fc910303ee0460228f3cc49a9415cc88",
     "semantic_hash": ""
   },
   "backend/app/api/v1/auth.py": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "backend/app/api/v1/schools.py": {
-    "mtime": 1796465794.451232,
-    "seen": 1796467586.7381852,
-    "ast_hash": "e804a60cd63d398ebf9ce083ec637459",
+    "mtime": 1797778666.3881264,
+    "seen": 1797779011.3242037,
+    "ast_hash": "d3547fd2b58098f305c562acfedef81a",
     "semantic_hash": ""
   },
   "backend/app/api/v1/users.py": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "backend/app/config.py": {
-    "mtime": 1796465794.4541447,
-    "seen": 1796467586.7382586,
-    "ast_hash": "877ba9bddc53d004a63412d3c4fd644d",
+    "mtime": 1797807614.4800162,
+    "seen": 1797809314.483548,
+    "ast_hash": "adeb8aee9fc91e995cb62f8dd67b26f2",
     "semantic_hash": ""
   },
   "backend/app/database.py": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "backend/app/import_modules.py": {
-    "mtime": 1797219893.8234055,
-    "seen": 1797220218.7486463,
-    "ast_hash": "3b053f6d92cd7c39ba4aba44966cd07c",
+    "mtime": 1797782072.6369553,
+    "seen": 1797785616.4955485,
+    "ast_hash": "c26f1d64e3d75ab2fe3321690808bfaf",
     "semantic_hash": ""
   },
   "backend/app/main.py": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "backend/app/module_levels.py": {
-    "mtime": 1796465794.4591875,
-    "seen": 1796467586.7383325,
-    "ast_hash": "0381209d829b7401fdf8b640b2259478",
+    "mtime": 1797782072.6369553,
+    "seen": 1797785616.498202,
+    "ast_hash": "65203388f6943bf17b86ed021c2928f9",
     "semantic_hash": ""
   },
   "backend/app/module_quizzes.py": {
@@ -258,15 +258,15 @@
     "semantic_hash": ""
   },
   "backend/app/schemas/module.py": {
-    "mtime": 1791158820.8366017,
-    "seen": 1796467586.738372,
-    "ast_hash": "bc9cba1c08415c9d4033182f92eb85ff",
+    "mtime": 1797776989.267334,
+    "seen": 1797779011.32697,
+    "ast_hash": "626e9544f847952cf4d87d0f6477ee4e",
     "semantic_hash": ""
   },
   "backend/app/schemas/quiz.py": {
-    "mtime": 1796465794.4700992,
-    "seen": 1796467586.7383754,
-    "ast_hash": "30d43e81bc5cf570f3ad7f60b17919cb",
+    "mtime": 1797775866.454779,
+    "seen": 1797779011.3269715,
+    "ast_hash": "dd9c4189312fe0d4d0ba3831c45e8d28",
     "semantic_hash": ""
   },
   "backend/app/schemas/report.py": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/admin_service.py": {
-    "mtime": 1796637841.788189,
-    "seen": 1796640964.651722,
-    "ast_hash": "4c2f8d073d2cd12c560aec436b05211a",
+    "mtime": 1797781969.2566593,
+    "seen": 1797785616.500448,
+    "ast_hash": "22f1c61d2f247bdb564b01f0dcdd78a1",
     "semantic_hash": ""
   },
   "backend/app/services/auth_service.py": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/certificate_service.py": {
-    "mtime": 1797220506.1050649,
-    "seen": 1797220723.7961621,
-    "ast_hash": "1e593e751c3c807870a4d4cfe01036ae",
+    "mtime": 1797782216.025798,
+    "seen": 1797785616.5007365,
+    "ast_hash": "d9e1cca5452637f812ca16a1fd5578e2",
     "semantic_hash": ""
   },
   "backend/app/services/chat_service.py": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/content_service.py": {
-    "mtime": 1796635806.652856,
-    "seen": 1796636305.5371554,
-    "ast_hash": "1dd26f5d8f2a2817fb0c0e2f86a11309",
+    "mtime": 1797776989.2697792,
+    "seen": 1797779011.3284624,
+    "ast_hash": "4e4335933ea387bdf6cfb97cda5deea7",
     "semantic_hash": ""
   },
   "backend/app/services/learning_service.py": {
@@ -354,15 +354,15 @@
     "semantic_hash": ""
   },
   "backend/app/services/module_service.py": {
-    "mtime": 1791158820.8418758,
-    "seen": 1796467586.738427,
-    "ast_hash": "c7475e8468d25f24761277093d8b53d7",
+    "mtime": 1797776989.2737129,
+    "seen": 1797779011.328575,
+    "ast_hash": "e273a9b3c29368893a138056773fd500",
     "semantic_hash": ""
   },
   "backend/app/services/quiz_service.py": {
-    "mtime": 1796465794.4789834,
-    "seen": 1796467586.738429,
-    "ast_hash": "02182e2901da6f0d8028b5a3413a1d20",
+    "mtime": 1797776989.2737129,
+    "seen": 1797779011.3285766,
+    "ast_hash": "5d41c6af565ef7a265ce3f60e65cc41a",
     "semantic_hash": ""
   },
   "backend/app/services/rag_service.py": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/report_service.py": {
-    "mtime": 1796635089.951555,
-    "seen": 1796636305.5379663,
-    "ast_hash": "892142ff188674d92feda76152e2d6e8",
+    "mtime": 1797781969.2600944,
+    "seen": 1797785616.502063,
+    "ast_hash": "f4fb5d548411a65cd5e7f8faa97d44a4",
     "semantic_hash": ""
   },
   "backend/app/services/school_service.py": {
@@ -492,15 +492,15 @@
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_workflows.py": {
-    "mtime": 1796630431.594359,
-    "seen": 1796634166.8405862,
-    "ast_hash": "14a99bf3bf98dcb87b47100260650f84",
+    "mtime": 1797776989.2781801,
+    "seen": 1797779011.3300462,
+    "ast_hash": "76aae8566819b6a52663245bf9a1c204",
     "semantic_hash": ""
   },
   "backend/tests/conftest.py": {
-    "mtime": 1796630422.210721,
-    "seen": 1796634166.840588,
-    "ast_hash": "494e894deba0837c6d63a39b63e1c7f6",
+    "mtime": 1797807614.4878087,
+    "seen": 1797809314.4995267,
+    "ast_hash": "c18164bfe2d75e9cb0b61d936b27f163",
     "semantic_hash": ""
   },
   "backend/tests/security/test_security.py": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_demo_integration.py": {
-    "mtime": 1796635725.2173865,
-    "seen": 1796636305.5445898,
-    "ast_hash": "efc36e66f1c34abf1a9750abc128f93e",
+    "mtime": 1797807614.4878087,
+    "seen": 1797809314.5016432,
+    "ast_hash": "2d9166f2936c2768b8ad70ffbbf05211",
     "semantic_hash": ""
   },
   "backend/tests/test_security.py": {
@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_workflows.py": {
-    "mtime": 1796630422.2112412,
-    "seen": 1796634166.8415987,
-    "ast_hash": "203e2660a06ad26eb5b44e59a45e8f67",
+    "mtime": 1797776989.2812881,
+    "seen": 1797779011.331043,
+    "ast_hash": "5464c6601c23b28d380448951f734f96",
     "semantic_hash": ""
   },
   "chatbot/chunk_and_embed.py": {
@@ -600,10 +600,10 @@
     "semantic_hash": "65f3381b2e7e0a861ed2b3fe10b23be8"
   },
   "frontend/app/admin/adapter.ts": {
-    "mtime": 1796465794.518106,
-    "seen": 1796467586.7385476,
-    "ast_hash": "9ede4df10d9c203c4cf21dc3d387abff",
-    "semantic_hash": "9ede4df10d9c203c4cf21dc3d387abff"
+    "mtime": 1797781947.8891523,
+    "seen": 1797785616.5087059,
+    "ast_hash": "dfd28a489919891957670b2125faf663",
+    "semantic_hash": ""
   },
   "frontend/app/admin/backend-types.ts": {
     "mtime": 1796635322.7144327,
@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "frontend/app/admin/components/DashboardView.tsx": {
-    "mtime": 1796465794.5371156,
-    "seen": 1796467586.7385614,
-    "ast_hash": "44ad313d03950388f3fe5383bfa2d882",
+    "mtime": 1797782625.3112183,
+    "seen": 1797785616.5093098,
+    "ast_hash": "5bdde147f493ef6e596b88c193b49435",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/FormErrors.tsx": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "frontend/app/admin/components/MateriView.tsx": {
-    "mtime": 1796638031.529302,
-    "seen": 1796640964.65733,
-    "ast_hash": "da363f77a10ef720608334d672dc3696",
+    "mtime": 1797781947.8900938,
+    "seen": 1797785616.5098095,
+    "ast_hash": "07de83d1be09339e7a2fc0ee0393cccf",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/MaterialContentFields.tsx": {
-    "mtime": 1796465794.5410388,
-    "seen": 1796467586.7386,
-    "ast_hash": "6b43c23510d868ffb683589bb588d59c",
+    "mtime": 1797785766.570016,
+    "seen": 1797786312.2543225,
+    "ast_hash": "ea7da39d69e26503f6b621efe4aa0dda",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/MaterialEditor.tsx": {
@@ -684,15 +684,15 @@
     "semantic_hash": "21319de9f51d4b27ee071560b62a1a99"
   },
   "frontend/app/admin/components/SoalEditView.tsx": {
-    "mtime": 1796465794.5456104,
-    "seen": 1796467586.7386172,
-    "ast_hash": "bd1e0f911ba85cda051f9b2d8bd8b46c",
+    "mtime": 1797781953.823356,
+    "seen": 1797785616.5110226,
+    "ast_hash": "d77241e1fbd949faff4682f4acc4ecff",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/SoalView.tsx": {
-    "mtime": 1796465794.5456104,
-    "seen": 1796467586.7386198,
-    "ast_hash": "f510096a45aae346b2d1486d3a932acf",
+    "mtime": 1797781947.8910925,
+    "seen": 1797785616.5110247,
+    "ast_hash": "c1d946b6edbfe3de127b38309c92ec78",
     "semantic_hash": ""
   },
   "frontend/app/admin/layout.tsx": {
@@ -702,10 +702,10 @@
     "semantic_hash": "76d6b7154a157dc0c3060553316b1d39"
   },
   "frontend/app/admin/mockData.ts": {
-    "mtime": 1795689150.9308977,
-    "seen": 1796467586.7386293,
-    "ast_hash": "a243ef87f38caca0cf3aa9df3a38b3ba",
-    "semantic_hash": "a243ef87f38caca0cf3aa9df3a38b3ba"
+    "mtime": 1797782339.3775928,
+    "seen": 1797785616.5112376,
+    "ast_hash": "5808ec098c1e699b4ffe0dedbb8f79c5",
+    "semantic_hash": ""
   },
   "frontend/app/admin/page.tsx": {
     "mtime": 1797222993.6605031,
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "frontend/app/admin/types.ts": {
-    "mtime": 1797222675.1970687,
-    "seen": 1797222784.8098736,
-    "ast_hash": "8733d5fad277eb0e4ddf19472989935c",
+    "mtime": 1797781947.888199,
+    "seen": 1797785616.511363,
+    "ast_hash": "55ef9cd7cf32bf878bd4ed4ad3c043a9",
     "semantic_hash": ""
   },
   "frontend/app/api/chat/route.ts": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "frontend/app/belajar/[id]/page.tsx": {
-    "mtime": 1796637338.317179,
-    "seen": 1796640964.6584942,
-    "ast_hash": "891f0aaaca36c5fe64edf9ba33c7fb79",
+    "mtime": 1797776989.283298,
+    "seen": 1797779011.335199,
+    "ast_hash": "85ee230b157d39439abc55ac1cffc0d9",
     "semantic_hash": ""
   },
   "frontend/app/daftar/page.tsx": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "frontend/app/materi/[id]/page.tsx": {
-    "mtime": 1796637325.7851927,
-    "seen": 1796640964.659152,
-    "ast_hash": "c39df3ea1cb22fa53cfac57ca9520a05",
+    "mtime": 1797785776.1763647,
+    "seen": 1797786312.2568686,
+    "ast_hash": "bb1c6f87b7e5cc68334088fba4467bd8",
     "semantic_hash": ""
   },
   "frontend/app/materi/page.tsx": {
@@ -852,9 +852,9 @@
     "semantic_hash": "3a6fb2fb174242be693bd60d65d476f5"
   },
   "frontend/components/LevelPath.tsx": {
-    "mtime": 1796637260.7025237,
-    "seen": 1796640964.659896,
-    "ast_hash": "7078b21e7f2ed4a7ef2b7d3c52e1c645",
+    "mtime": 1797776989.28453,
+    "seen": 1797779011.337045,
+    "ast_hash": "8638c4004605cd9ef32a860cd140ec7c",
     "semantic_hash": ""
   },
   "frontend/components/Loading.tsx": {
@@ -930,9 +930,9 @@
     "semantic_hash": "6c4307ffa009658f5c97f5629094c0c2"
   },
   "frontend/lib/api.ts": {
-    "mtime": 1797221456.009777,
-    "seen": 1797221638.5085917,
-    "ast_hash": "56e8b62c21a22728274407c3f1e779fd",
+    "mtime": 1797782194.881127,
+    "seen": 1797785616.515232,
+    "ast_hash": "ca8ef50b89e67d6c3f4da9d0e19e62b4",
     "semantic_hash": ""
   },
   "frontend/lib/chat/constants.ts": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": "73c1b6218dd064675e35728bfedcd448"
   },
   "README-ADMIN-TERBARU.md": {
-    "mtime": 1796465794.4402463,
-    "seen": 1796467586.7387934,
-    "ast_hash": "5707bf81b4d196b5fddfef4eb31d09ef",
+    "mtime": 1797807614.4800162,
+    "seen": 1797809314.5260224,
+    "ast_hash": "1217b2377044eff5f6d77cbd3ca3d5d8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "backend/app/module_quiz_types.py": {
-    "mtime": 1796465794.4591875,
-    "seen": 1796467586.738337,
-    "ast_hash": "1bc6e803d3ddd92f2953f9873ac86602",
+    "mtime": 1797775866.4513268,
+    "seen": 1797779011.3258426,
+    "ast_hash": "906302f19e1944780f455d92d63ccd13",
     "semantic_hash": ""
   },
   "backend/app/services/school_admin_service.py": {
@@ -1086,15 +1086,15 @@
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_reports_export.py": {
-    "mtime": 1796635236.804813,
-    "seen": 1796636305.5401838,
-    "ast_hash": "d697e7c364d33d1da15d9beecf10cccc",
+    "mtime": 1797782249.8570645,
+    "seen": 1797785616.5050497,
+    "ast_hash": "e5d1f2fd693f6d1043c5e5331b336742",
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_school_admin.py": {
-    "mtime": 1797222564.2015042,
-    "seen": 1797222784.8036287,
-    "ast_hash": "3d9590349e4554840a72dcd89955065f",
+    "mtime": 1797778757.089806,
+    "seen": 1797779011.3300447,
+    "ast_hash": "4f8fe5b68d31e158ebba120ec0daf966",
     "semantic_hash": ""
   },
   "backend/tests/security/test_roles.py": {
@@ -1104,33 +1104,33 @@
     "semantic_hash": ""
   },
   "backend/tests/test_module_quiz_types.py": {
-    "mtime": 1796465794.518106,
-    "seen": 1796467586.7385178,
-    "ast_hash": "3b7f1996455ca603f43d86ba1eb8c9bb",
+    "mtime": 1797775866.4597602,
+    "seen": 1797779011.3309495,
+    "ast_hash": "841099e719d3d33f031a786172fc1566",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/TieredViews.tsx": {
-    "mtime": 1797222675.193408,
-    "seen": 1797222784.809567,
-    "ast_hash": "8152538af3ed0ebc7af91b3c6a6c2b7c",
+    "mtime": 1797809226.3627326,
+    "seen": 1797809314.5095022,
+    "ast_hash": "cb47ebd7daf5ff04017a140e58b96547",
     "semantic_hash": ""
   },
   "backend/app/services/certificate_template.py": {
-    "mtime": 1797220848.3379745,
-    "seen": 1797221170.9842765,
-    "ast_hash": "c0a56eb0371b500db11c01896a36b235",
+    "mtime": 1797782216.0254292,
+    "seen": 1797785616.5007415,
+    "ast_hash": "2b20695cf7cb9bd8739e25c63546b9c8",
     "semantic_hash": ""
   },
   "backend/tests/api/v1/test_certificate_template.py": {
-    "mtime": 1797220860.6561787,
-    "seen": 1797221170.985828,
-    "ast_hash": "89e07e7f3c6026e2cf558108a3941f02",
+    "mtime": 1797782256.512193,
+    "seen": 1797785616.504593,
+    "ast_hash": "911a410bd791c441264e7232657da62c",
     "semantic_hash": ""
   },
   "frontend/components/PasswordForm.tsx": {
-    "mtime": 1796635379.397033,
-    "seen": 1796636305.5693302,
-    "ast_hash": "f1215b8596b27e380d5f20c434c8a329",
+    "mtime": 1797775866.4877014,
+    "seen": 1797779011.3373952,
+    "ast_hash": "13d71470cf01b75c1270932745b9bb09",
     "semantic_hash": ""
   },
   "backend/tests/services/test_import_book.py": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "setup-lokal.ps1": {
-    "mtime": 1797523531.6540098,
-    "seen": 1797523670.705694,
-    "ast_hash": "395916e266aa792d224111d91be0c972",
+    "mtime": 1797775866.4877014,
+    "seen": 1797779011.3395083,
+    "ast_hash": "ee02131ab4ec4315b77e71222c6363da",
     "semantic_hash": ""
   },
   "backend/konten/berkas/e3c3185960de4f7aba8c5a1e771abb5e.webp": {
@@ -2673,6 +2673,210 @@
     "mtime": 1795356888.0,
     "seen": 1797523670.7065732,
     "ast_hash": "aed26561ad7b47e9838cfd0073ccaab4",
+    "semantic_hash": ""
+  },
+  "AKUN-LOKAL.md": {
+    "mtime": 1797775866.4412403,
+    "seen": 1797779011.3395104,
+    "ast_hash": "1b1464f01f8970c85a971ae349655c94",
+    "semantic_hash": ""
+  },
+  "backend/app/module_kk.py": {
+    "mtime": 1797782057.357978,
+    "seen": 1797785616.4981985,
+    "ast_hash": "c0e536d77b6b8d5301de2cbd1ecac587",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/001.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.529959,
+    "ast_hash": "1a817268cb44fcf5409653004762bcdf",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/002.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299616,
+    "ast_hash": "9e75b93cf634aae900fcf016437dd7ac",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/003.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299628,
+    "ast_hash": "a78d1d7b627486bd11808ca3a142354b",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/004.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.529964,
+    "ast_hash": "17037747cd30beacc7aa4f55e471f4cc",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/005.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299656,
+    "ast_hash": "f3e07e36eca10f6118c6f94698fc7b16",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/006.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.529967,
+    "ast_hash": "4ac2cd60999505892ca159329b2d3f64",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/007.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299687,
+    "ast_hash": "108e1f1e70894ffcaab832418839f760",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/008.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.52997,
+    "ast_hash": "9956c0be3ca633e001c3d34c22c29298",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/009.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299716,
+    "ast_hash": "e0384ab933254936dccf25aea7ea7471",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/010.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299733,
+    "ast_hash": "3578676c9be215a7ae51f7fe584aa104",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/011.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299742,
+    "ast_hash": "30374677dc1bd8893ae60fa44a72a4ff",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/012.jpg": {
+    "mtime": 1797782165.0,
+    "seen": 1797785616.5299754,
+    "ast_hash": "f121c59633abcd34e6614220a5828415",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/013.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299764,
+    "ast_hash": "9a8484ae650698e0d96fb39a1c0fd267",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/014.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299776,
+    "ast_hash": "ba7fa31a991fe62b2cee3f5912da6126",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/015.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299785,
+    "ast_hash": "e3fea03b3f55f3ca71b6d318e67e9a8c",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/016.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.52998,
+    "ast_hash": "38ac75b6cac1ea63ffac1d8afd608bed",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/017.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.529984,
+    "ast_hash": "89d9730fe85bd6c4b94270b45bb36952",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/018.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299852,
+    "ast_hash": "d1b41dd646f9269cabfe06d6db3b23bf",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/019.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299866,
+    "ast_hash": "adf752cac6352cdc9b41c2bd28236f74",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/020.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.529988,
+    "ast_hash": "b76011ea362867efa36994cf0a97df50",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/021.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299895,
+    "ast_hash": "af7544d456462abfd0239cb3377cb3c1",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/buku-materi/022.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299904,
+    "ast_hash": "8efce69e3357b224c753d0cc67601ad5",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/hidup-bersih-dan-sehat/001.jpg": {
+    "mtime": 1797782166.0,
+    "seen": 1797785616.5299916,
+    "ast_hash": "dd1f588220737df5b3efb357134984bc",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/hidup-bersih-dan-sehat/002.jpg": {
+    "mtime": 1797782167.0,
+    "seen": 1797785616.5299928,
+    "ast_hash": "7943caf015e2444c1247182d7021b9b0",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/hidup-bersih-dan-sehat/003.jpg": {
+    "mtime": 1797782167.0,
+    "seen": 1797785616.5299942,
+    "ast_hash": "10910cd43dcbd29f35cacd03519eb874",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/olahraga-dan-gaya-hidup-sehat/001.jpg": {
+    "mtime": 1797782167.0,
+    "seen": 1797785616.5299954,
+    "ast_hash": "b01bf4b9d85ba3d0ad63d1e0bc6a59a7",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/olahraga-dan-gaya-hidup-sehat/002.jpg": {
+    "mtime": 1797782168.0,
+    "seen": 1797785616.5299969,
+    "ast_hash": "dfcec2ee1b6480b07c114f67869baeff",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/olahraga-dan-gaya-hidup-sehat/003.jpg": {
+    "mtime": 1797782168.0,
+    "seen": 1797785616.5299978,
+    "ast_hash": "3fd7eb374d85dd56c09ea7dae81d04dd",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/rumah-dan-lingkungan/001.jpg": {
+    "mtime": 1797782168.0,
+    "seen": 1797785616.529999,
+    "ast_hash": "5ac5cd754a3b975250dc4101f1422089",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/rumah-dan-lingkungan/002.jpg": {
+    "mtime": 1797782168.0,
+    "seen": 1797785616.5300002,
+    "ast_hash": "7d32044277a623b35eee8e09feb90521",
+    "semantic_hash": ""
+  },
+  "backend/konten/berkas/modul/kk/komik/rumah-dan-lingkungan/003.jpg": {
+    "mtime": 1797782169.0,
+    "seen": 1797785616.5300014,
+    "ast_hash": "e3b6465f7c8128a9f79e59d5c3883431",
+    "semantic_hash": ""
+  },
+  "backend/tests/api/v1/test_video_upload.py": {
+    "mtime": 1797785730.9785678,
+    "seen": 1797786312.2497776,
+    "ast_hash": "d14deb807c8afda0e95a9e1f30dda0ce",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

@@ -179,6 +179,7 @@ def _sheet(book, title, headers, rows, first=False):
             elif isinstance(cell.value, datetime):
                 cell.number_format = "dd-mm-yyyy hh:mm"
     sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions  # tombol filter/urut di baris judul
     for column in sheet.columns:
         width = max(len(str(c.value)) if c.value is not None else 0 for c in column)
         sheet.column_dimensions[column[0].column_letter].width = min(max(width + 2, 10), 50)
@@ -199,11 +200,11 @@ def export_xlsx(db, scope, requested_school=None):
             for s in data["schools"]], first=True)
     _sheet(book, "Siswa",
            ["Nama", "Username", "Email", "Sekolah", "Status akun", "Aktif", "XP", "Progres PP (%)",
-            "Progres ASB (%)", "Progres KR (%)", "Progres total (%)", "Rata-rata PRE", "Rata-rata POST",
+            "Progres ASB (%)", "Progres KR (%)", "Progres KK (%)", "Progres total (%)", "Rata-rata PRE", "Rata-rata POST",
             "Terakhir belajar", "Terdaftar"],
-           [[s["display_name"], s["username"], s["email"], s["school_name"], s["registration_status"],
+           [[s["display_name"], s["username"], s["email"], s["school_name"], status.get(s["registration_status"], s["registration_status"]),
              "Ya" if s["active"] else "Tidak", s["xp"], s["progress"]["PP"], s["progress"]["ASB"],
-             s["progress"]["KR"], s["total_progress"], s["mean_pre"], s["mean_post"],
+             s["progress"]["KR"], s["progress"]["KK"], s["total_progress"], s["mean_pre"], s["mean_post"],
              s["last_learning_at"], s["created_at"]] for s in data["students"]])
     _sheet(book, "Sertifikat",
            ["Kode", "Nama", "Username", "Sekolah", "Modul", "Kuis", "Nilai", "Status", "Terbit",

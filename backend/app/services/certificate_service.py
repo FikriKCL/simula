@@ -162,7 +162,8 @@ def pdf_bytes(certificate, approver=None):
     if template is not None:
         # Template unggahan Admin Pusat: nama akun terdaftar ditulis di posisi yang diatur.
         look = certificate_template.settings()
-        c.drawImage(str(template), 0, 0, width, height)
+        # Utuh di tengah tanpa ditarik; template non-A4 mendapat tepi putih (diperingatkan saat unggah).
+        c.drawImage(str(template), 0, 0, width, height, preserveAspectRatio=True, anchor="c")
         size = look["font_size"]
         name_y = height * (1 - look["name_y"] / 100)
         c.setFillColor(HexColor(look["color"]))

@@ -112,6 +112,40 @@ async def upload_image(file: UploadFile = File(...)):
     return {"path": f"/uploads/{name}"}
 
 
+VIDEO_MAX = 200 * 1024 * 1024
+
+
+@router.post("/uploads/videos", status_code=201)
+async def upload_video(file: UploadFile = File(...)):
+    # Video lokal: hanya MP4/WebM, dikenali dari isi berkas (bukan nama/tipe kiriman), disimpan per potongan.
+    folder = upload_root() / "video"
+    folder.mkdir(parents=True, exist_ok=True)
+    head = await file.read(16)
+    if head[4:8] == b"ftyp":
+        ext = "mp4"
+    elif head[:4] == b"\x1a\x45\xdf\xa3":
+        ext = "webm"
+    else:
+        await file.close()
+        raise HTTPException(422, "Gunakan video MP4 atau WebM")
+    target = folder / f"{uuid4().hex}.{ext}"
+    size = len(head)
+    try:
+        with target.open("wb") as out:
+            out.write(head)
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > VIDEO_MAX:
+                    raise HTTPException(413, "Maksimal ukuran video 200 MB")
+                out.write(chunk)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    finally:
+        await file.close()
+    return {"path": f"/uploads/video/{target.name}"}
+
+
 @router.get("/workspace")
 def workspace(db=Depends(get_db)):
     return service.workspace(db)

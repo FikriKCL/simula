@@ -28,7 +28,7 @@ export function validateMaterial(
   if (type === "VIDEO" && !draft.url) {
     const id = (draft.videoId || "").trim();
     const provider = draft.videoProvider || "youtube";
-    if (!id) e["mat-video"] = "Isi ID atau URL video.";
+    if (!id) e["mat-video"] = "Isi ID/URL video, atau unggah file video lokal.";
     else if (provider === "youtube" && !YOUTUBE_ID.test(id) && !YOUTUBE_URL.test(id))
       e["mat-video"] = "ID YouTube harus 11 karakter, atau tempel URL YouTube lengkap.";
     else if (provider === "vimeo" && !/^\d{1,15}$/.test(id)) e["mat-video"] = "ID Vimeo hanya berisi angka.";
@@ -70,6 +70,8 @@ export default function MaterialContentFields({
 }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  // Video lokal = url /uploads/video/... tanpa provider; dipilih lewat opsi "File lokal".
+  const [localVideo, setLocalVideo] = useState(!!value.url && !value.videoId);
   const bad = (id: string) => (errors[id] ? ` ${errorRing}` : "");
 
   const topicId = tree?.topics.find((t) => t.code === topic)?.id;
@@ -88,6 +90,22 @@ export default function MaterialContentFields({
       form.append("file", file);
       const r = await api<{ path: string }>("/admin/uploads/images", { method: "POST", body: form });
       pageChange(i, "image_url", r.path);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setUploading(false);
+      onUploadingChange(false);
+    }
+  }
+  async function uploadVideo(file: File) {
+    setUploading(true);
+    onUploadingChange(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const r = await api<{ path: string }>("/admin/uploads/videos", { method: "POST", body: form });
+      onChange((old) => ({ ...old, url: r.path, videoProvider: null, videoId: "" }));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -191,13 +209,39 @@ export default function MaterialContentFields({
               <select
                 id="mat-provider"
                 className={control}
-                value={value.videoProvider || "youtube"}
-                onChange={(e) => onChange({ ...value, videoProvider: e.target.value as "youtube" | "vimeo" })}
+                value={localVideo ? "local" : value.videoProvider || "youtube"}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setLocalVideo(next === "local");
+                  onChange(next === "local"
+                    ? { ...value, videoProvider: null, videoId: "" }
+                    : { ...value, videoProvider: next as "youtube" | "vimeo", url: value.url?.startsWith("/uploads/") ? "" : value.url });
+                }}
               >
-                <option value="youtube">YouTube</option>
+                <option value="youtube">Link YouTube</option>
                 <option value="vimeo">Vimeo</option>
+                <option value="local">File lokal (MP4/WebM)</option>
               </select>
             </div>
+            {localVideo ? (
+            <div>
+              <label htmlFor="mat-video" className={label}>File video (maks. 200 MB)</label>
+              <input
+                {...fieldProps("mat-video", errors)}
+                type="file"
+                accept="video/mp4,video/webm,.mp4,.webm"
+                disabled={uploading}
+                className={"w-full text-xs font-semibold" + bad("mat-video")}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadVideo(file);
+                  e.target.value = "";
+                }}
+              />
+              {value.url && <p className="mt-1 truncate text-xs font-bold text-slate-muted">Terunggah: {value.url.split("/").pop()}</p>}
+              <FieldError id="mat-video" errors={errors} />
+            </div>
+            ) : (
             <div>
               <label htmlFor="mat-video" className={label}>
                 {(value.videoProvider || "youtube") === "youtube" ? "ID atau URL video YouTube" : "ID video Vimeo"}
@@ -213,6 +257,7 @@ export default function MaterialContentFields({
               />
               <FieldError id="mat-video" errors={errors} />
             </div>
+            )}
           </div>
           <div>
             <label htmlFor="mat-duration" className={label}>Durasi (detik)</label>
@@ -323,7 +368,7 @@ export default function MaterialContentFields({
 
       {uploading && (
         <p role="status" className="text-xs font-bold text-admin-blue">
-          Mengunggah gambar… Tunggu sebelum menyimpan.
+          Mengunggah berkas… Tunggu sebelum menyimpan.
         </p>
       )}
       {error && (

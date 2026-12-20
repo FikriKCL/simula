@@ -2,7 +2,7 @@
 
     python -m app.import_modules <folder_sumber>
 
-Folder sumber berisi sub-folder per topik (pp, asb, prs). Di tiap sub-folder:
+Folder sumber berisi sub-folder per topik (pp, asb, prs, kk). Di tiap sub-folder:
 `materi.pdf` = buku materi, PDF lain = komik (judul = nama file).
 Tiap halaman PDF dirender jadi JPG di uploads/modul/.... Pembagian level (bagian buku, komik,
 kuis, badge) diatur di app.module_levels. Topik di REMOVED_TOPICS dihapus.
@@ -47,6 +47,7 @@ TOPICS = {
     "pp": ("PP", "Pertolongan Pertama", "plaster", "", 1),
     "asb": ("ASB", "Siaga Bencana", "kit", "", 2),
     "prs": ("KR", "Kesehatan Remaja", "hand", "Edukasi ", 3),
+    "kk": ("KK", "Kesehatan dan Kebersihan", "heart", "", 4),
 }
 REMOVED_TOPICS = ["PRS"]  # Topik demo "Perilaku Hidup Sehat", diganti Kesehatan Remaja.
 FIRST_POSITION = 10  # Materi hasil impor mulai posisi 10; posisi 1-9 untuk materi buatan admin.

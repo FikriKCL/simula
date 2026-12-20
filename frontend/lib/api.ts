@@ -147,14 +147,23 @@ export function logout() {
   window.location.replace(loginPath(window.location.pathname));
 }
 /** Unduh file dari API (dengan token login) dan simpan dengan nama `filename`. */
-export async function downloadFile(path: string, filename: string) {
-  const response = await request(path);
-  const url = URL.createObjectURL(await response.blob());
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = filename;
+  link.download = filename.replace(/[\\/:*?"<>|]+/g, " ").trim();
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+export async function downloadFile(path: string, filename: string) {
+  const response = await request(path);
+  saveBlob(await response.blob(), filename);
+}
+/** Unduh berkas publik (/uploads) dengan nama yang rapi; atribut download diabaikan browser untuk asal berbeda. */
+export async function downloadAsset(url: string, filename: string) {
+  const response = await fetch(assetUrl(url) || url);
+  if (!response.ok) throw new Error(`Gagal mengunduh (${response.status})`);
+  saveBlob(await response.blob(), filename);
 }
 export function downloadCertificate(id: number, code: string) {
   return downloadFile(`/certificates/${id}/download`, `${code}.pdf`);

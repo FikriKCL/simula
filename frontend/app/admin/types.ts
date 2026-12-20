@@ -12,6 +12,7 @@ export interface MemberProgress {
   pp: number;
   asb: number;
   prs: number;
+  kk: number;
   total: number;
   lastActive: string;
   lastActiveAt?: number;
@@ -33,7 +34,7 @@ export interface AccountRegistration {
 }
 
 export type MaterialType = "ARTICLE" | "PDF" | "VIDEO" | "KOMIK";
-export type TopicCode = "PP" | "ASB" | "KR";
+export type TopicCode = "PP" | "ASB" | "KR" | "KK";
 
 export interface LearningMaterial {
   id: string;

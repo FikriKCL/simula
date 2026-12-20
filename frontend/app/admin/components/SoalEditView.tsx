@@ -43,7 +43,10 @@ const TOPIC_OPTIONS = [
   "Pertolongan Pertama (PP)",
   "Ayo Siaga Bencana (ASB)",
   "Kesehatan Remaja (KR)",
+  "Kesehatan dan Kebersihan (KK)",
 ];
+// Kode topik diambil dari akhiran label, mis. "... (KK)" -> "KK".
+const codeOf = (label: string) => (label.match(/\((\w+)\)$/)?.[1] || "PP") as TopicCode;
 
 export default function SoalEditView({
   tree,
@@ -73,11 +76,7 @@ export default function SoalEditView({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const currentCode = topicFull.includes("ASB")
-    ? "ASB"
-    : topicFull.includes("(KR)")
-    ? "KR"
-    : "PP";
+  const currentCode = codeOf(topicFull);
   const topicLevels = (tree?.modules || [])
     .filter(
       (m) => m.topic_id === tree?.topics.find((t) => t.code === currentCode)?.id
@@ -196,11 +195,7 @@ export default function SoalEditView({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const derivedTopic: TopicCode = topicFull.includes("ASB")
-      ? "ASB"
-      : topicFull.includes("(KR)")
-      ? "KR"
-      : "PP";
+    const derivedTopic: TopicCode = codeOf(topicFull);
 
     if (saving || uploading) return;
     setSaveError("");
@@ -291,11 +286,7 @@ export default function SoalEditView({
                     onClick={() => {
                       setTopicFull(option);
                       setIsTopicDropdownOpen(false);
-                      const nextCode = option.includes("ASB")
-                        ? "ASB"
-                        : option.includes("(KR)")
-                        ? "KR"
-                        : "PP";
+                      const nextCode = codeOf(option);
                       const nextLevels = (tree?.modules || [])
                         .filter(
                           (m) =>

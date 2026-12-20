@@ -493,7 +493,7 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
 /* ------------------------------------------------------------------ */
 
 type TemplateLook = { name_y: number; font_size: number; color: string; show_details: boolean };
-type TemplateInfo = { template: boolean; image_url: string | null; settings: TemplateLook };
+type TemplateInfo = { template: boolean; image_url: string | null; warning?: string | null; settings: TemplateLook };
 
 /** Unggah gambar template; nama akun siswa ditulis otomatis di posisi yang diatur. */
 function CertificateTemplate({ notify }: { notify: (m: string) => void }) {
@@ -551,11 +551,12 @@ function CertificateTemplate({ notify }: { notify: (m: string) => void }) {
         </button>
         {data?.template && <button type="button" className={btnSoft} disabled={busy} onClick={remove}>Hapus template</button>}
       </div>
+      {data?.warning && <p role="alert" className="mt-3 rounded-[12px] bg-amber-tint px-3 py-2 text-xs font-bold text-amber-ink">{data.warning}</p>}
       {data?.template && look && (
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_260px]">
-          <div className="relative overflow-hidden rounded-[12px] border border-edge-soft dark:border-slate-700" style={{ containerType: "inline-size" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- gambar unggahan dari API */}
-            <img src={assetUrl(data.image_url)} alt="Template sertifikat" className="block w-full" />
+          <div className="relative overflow-hidden rounded-[12px] border border-edge-soft bg-white dark:border-slate-700" style={{ containerType: "inline-size", aspectRatio: "297 / 210" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- gambar unggahan dari API; A4 + contain = sama dengan PDF */}
+            <img src={assetUrl(data.image_url)} alt="Template sertifikat" className="block h-full w-full object-contain" />
             <p aria-hidden className="absolute inset-x-0 -translate-y-1/2 text-center font-black"
               style={{ top: `${look.name_y}%`, color: look.color, fontSize: `calc(${look.font_size} / 842 * 100cqw)` }}>
               Nama Siswa Contoh

@@ -29,6 +29,7 @@ const TOPIC_FILTER_OPTIONS: DropdownOption[] = [
   { value: "PP", label: "PP" },
   { value: "ASB", label: "ASB" },
   { value: "KR", label: "KR" },
+  { value: "KK", label: "KK" },
 ];
 
 const TYPE_FILTER_OPTIONS: DropdownOption[] = [

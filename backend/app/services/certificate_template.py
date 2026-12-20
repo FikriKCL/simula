@@ -35,10 +35,20 @@ def settings():
     return {**DEFAULTS, **{k: v for k, v in saved.items() if k in DEFAULTS}}
 
 
+def _ratio_warning(path):
+    with Image.open(path) as image:
+        ratio = image.width / image.height
+    if abs(ratio / 2 ** 0.5 - 1) <= 0.03:  # toleransi 3% dari rasio A4 (1,414:1)
+        return None
+    return (f"Ukuran template {ratio:.2f}:1, bukan A4 mendatar (1,41:1). Template dipasang utuh tanpa ditarik, "
+            "jadi ada tepi putih di sertifikat. Disarankan A4 mendatar, mis. 3508×2480 piksel.")
+
+
 def info():
     path = image_path()
     return {"template": path is not None,
             "image_url": f"/uploads/sertifikat/template.png?v={int(path.stat().st_mtime)}" if path else None,
+            "warning": _ratio_warning(path) if path else None,
             "settings": settings()}
 
 

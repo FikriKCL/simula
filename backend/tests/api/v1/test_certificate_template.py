@@ -24,6 +24,9 @@ def test_template_upload_settings_preview_and_reset(client, auth, tmp_path, monk
     assert fake.status_code == 422
     r = client.post(P + "/admin/certificate-template", headers=admin, files={"file": ("t.png", png(1200, 850), "image/png")})
     assert r.status_code == 200 and r.json()["template"] is True, r.text
+    assert r.json()["warning"] is None  # 1200x850 ~ rasio A4
+    wide = client.post(P + "/admin/certificate-template", headers=admin, files={"file": ("t.png", png(1200, 600), "image/png")})
+    assert "bukan A4" in wide.json()["warning"]  # 2:1 dipasang utuh, tidak ditarik
     r = client.put(P + "/admin/certificate-template/settings", headers=admin,
                    json={"name_y": 50, "font_size": 40, "color": "#112233", "show_details": False})
     assert r.status_code == 200 and r.json()["settings"]["font_size"] == 40
@@ -46,6 +49,7 @@ def test_template_accepts_pdf_and_explains_word(client, auth, tmp_path, monkeypa
     r = client.post(P + "/admin/certificate-template", headers=admin,
                     files={"file": ("desain.pdf", doc.tobytes(), "application/pdf")})
     assert r.status_code == 200 and r.json()["template"] is True, r.text
+    assert r.json()["warning"] is None  # 842x595 = rasio A4
     with Image.open(tmp_path / "sertifikat" / "template.png") as image:
         assert image.width > image.height >= 2000  # dirender tajam untuk dicetak
     broken = client.post(P + "/admin/certificate-template", headers=admin,

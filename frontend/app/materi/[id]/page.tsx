@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, assetUrl, type Material, errorMessage } from "@/lib/api";
+import { api, assetUrl, downloadAsset, type Material, errorMessage } from "@/lib/api";
 import ApiState, { useApiData } from "@/components/ApiState";
 import { KIND_LABEL } from "@/lib/kinds";
 import Markdown from "@/components/chat/Markdown";
@@ -144,6 +144,11 @@ function PageReader({ material, onFinish }: { material: Material; onFinish?: () 
             href={assetUrl(material.url)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              const href = e.currentTarget.href;
+              downloadAsset(material.url!, `${material.title}.pdf`).catch(() => window.open(href, "_blank", "noopener"));
+            }}
             className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 font-heading text-[13px] font-extrabold text-brand"
           >
             <ArrowDownIcon size={13} /> Unduh PDF
@@ -299,7 +304,10 @@ export default function MaterialPage() {
             <>
               {m.kind === "VIDEO" && (
                 <div className={`${card} mt-5 overflow-hidden`}>
-                  {video ? (
+                  {m.url && /\/uploads\/video\/[\w-]+\.(mp4|webm)$/.test(m.url) ? (
+                    // Video lokal unggahan admin, disajikan dari /uploads.
+                    <video className="aspect-video w-full bg-black" src={assetUrl(m.url)} controls preload="metadata" playsInline title={m.title} />
+                  ) : video ? (
                     <iframe
                       className="aspect-video w-full border-0"
                       src={video}

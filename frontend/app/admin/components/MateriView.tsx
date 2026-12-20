@@ -20,6 +20,7 @@ const CATEGORIES: { key: "SEMUA" | TopicCode; label: string; full: string }[] = 
   { key: "PP", label: "PP", full: "Pertolongan Pertama" },
   { key: "ASB", label: "ASB", full: "Ayo Siaga Bencana" },
   { key: "KR", label: "KR", full: "Kesehatan Remaja" },
+  { key: "KK", label: "KK", full: "Kesehatan dan Kebersihan" },
 ];
 const categoryName = (code: TopicCode) => CATEGORIES.find((c) => c.key === code)?.full ?? code;
 
@@ -240,6 +241,7 @@ export default function MateriView({
                 <option value="PP">Pertolongan Pertama (PP)</option>
                 <option value="ASB">Ayo Siaga Bencana (ASB)</option>
                 <option value="KR">Kesehatan Remaja (KR)</option>
+                <option value="KK">Kesehatan dan Kebersihan (KK)</option>
               </select>
             </div>
           </div>

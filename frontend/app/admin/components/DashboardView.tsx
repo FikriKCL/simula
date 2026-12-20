@@ -5,6 +5,8 @@ import { MemberProgress } from "../types";
 import { SearchIcon } from "./AdminIcons";
 import { compareByDate } from "./Shared";
 
+const TOPIC_COLUMNS = [["PP", "pp"], ["ASB", "asb"], ["KR", "prs"], ["KK", "kk"]] as const;
+
 interface DashboardViewProps {
   members: MemberProgress[];
   /** Ringkasan dari data workspace yang sudah dimuat (tanpa request tambahan). */
@@ -146,12 +148,12 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-edge-soft dark:border-slate-800 text-xs font-extrabold uppercase tracking-wider text-slate-faint">
-                <th className="pb-3 pr-4">ANGGOTA</th>
-                <th className="pb-3 px-3">PP</th>
-                <th className="pb-3 px-3">ASB</th>
-                <th className="pb-3 px-3">KR</th>
-                <th className="pb-3 px-3">TOTAL</th>
-                <th className="pb-3 pl-4 text-right">TERAKHIR AKTIF</th>
+                <th className="pb-3 pr-3 min-w-[170px]">ANGGOTA</th>
+                {TOPIC_COLUMNS.map(([label]) => (
+                  <th key={label} className="pb-3 px-2">{label}</th>
+                ))}
+                <th className="pb-3 px-2">TOTAL</th>
+                <th className="pb-3 pl-3 text-right whitespace-nowrap">TERAKHIR AKTIF</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-edge-soft dark:divide-slate-800 text-[13px]">
@@ -173,58 +175,29 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
                     </div>
                   </td>
 
-                  {/* PP */}
-                  <td className="py-3.5 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
-                          style={{ transform: `scaleX(${member.pp / 100})` }}
-                        />
+                  {TOPIC_COLUMNS.map(([label, key]) => (
+                    <td key={label} className="py-3.5 px-2">
+                      <div className="flex items-center gap-2">
+                        <div className="hidden xl:block w-16 h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
+                          <div
+                            className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
+                            style={{ transform: `scaleX(${member[key] / 100})` }}
+                          />
+                        </div>
+                        <span className="text-xs font-extrabold text-navy dark:text-slate-200 w-9">
+                          {member[key]}%
+                        </span>
                       </div>
-                      <span className="text-xs font-extrabold text-navy dark:text-slate-200 w-9">
-                        {member.pp}%
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* ASB */}
-                  <td className="py-3.5 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
-                          style={{ transform: `scaleX(${member.asb / 100})` }}
-                        />
-                      </div>
-                      <span className="text-xs font-extrabold text-navy dark:text-slate-200 w-9">
-                        {member.asb}%
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* KR */}
-                  <td className="py-3.5 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-[76px] h-[7px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div
-                          className="h-full w-full bg-admin-blue rounded-full origin-left transition-transform duration-300"
-                          style={{ transform: `scaleX(${member.prs / 100})` }}
-                        />
-                      </div>
-                      <span className="text-xs font-extrabold text-navy dark:text-slate-200 w-9">
-                        {member.prs}%
-                      </span>
-                    </div>
-                  </td>
+                    </td>
+                  ))}
 
                   {/* TOTAL */}
-                  <td className="py-3.5 px-3 font-black text-navy dark:text-white">
+                  <td className="py-3.5 px-2 font-black text-navy dark:text-white">
                     {member.total}%
                   </td>
 
                   {/* TERAKHIR AKTIF */}
-                  <td className="py-3.5 pl-4 text-right text-xs font-bold text-slate-muted dark:text-slate-400">
+                  <td className="py-3.5 pl-3 text-right whitespace-nowrap text-xs font-bold text-slate-muted dark:text-slate-400">
                     {member.lastActive}
                   </td>
                 </tr>
@@ -253,54 +226,23 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-3 mt-3">
-                {/* PP */}
-                <div>
-                  <div className="text-xs font-extrabold text-slate-faint uppercase mb-1">
-                    PP
+              <div className="grid grid-cols-5 gap-3 mt-3">
+                {TOPIC_COLUMNS.map(([label, key]) => (
+                  <div key={label}>
+                    <div className="text-xs font-extrabold text-slate-faint uppercase mb-1">
+                      {label}
+                    </div>
+                    <div className="w-full h-[6px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden mb-1">
+                      <div
+                        className="h-full bg-admin-blue rounded-full"
+                        style={{ width: `${member[key]}%` }}
+                      />
+                    </div>
+                    <div className="text-xs font-extrabold text-navy dark:text-slate-200">
+                      {member[key]}%
+                    </div>
                   </div>
-                  <div className="w-full h-[6px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden mb-1">
-                    <div
-                      className="h-full bg-admin-blue rounded-full"
-                      style={{ width: `${member.pp}%` }}
-                    />
-                  </div>
-                  <div className="text-xs font-extrabold text-navy dark:text-slate-200">
-                    {member.pp}%
-                  </div>
-                </div>
-
-                {/* ASB */}
-                <div>
-                  <div className="text-xs font-extrabold text-slate-faint uppercase mb-1">
-                    ASB
-                  </div>
-                  <div className="w-full h-[6px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden mb-1">
-                    <div
-                      className="h-full bg-admin-blue rounded-full"
-                      style={{ width: `${member.asb}%` }}
-                    />
-                  </div>
-                  <div className="text-xs font-extrabold text-navy dark:text-slate-200">
-                    {member.asb}%
-                  </div>
-                </div>
-
-                {/* KR */}
-                <div>
-                  <div className="text-xs font-extrabold text-slate-faint uppercase mb-1">
-                    KR
-                  </div>
-                  <div className="w-full h-[6px] bg-edge-2 dark:bg-slate-700 rounded-full overflow-hidden mb-1">
-                    <div
-                      className="h-full bg-admin-blue rounded-full"
-                      style={{ width: `${member.prs}%` }}
-                    />
-                  </div>
-                  <div className="text-xs font-extrabold text-navy dark:text-slate-200">
-                    {member.prs}%
-                  </div>
-                </div>
+                ))}
 
                 {/* TOTAL */}
                 <div>
@@ -368,8 +310,8 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
 /** Ekspor progres anggota (sesuai filter yang tampil) untuk laporan pembina. */
 function downloadCsv(rows: MemberProgress[]) {
   const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-  const head = ["Nama", "PP (%)", "ASB (%)", "KR (%)", "Total (%)", "Terakhir aktif"];
-  const body = rows.map((m) => [m.name, m.pp, m.asb, m.prs, m.total, m.lastActive].map(cell).join(","));
+  const head = ["Nama", ...TOPIC_COLUMNS.map(([label]) => `${label} (%)`), "Total (%)", "Terakhir aktif"];
+  const body = rows.map((m) => [m.name, ...TOPIC_COLUMNS.map(([, key]) => m[key]), m.total, m.lastActive].map(cell).join(","));
   // BOM supaya Excel membaca UTF-8 dengan benar
   const blob = new Blob(["\ufeff" + [head.map(cell).join(","), ...body].join("\r\n")], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);

@@ -70,7 +70,7 @@ def members(db, q, limit, offset, school_id=None):
     # Progress is completed published lessons / published lessons, per topic and overall.
     lesson_topics = list(db.execute(select(Lesson.id, Topic.code).join(Module, Module.id == Lesson.module_id).join(Topic, Topic.id == Module.topic_id).where(Module.status == "PUBLISHED")))
     lesson_ids = {lid for lid, code in lesson_topics}
-    totals = {code: sum(c == code for _, c in lesson_topics) for code in ("PP", "ASB", "KR")}
+    totals = {code: sum(c == code for _, c in lesson_topics) for code in ("PP", "ASB", "KR", "KK")}
     uids = [u["id"] for u in accounts_page["items"]]
     # Beberapa kueri untuk semua siswa sekaligus (bukan 5 kueri per siswa)
     done_by = {}

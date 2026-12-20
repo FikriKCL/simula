@@ -115,6 +115,7 @@ def test_instructor_has_no_central_access(client, auth):
     assert client.post(P + "/modules", headers=pembina_a, json={
         "title": "Modul", "description": "Contoh", "level": 1}).status_code == 403
     assert client.post(P + "/schools", headers=pembina_a, json={"name": "SD Baru"}).status_code == 403
+    assert client.get(P + "/schools", headers=pembina_a).status_code == 403  # daftar lengkap berisi alamat
     assert client.get(P + "/school/students", headers=auth("reviewer")).status_code == 403
 
 
