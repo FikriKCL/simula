@@ -394,6 +394,7 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
   }
 
   function decide(m: Member, status: "APPROVED" | "REJECTED") {
+    if (status === "REJECTED" && !window.confirm(`Tolak pendaftaran ${m.display_name}? Siswa ini tidak bisa masuk sampai diaktifkan lagi.`)) return;
     act(() => api(`/school/students/${m.id}/registration`, { method: "PATCH", body: JSON.stringify({ status }) }),
       status === "APPROVED" ? "Pendaftaran disetujui." : "Pendaftaran ditolak.");
   }
