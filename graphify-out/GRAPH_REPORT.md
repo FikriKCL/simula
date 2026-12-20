@@ -1,7 +1,7 @@
 # Graph Report - simula  (2026-12-21)
 
 ## Corpus Check
-- 206 files · ~199,384 words
+- 206 files · ~199,409 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 5, .cmd 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 240,202 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a19177c3`
+- Built from commit: `9dfbbeeb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -69,8 +69,8 @@
 5. `StudentsView()` - 15 edges
 6. `CertificatesView()` - 14 edges
 7. `get()` - 13 edges
-8. `useApiData()` - 13 edges
-9. `assetUrl()` - 13 edges
+8. `assetUrl()` - 13 edges
+9. `useApiData()` - 13 edges
 10. `SchoolsView()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -81,9 +81,9 @@
 - `uploadImage()` --calls--> `errorMessage()`  [EXTRACTED]
   frontend/app/admin/components/SoalEditView.tsx → frontend/lib/api.ts
 - `complete()` --calls--> `errorMessage()`  [EXTRACTED]
-  frontend/app/materi/[id]/page.tsx → frontend/lib/api.ts
-- `complete()` --calls--> `errorMessage()`  [EXTRACTED]
   frontend/app/belajar/[id]/page.tsx → frontend/lib/api.ts
+- `complete()` --calls--> `errorMessage()`  [EXTRACTED]
+  frontend/app/materi/[id]/page.tsx → frontend/lib/api.ts
 
 ## Import Cycles
 - None detected.

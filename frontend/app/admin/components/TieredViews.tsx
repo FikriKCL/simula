@@ -469,7 +469,10 @@ export function StudentsView({ role, schools, notify }: { role: StaffRole; schoo
                 ) : (
                   <>
                     <button type="button" className={btnSoft} disabled={busy} onClick={() => reset(m)}>Reset password</button>
-                    <button type="button" className={btnSoft} disabled={busy} onClick={() => toggle(m)}>{m.active ? "Nonaktifkan" : "Aktifkan"}</button>
+                    {m.registration_status === "REJECTED"
+                      // Aktifkan saja tidak cukup: login tetap ditolak selama status pendaftaran REJECTED.
+                      ? <button type="button" className={btnPrimary} disabled={busy} onClick={() => decide(m, "APPROVED")}>Setujui</button>
+                      : <button type="button" className={btnSoft} disabled={busy} onClick={() => toggle(m)}>{m.active ? "Nonaktifkan" : "Aktifkan"}</button>}
                   </>
                 )}
               </div>
