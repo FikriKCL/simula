@@ -17,7 +17,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=_ENV_FILES, extra="ignore"
     )
-    registration_approval_required: bool = False
+    # Daftar mandiri menunggu persetujuan pembina/Admin Pusat; siapa pun bisa daftar, pengguna anak SD.
+    registration_approval_required: bool = True
     upload_dir: str | None = None
     contact_email: str | None = None
     guide_url: str | None = None

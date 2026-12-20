@@ -7,6 +7,8 @@ os.environ.setdefault(
 os.environ.setdefault(
     "JWT_SECRET", "test-only-secret-that-is-at-least-thirty-two-characters"
 )
+# Banyak tes daftar lalu langsung login; alur menunggu persetujuan diuji di test_demo_integration.
+os.environ.setdefault("REGISTRATION_APPROVAL_REQUIRED", "false")
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
