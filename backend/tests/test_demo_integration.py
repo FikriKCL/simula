@@ -126,6 +126,11 @@ def test_admin_permissions_and_real_catalogue(demo):
     assert client.delete(f'/api/v1/materials/{m["id"]}',headers=h).status_code==409
 
 
+def test_self_registration_needs_approval_by_default():
+    from app.config import Settings
+    assert Settings.model_fields["registration_approval_required"].default is True
+
+
 def test_registration_review_preserves_existing_accounts(demo):
     from app.config import settings
     client,factory=demo;h=staff_headers(client,factory)

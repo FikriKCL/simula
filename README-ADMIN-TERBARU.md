@@ -82,7 +82,7 @@ Field upload gambar soal mengikuti batas UI 2 MB. Server upload tetap menerima g
 
 ## Akun dan jaringan
 
-`REGISTRATION_APPROVAL_REQUIRED=false` mempertahankan register publik langsung disetujui. Set `true` lalu restart backend jika siswa baru harus masuk antrean menunggu. Akun lama tetap disetujui. Tombol Batalkan/Kembalikan ke Menunggu sekarang menyimpan `PENDING` dan memblokir login sampai admin menerima kembali. Penolakan juga memblokir pemakaian token pada request berikutnya.
+`REGISTRATION_APPROVAL_REQUIRED=true` (default) membuat siswa yang daftar mandiri masuk antrean menunggu sampai disetujui pembina sekolahnya atau Admin Pusat. Set `false` lalu restart backend jika register publik boleh langsung aktif. Akun lama, akun buatan pembina, dan hasil impor tetap langsung aktif. Tombol Batalkan/Kembalikan ke Menunggu sekarang menyimpan `PENDING` dan memblokir login sampai admin menerima kembali. Penolakan juga memblokir pemakaian token pada request berikutnya.
 
 Jika mengakses melalui IP jaringan, bukan localhost:
 
