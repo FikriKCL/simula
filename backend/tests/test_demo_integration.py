@@ -50,7 +50,12 @@ def test_learning_flow(demo):
     path=get("/learning/path"); mid=path[0]["levels"][0]["id"]
     assert path[0]["levels"][1]["status"]=="LOCKED"
     later=path[0]["levels"][1]["id"]
-    assert client.get(f"/api/v1/modules/{later}",headers=h).status_code==403
+    # Materi level berikutnya boleh dibaca (SRS 6.1 no. 8); kuisnya tetap terkunci.
+    later_module=client.get(f"/api/v1/modules/{later}",headers=h)
+    assert later_module.status_code==200 and later_module.json()["quiz_locked"] is True
+    later_quiz=later_module.json()["quizzes"][0]["id"]
+    assert client.post(f"/api/v1/quizzes/{later_quiz}/runs",headers=h).status_code==403
+    assert client.get(f"/api/v1/quizzes/{later_quiz}",headers=h).status_code==403
     items=get(f"/materials?module_id={mid}")["items"]
     assert len(items)==3 and {m["kind"] for m in items}=={"ARTICLE","COMIC","VIDEO"}
     assert len(get("/materials?kind=ARTICLE&q=refleksi")["items"])==6  # 2 topik demo x 3 level
@@ -185,7 +190,7 @@ def test_admin_draft_publish_and_student_visibility(demo):
     assert client.post(f"/api/v1/modules/{mid}/review",headers=teacher,json={"approved":True,"note":"Konten ditinjau"}).status_code==403
     assert client.post(f"/api/v1/modules/{mid}/review",headers=h,json={"approved":True,"note":"Konten ditinjau"}).status_code==200
     catalogue=client.get("/api/v1/materials?q=Artikel%20Admin",headers=student).json()
-    assert catalogue["total"]==1 and catalogue["items"][0]["locked"] is True
+    assert catalogue["total"]==1 and catalogue["items"][0]["locked"] is False  # materi selalu terbuka
     assert client.put(f"/api/v1/materials/{aid}",headers=h,json=data).status_code==409
 
 

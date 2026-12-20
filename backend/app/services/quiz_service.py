@@ -98,12 +98,12 @@ def is_correct(q, answer):
 
 def quiz_detail(qid, user, db):
     quiz = require(db.get(Quiz, qid))
-    accessible_module(db, quiz.module_id, user)
+    accessible_module(db, quiz.module_id, user, check_level=True)
     return dict(record(quiz), questions=public_questions(snapshot(db, qid)))
 
 
 def eligible(db, quiz, user):
-    module = accessible_module(db, quiz.module_id, user)
+    module = accessible_module(db, quiz.module_id, user, check_level=True)
     if module.status != "PUBLISHED":
         raise ServiceError(409, "Kuis belum terbit")
     if quiz.kind == "POST" and db.scalar(

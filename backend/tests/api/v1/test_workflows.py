@@ -206,13 +206,31 @@ def test_level_lock_and_chat_ownership(client, auth):
     student = auth("student")
     first, lid = create_module(client, auth, 1)
     second, _ = create_module(client, auth, 2)
+    quiz = client.post(
+        P + f"/modules/{second}/quizzes",
+        headers=auth("admin"),
+        json={
+            "title": "Kuis level 2",
+            "kind": "PRE",
+            "questions": [
+                {
+                    "prompt": "Pilih jawaban contoh",
+                    "options": ["Benar", "Salah"],
+                    "correct_index": 0,
+                    "explanation": "Jawaban contoh adalah Benar.",
+                }
+            ],
+        },
+    ).json()["id"]
     publish(client, auth, first)
     publish(client, auth, second)
-    assert client.get(P + f"/modules/{second}", headers=student).status_code == 403
+    # Materi level 2 terbuka; kuisnya terkunci sampai level 1 selesai.
+    assert client.get(P + f"/modules/{second}", headers=student).status_code == 200
+    assert client.get(P + f"/quizzes/{quiz}", headers=student).status_code == 403
     assert (
         client.post(P + f"/lessons/{lid}/complete", headers=student).status_code == 200
     )
-    assert client.get(P + f"/modules/{second}", headers=student).status_code == 200
+    assert client.get(P + f"/quizzes/{quiz}", headers=student).status_code == 200
     sid = client.post(P + "/chat/sessions", headers=student).json()["id"]
     assert (
         client.get(

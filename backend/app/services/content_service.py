@@ -129,13 +129,7 @@ def library(q, kind, topic_id, limit, offset, user, db, module_id=None, sort="de
         .limit(limit)
         .offset(offset)
     ):
-        locked = False
-        try:
-            accessible_module(db, mid, user)
-        except ServiceError as e:
-            if e.status_code != 403:
-                raise
-            locked = True
+        locked = False  # materi selalu terbuka; hanya kuis yang terkunci per level
         progress = db.scalar(
             select(MaterialProgress).where(
                 MaterialProgress.user_id == user["id"],

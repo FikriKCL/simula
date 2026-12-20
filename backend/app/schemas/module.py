@@ -54,3 +54,4 @@ class LessonOut(BaseModel):
 class ModuleDetail(ModuleOut):
     lessons: list[LessonOut]
     quizzes: list[QuizOut]
+    quiz_locked: bool = False  # True: level sebelumnya belum selesai, kuis belum bisa dikerjakan
