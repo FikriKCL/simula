@@ -2,19 +2,20 @@ import AuthGate from "@/components/AuthGate";
 import InlineScript from "@/components/InlineScript";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const body = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800", "900"],
+// Font variabel subset latin disimpan lokal: next/font/google gagal di `next dev` (Turbopack) untuk Baloo 2.
+const body = localFont({
+  src: "./fonts/nunito-latin.woff2",
+  weight: "400 900",
   variable: "--font-body",
   display: "swap",
 });
 
-const display = Baloo_2({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+const display = localFont({
+  src: "./fonts/baloo-2-latin.woff2",
+  weight: "600 800",
   variable: "--font-display",
   display: "swap",
 });
