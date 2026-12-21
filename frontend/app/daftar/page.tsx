@@ -200,12 +200,12 @@ export default function RegisterPage() {
                 Pendaftaran terkirim!
               </p>
               <p className="mt-1 text-sm font-semibold">
-                Akunmu menunggu persetujuan admin. Setelah disetujui, masuk
-                memakai email dan password yang tadi kamu buat.
+                Akunmu menunggu persetujuan pembina sekolahmu atau Admin Pusat.
+                Setelah disetujui, masuk memakai email dan password yang tadi kamu buat.
               </p>
               <Link
                 href="/login"
-                className="mt-4 inline-block rounded-[14px] bg-brand px-5 py-2.5 font-heading text-sm font-extrabold text-white shadow-[0_4px_0_var(--red-shadow)]"
+                className="mt-4 inline-block rounded-[14px] bg-red-strong px-5 py-2.5 font-heading text-sm font-extrabold text-white shadow-[0_4px_0_var(--red-shadow)] transition hover:bg-red-deep active:translate-y-1 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-strong"
               >
                 Ke halaman masuk
               </Link>
@@ -336,7 +336,7 @@ export default function RegisterPage() {
 
               <button
                 disabled={busy}
-                className="mt-2 cursor-pointer rounded-[14px] bg-brand px-5 py-3 font-heading text-sm font-extrabold text-white shadow-[0_4px_0_var(--red-shadow)] transition active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 cursor-pointer rounded-[14px] bg-red-strong px-5 py-3 font-heading text-sm font-extrabold text-white shadow-[0_4px_0_var(--red-shadow)] transition active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? "Memproses…" : "Daftar"}
               </button>

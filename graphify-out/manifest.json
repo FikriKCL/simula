@@ -630,9 +630,9 @@
     "semantic_hash": ""
   },
   "frontend/app/admin/components/DashboardView.tsx": {
-    "mtime": 1797782625.3112183,
-    "seen": 1797785616.5093098,
-    "ast_hash": "5bdde147f493ef6e596b88c193b49435",
+    "mtime": 1797815022.7512975,
+    "seen": 1797815097.8578134,
+    "ast_hash": "8b5362b27df012f7a059c1977896f46c",
     "semantic_hash": ""
   },
   "frontend/app/admin/components/FormErrors.tsx": {
@@ -732,9 +732,9 @@
     "semantic_hash": ""
   },
   "frontend/app/daftar/page.tsx": {
-    "mtime": 1796635584.9605405,
-    "seen": 1796636305.5610187,
-    "ast_hash": "cdd1a3e595fa66b6a66e71d57c8986ae",
+    "mtime": 1797814927.3515189,
+    "seen": 1797815097.8627014,
+    "ast_hash": "8ad0037861afd7141f8a5bc0bcf00291",
     "semantic_hash": ""
   },
   "frontend/app/dashboard/page.tsx": {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { downloadFile, errorMessage } from "@/lib/api";
 import { MemberProgress } from "../types";
 import { SearchIcon } from "./AdminIcons";
 import { compareByDate } from "./Shared";
@@ -19,6 +20,7 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
   const [progressFilter, setProgressFilter] = useState("all");
   const [sortFilter, setSortFilter] = useState("recent");
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [downloading, setDownloading] = useState(false);
 
   const filteredMembers = useMemo(() => {
     let result = [...members];
@@ -69,11 +71,17 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
         </div>
         <button
           type="button"
-          onClick={() => downloadCsv(filteredMembers)}
-          disabled={!filteredMembers.length}
+          onClick={async () => {
+            setDownloading(true);
+            // Laporan Excel dari server: sheet "Siswa" memuat progres per topik, rapi dan bisa difilter di Excel.
+            try { await downloadFile("/reports/export.xlsx", `laporan-simula-${new Date().toISOString().slice(0, 10)}.xlsx`); }
+            catch (err) { window.alert(errorMessage(err)); }
+            finally { setDownloading(false); }
+          }}
+          disabled={downloading}
           className="shrink-0 bg-white hover:bg-slate-50 text-navy font-extrabold text-xs md:text-[13px] px-3.5 py-2 md:px-4 md:py-2.5 rounded-[14px] border-[1.5px] border-navy border-b-[3px] cursor-pointer disabled:opacity-40"
         >
-          Unduh CSV
+          {downloading ? "Menyiapkan…" : "Unduh Excel"}
         </button>
       </div>
 
@@ -305,19 +313,4 @@ export default function DashboardView({ members, overview = [], onGoto }: Dashbo
       </div>
     </div>
   );
-}
-
-/** Ekspor progres anggota (sesuai filter yang tampil) untuk laporan pembina. */
-function downloadCsv(rows: MemberProgress[]) {
-  const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-  const head = ["Nama", ...TOPIC_COLUMNS.map(([label]) => `${label} (%)`), "Total (%)", "Terakhir aktif"];
-  const body = rows.map((m) => [m.name, ...TOPIC_COLUMNS.map(([, key]) => m[key]), m.total, m.lastActive].map(cell).join(","));
-  // BOM supaya Excel membaca UTF-8 dengan benar
-  const blob = new Blob(["\ufeff" + [head.map(cell).join(","), ...body].join("\r\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `progres-anggota-${new Date().toISOString().slice(0, 10)}.csv`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
